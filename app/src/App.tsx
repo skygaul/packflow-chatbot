@@ -774,7 +774,10 @@ function TurnView({
             <p className="quiet">
               {turn.cited.length > 0
                 ? '첫 답변에 출처가 없어 한 번 더 생성했어요.'
-                : '한 번 더 생성해도 출처가 붙지 않았어요. 자료로 확인되지 않은 답일 수 있습니다.'}
+                : // Warn only if the rewrite still has content without a source; a plain "not in the sources" reply is fine without one.
+                  needsCitationRetry(turn.answer, new Set(turn.sources.map((c) => c.chunk.id)))
+                  ? '한 번 더 생성해도 출처가 붙지 않았어요. 자료로 확인되지 않은 답일 수 있습니다.'
+                  : '첫 답변이 끊기거나 출처가 없어 한 번 더 생성했어요.'}
             </p>
           )}
           {turn.status === 'stopped' && <p className="quiet">중지했어요. 여기까지 받은 답변과 출처는 그대로 둡니다.</p>}

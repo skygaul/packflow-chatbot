@@ -1,0 +1,112 @@
+{
+  "at": "2026-12-03T12:35:02.108Z",
+  "files": [
+    "../eval/questions.json",
+    "../eval/calibration.json"
+  ],
+  "topN": 6,
+  "ollamaModel": "embeddinggemma",
+  "ollamaBuildMs": 3636,
+  "vectorTop1Agreement": {
+    "top1": 33,
+    "n": 45
+  },
+  "rows": [
+    {
+      "engine": "ONNX (브라우저, q8)",
+      "method": "벡터",
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.778,
+      "hit": 31,
+      "top1": 20,
+      "queryEmbedMs": 181,
+      "weak": {
+        "in": {
+          "weak": 1,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 1,
+          "n": 14
+        },
+        "out": {
+          "weak": 4,
+          "n": 10
+        }
+      }
+    },
+    {
+      "engine": "ONNX (브라우저, q8)",
+      "method": "하이브리드+재순위",
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.889,
+      "hit": 32,
+      "top1": 23,
+      "queryEmbedMs": 181,
+      "weak": {
+        "in": {
+          "weak": 3,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    },
+    {
+      "engine": "Ollama",
+      "method": "벡터",
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.727,
+      "hit": 31,
+      "top1": 20,
+      "queryEmbedMs": 731,
+      "weak": {
+        "in": {
+          "weak": 20,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 14,
+          "n": 14
+        },
+        "out": {
+          "weak": 10,
+          "n": 10
+        }
+      }
+    },
+    {
+      "engine": "Ollama",
+      "method": "하이브리드+재순위",
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.864,
+      "hit": 33,
+      "top1": 24,
+      "queryEmbedMs": 731,
+      "weak": {
+        "in": {
+          "weak": 3,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    }
+  ]
+}

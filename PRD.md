@@ -69,7 +69,7 @@ PackFlow(소규모 판매자용 미니 ERP)의 문서는 README, PRD, 기능 목
 | 앱 | Vite + React + TypeScript, GitHub Pages 정적 배포 |
 | 배포 | `main`에 올리면 GitHub Actions가 빌드·배포(`skygaul/packflow-chatbot`, base `/packflow-chatbot/`). Actions는 커밋 해시로 고정. 배포 페이지에 CSP 메타 태그 |
 | 임베딩(기본) | `onnx-community/embeddinggemma-300m-ONNX`, 브라우저 WASM, 768차원, L2 정규화 |
-| 임베딩(비교) | Ollama `embeddinggemma`. 별도 벡터 파일. 질문도 같은 엔진으로 임베딩. **아직 실행하지 않음** |
+| 임베딩(비교) | Ollama `embeddinggemma`. 별도 벡터 파일([eval/results/vectors.ollama.json](eval/results/vectors.ollama.json)). 질문도 같은 엔진으로 임베딩. 2026-12-03 실행: 두 엔진의 벡터 공간이 서로 달라(같은 조각끼리 코사인 평균 0.02) 섞어 쓸 수 없음을 확인 |
 | 재순위 | 브라우저 cross-encoder `Horizon-Labs/multilingual-reranker-small`(Transformers.js, q8, 약 270MB). 2026-12-03 선정: jina-reranker-v2는 Transformers.js 미지원이라 제외 |
 | 생성·판정 (Colab 서버 방식) | Colab vLLM + ngrok, OpenAI 호환 API (`cyankiwi/Qwen3.5-4B-AWQ-4bit`) |
 | 생성·판정 (Gemini 방식) | Gemini `gemini-3.5-flash-lite`(OpenAI 호환 엔드포인트, 브라우저에서 직접 호출). PackFlow 앱이 배포에 쓰는 모델과 같다. `gemini-2.5-flash-lite`는 새 사용자에게 막혀 있어 쓰지 못했다. 처음에는 평가 비교용이었고, 2026-12-03부터 앱 연결 방식으로도 고를 수 있다. 평가 스크립트는 키를 저장소 밖 파일에서 환경 변수로만 읽는다 |
@@ -119,6 +119,7 @@ PackFlow(소규모 판매자용 미니 ERP)의 문서는 README, PRD, 기능 목
   | 보정 포함 45문항 사람 판정 | 30/45 이상 | 설정을 바꿀 때의 바닥선. Qwen은 같은 설정에서도 30~33을 오감 |
 - 2026-12-03 변경: Q13(쿠팡 연동), Q15(팀원 연락처)는 문서에 부분 정보가 있어 자료 밖에서 경계로 옮겼다. 경계 문항은 `expected_chunks`가 비어 있을 수 있다.
 - 2026-12-03 배포 URL 확인: 자료 안 6/6 출처 포함, 자료 밖 2/2 거절, 경계 6/7 적절로 초안 기준을 충족했다([결과](eval/results/acceptance-2026-12-03.md)). 내용까지 보면 자료 안 완전한 답은 3/6, 부분 정답 2개를 0.5로 세면 4/6이라 확정 기준도 충족한다. 45문항 사람 판정은 Qwen 30~33/45, Gemini 40/45.
+- 2026-12-03 배포 URL 확인(Gemini 방식): 출처 6/6, 내용 5/6, 자료 밖 2/2 거절(주제 안내까지), 경계 7/7로 기준 충족([결과](eval/results/acceptance-2026-12-03-gemini.md)). 첫 답변이 한 단어에서 끊긴 Q12에서 출처 재시도 뒤 정상 거절 답에도 "자료로 확인되지 않은 답일 수 있습니다"가 뜨는 문제를 찾아, 다시 쓴 답에 출처 없는 내용이 남았을 때만 경고하도록 고쳤다.
 - 이 외에 항상 확인할 것: 판정 실패 후에도 답변이 남는다, 출처 칩에서 원문이 열린다, 연결 실패 시 배너와 재시도가 보인다, 중지 시 부분 답변이 유지된다.
 
 ## 10. 실험 계획 (요약)
@@ -128,7 +129,7 @@ PackFlow(소규모 판매자용 미니 ERP)의 문서는 README, PRD, 기능 목
 
 | 변수 | 비교 | 상태 | 결과 (사람 판정은 45문항 직접 검수) |
 |---|---|---|---|
-| 임베딩 엔진 | ONNX vs Ollama | 미실행 | - |
+| 임베딩 엔진 | ONNX vs Ollama | 완료 | 하이브리드+재순위에서 커버율 0.89 대 0.86, 1위 적중 23 대 24/33으로 거의 같음. 설치가 필요 없고 질문 임베딩이 빠른 ONNX 유지([비교](eval/results/embed-engines.md)) |
 | 검색 방식 | 벡터만 / 하이브리드 | 완료 | 하이브리드+재순위 판정 합격 33/45, 벡터만 29/45 |
 | 재순위 | 없음 / cross-encoder | 완료 | 기대 근거 1위 적중 20/33 → 24/33, 자료 밖 "약함" 탐지 4/10 → 8/10 |
 | 재순위 후보 수·입력 길이 | 각 10·7·5개 × 512·384·256토큰 | 완료 | 각 5개·384토큰으로 2.7배 빠름, 사람 판정 33 → 32/45로 유지. 앱 기본값으로 채택 |

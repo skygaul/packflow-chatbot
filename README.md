@@ -38,7 +38,8 @@
 | 개선 사이클 | 실패 12건을 단계별로 나눠 가장 큰 원인(경계 질문에서 자료 밖 단정)을 프롬프트로 고침. 사람 판정 33 → 30(부작용) → 33/45 | 표 2, [실패 분석](eval/results/review-2026-12-03T07-19-46-set-baseline.md) |
 | 재순위 속도 | 후보를 각 10개 → 5개, 입력을 512 → 384토큰으로 줄여 2.7배 빨라짐(브라우저 24.5초 → 약 7초). 사람 판정 33 → 32/45로 품질 유지 | 표 5 |
 | 엔진 | 같은 프롬프트에서 Gemini(`gemini-3.5-flash-lite`) 40/45, Qwen 4B 30/45. 판정 모델만 바꿔도 사람 판정과의 일치는 33 → 34/45로 비슷함 | 표 3, [Gemini 검수](eval/results/review-2026-12-03T08-27-56-eng-gemini.md) |
-| 수용 기준 (배포 URL) | 자료 안 6/6 출처 포함·내용 4/6(기준 4 이상), 자료 밖 2/2 거절, 경계 6/7 적절(기준 5 이상), 45문항 사람 판정 30 이상으로 PRD 기준 충족 | [결과](eval/results/acceptance-2026-12-03.md) |
+| 임베딩 엔진 | 앱 기본 설정에서 ONNX(브라우저) 커버율 0.89, Ollama 0.86으로 거의 같음. 같은 `embeddinggemma`여도 두 엔진의 벡터는 섞어 쓸 수 없음. 설치가 필요 없는 ONNX 유지 | [비교](eval/results/embed-engines.md) |
+| 수용 기준 (배포 URL) | Qwen: 자료 안 6/6 출처 포함·내용 4/6(기준 4 이상), 자료 밖 2/2 거절, 경계 6/7 적절(기준 5 이상), 45문항 사람 판정 30 이상으로 PRD 기준 충족. Gemini: 출처 6/6·내용 5/6, 거절 2/2(주제 안내까지), 경계 7/7 | [Qwen](eval/results/acceptance-2026-12-03.md), [Gemini](eval/results/acceptance-2026-12-03-gemini.md) |
 
 ## 사용법 (링크만 받은 경우)
 
@@ -133,6 +134,7 @@ PF_JUDGE_URL=... PF_JUDGE_MODEL=... PF_LABEL=rejudge node scripts/rejudge.mjs ..
 node scripts/eval-pipeline.mjs ../eval/questions.json 6
 node scripts/eval-retrieval-grid.mjs   # 45문항 × 검색 4종 × top 3/6/8 → retrieval-grid.json
 node scripts/eval-rerank-speed.mjs     # 후보 수 × 입력 길이별 재순위 시간 → rerank-speed.json
+node scripts/eval-embed-engines.mjs    # 임베딩 엔진 ONNX vs Ollama(로컬, ollama pull embeddinggemma 필요) → embed-engines.json
 
 # 위 결과와 사람 판정(eval/results/human-verdicts.json)을 모아 비교표 만들기
 node scripts/report-settings.mjs       # → eval/results/settings-comparison.md
