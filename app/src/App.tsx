@@ -21,6 +21,9 @@ const EXAMPLES = [
   '발주서 초안의 추천 수량은 AI가 계산해?',
 ]
 
+/** Shown as buttons under the greeting until the first question is asked (design/mockups/starter-questions.html). */
+const STARTERS = EXAMPLES.slice(0, 3)
+
 /** The first example not yet answered. After all are answered, start over from the top. */
 function nextExample(answered: string[]): string {
   const done = new Set(answered.map((s) => s.trim()))
@@ -106,7 +109,11 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   // Only answered turns move the example on; a failed or stopped question keeps the same example for a retry
-  const example = useMemo(() => nextExample(turns.filter((t) => t.status === 'done').map((t) => t.question)), [turns])
+  // A question being answered counts as used, so the input never suggests the question just sent. Stopped or failed ones come back.
+  const example = useMemo(
+    () => nextExample(turns.filter((t) => t.status === 'done' || t.status === 'searching' || t.status === 'streaming').map((t) => t.question)),
+    [turns],
+  )
   const [feedback, setFeedback] = useState<FeedbackRecord[]>(loadFeedback)
   const [fbSaveFailed, setFbSaveFailed] = useState(false)
 
@@ -282,6 +289,8 @@ export default function App() {
 
   const downloading = Object.entries(files).filter(([, p]) => p < 100)
   const busy = stage !== 'idle'
+  /** No question asked yet: show the starter buttons instead of the input's example. */
+  const fresh = turns.length === 0
   const modelsReady = embReady === true && rrReady === true && !!vs
   const ready = !!vs && !!cfg.baseUrl.trim() && !!cfg.model.trim()
   // When a question can't be sent or will be delayed, show the reason under the input (the button's title only shows on hover).
@@ -479,6 +488,20 @@ export default function App() {
                   </button>
                 </div>
               )}
+              {fresh && (
+                <div className="starters">
+                  <p id="starters-title">이런 걸 물어볼 수 있어요</p>
+                  <ul aria-labelledby="starters-title">
+                    {STARTERS.map((s) => (
+                      <li key={s}>
+                        <button className="starter" type="button" disabled={busy || !ready} onClick={() => ask(s)}>
+                          {s}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {turns.map((t, i) => (
                 <TurnView
                   key={t.id}
@@ -503,12 +526,13 @@ export default function App() {
               <input
                 aria-label="질문"
                 aria-describedby="ask-hint"
-                placeholder={`예: ${example}`}
+                placeholder={fresh ? '궁금한 점을 직접 입력해도 돼요' : `예: ${example}`}
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={(e) => {
                   // Pressing Tab in an empty input fills in the example. If there is text, Tab moves focus as usual.
-                  if (e.key === 'Tab' && !e.shiftKey && !e.nativeEvent.isComposing && q === '') {
+                  // Before the first question the starter buttons carry the examples, so Tab moves focus as usual.
+                  if (!fresh && e.key === 'Tab' && !e.shiftKey && !e.nativeEvent.isComposing && q === '') {
                     e.preventDefault()
                     setQ(example)
                   }
@@ -525,11 +549,11 @@ export default function App() {
               )}
             </form>
             <p className="hint" id="ask-hint" role="status">
-              {waitReason ?? (
+              {waitReason ?? (fresh ? null : (
                 <span className="kbd-hint">
                   빈 입력창에서 <kbd>Tab</kbd>을 누르면 예시 질문이 채워져요.
                 </span>
-              )}
+              ))}
             </p>
             <Ledger list={feedback} saveFailed={fbSaveFailed} onClear={clearFeedback} />
           </section>

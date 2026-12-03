@@ -1,6 +1,6 @@
 /* Hallmark · v2.0.0 · shape: landing + workbench · theme: coral (by request) · genre modern-minimal · signature: 답변의 출처를 누르면 원문 조각이 열리고, 인용된 조각에 "인용됨" 도장, 답변과 겹치는 표 행 강조 · source: design/mockups/coral-landing-v2.html */
 /* critique: 소개는 짧게, 그 아래 챗봇이 폭을 다 쓴다. 연결은 상단 바 버튼으로 여는 팝업(design/mockups/conn-popup.html). 코랄은 인용 도장·포커스·링크 밑줄에만. */
-/* waive 24b: .conn-btn은 사용자 요청으로 0.8배 축소(gap 6px, padding 10px). .dots는 4px 점 사이 간격이라 3px */
+/* waive 24b: .conn-btn은 사용자 요청으로 0.8배 축소(gap 6px, padding 10px). .dots는 4px 점 사이 간격이라 3px. .need-conn 위 간격은 사용자 요청으로 10px */
 :root {
   --color-paper: oklch(97% 0.006 55); --color-paper-2: oklch(94.5% 0.007 55); --color-paper-3: oklch(91.5% 0.009 55);
   --color-ink: oklch(21% 0.012 38); --color-ink-2: oklch(29% 0.013 40); --color-muted: oklch(47% 0.013 45);
@@ -74,8 +74,19 @@ input:disabled { background: var(--color-paper-3); color: var(--color-muted); cu
 /* workbench: the chat takes the whole width */
 .bench { padding-bottom: var(--space-3xl); }
 .stock { background: var(--color-cotton); background-image: linear-gradient(100deg, var(--color-cotton), transparent 45%); color: var(--color-print); border-radius: var(--radius-card); box-shadow: var(--edge-stock), var(--cast-stock); }
-.need-conn { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; margin: var(--space-lg) 0 0; }
+/* .banner.need-conn: the .banner rule further down would otherwise reset this margin to 0 */
+.banner.need-conn { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; margin: 10px 0 0; }
 .need-conn p { margin: 0; }
+.banner.need-conn .btn { margin-top: 0; }
+
+/* starter questions under the greeting, until the first question (design/mockups/starter-questions.html) */
+.starters { margin: var(--space-md) 0 0; max-width: min(34em, 82%); }
+.starters p { margin: 0 0 var(--space-sm); font-size: var(--text-xs); color: var(--color-muted); }
+.starters ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-sm); }
+.starter { display: inline-flex; align-items: center; min-height: 40px; padding: var(--space-sm) var(--space-md); border: 0; border-radius: var(--radius-input); background: var(--color-cotton); box-shadow: inset 0 0 0 1px var(--color-rule-2); color: var(--color-print); font: 400 var(--text-sm)/1.45 var(--font-body); text-align: left; cursor: pointer; transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.starter:hover { box-shadow: inset 0 0 0 1px var(--color-ink-2); transform: translateY(-1px); }
+.starter:active { transform: translateY(1px); }
+.starter:disabled { color: var(--color-muted); box-shadow: inset 0 0 0 1px var(--color-rule); cursor: not-allowed; transform: none; }
 
 /* connection popup (design/mockups/conn-popup.html) */
 .pop { width: min(760px, calc(100% - 2 * var(--space-lg))); max-height: calc(100dvh - 2 * var(--space-xl)); padding: 0; border: 0; border-radius: var(--radius-card); background: var(--color-cotton); color: var(--color-print); box-shadow: var(--edge-stock), 0 24px 48px -16px oklch(var(--shade) / 0.35); overflow: auto; }
@@ -246,7 +257,7 @@ footer p { margin: 0; }
   .pop-foot .btn { width: 100%; }
   /* the page gutter grew, so the chat card gives some of its inner padding back */
   .chat { padding: var(--space-md); }
-  .msg { max-width: 100%; }
+  .msg, .starters { max-width: 100%; }
 }
 /* touch: keep the bar button easy to hit at the smaller size */
 @media (pointer: coarse) {
