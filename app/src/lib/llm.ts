@@ -26,6 +26,19 @@ export const ERROR_TEXT: Record<LlmErrorKind, string> = {
   unknown: '알 수 없는 오류가 났어요.',
 }
 
+/** Gemini has no Colab runtime or ngrok to check, so these kinds say something else there. */
+const GEMINI_ERROR_TEXT: Partial<Record<LlmErrorKind, string>> = {
+  network: 'Gemini에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.',
+  unauthorized: '인증에 실패했어요(401/403). Gemini API 키가 맞는지 확인해 주세요.',
+  rate_limit: '요청이 너무 많아요(429). 무료 키는 횟수 제한이 있으니 잠시 후 다시 시도해 주세요.',
+  server: 'Gemini 서버 오류가 났어요(5xx). 잠시 후 다시 시도해 주세요.',
+}
+
+/** The message for an error kind, worded for the server in use. */
+export function errorText(kind: LlmErrorKind, cfg: LlmConfig): string {
+  return (isGoogle(cfg.baseUrl) && GEMINI_ERROR_TEXT[kind]) || ERROR_TEXT[kind]
+}
+
 function hostOf(baseUrl: string): string {
   try {
     return new URL(baseUrl.trim()).hostname
@@ -83,12 +96,12 @@ async function request(cfg: LlmConfig, path: string, init: RequestInit) {
     res = await fetch(`${apiRoot(cfg.baseUrl)}${path}`, { ...init, headers: headers(cfg) })
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e
-    throw new LlmError('network', ERROR_TEXT.network)
+    throw new LlmError('network', errorText('network', cfg))
   }
   if (!res.ok) {
     const body = await res.text().catch(() => '')
     const kind = classify(res.status)
-    throw new LlmError(kind, `${ERROR_TEXT[kind]}${body ? `\n${body.slice(0, 300)}` : ''}`, res.status)
+    throw new LlmError(kind, `${errorText(kind, cfg)}${body ? `\n${body.slice(0, 300)}` : ''}`, res.status)
   }
   return res
 }
@@ -192,7 +205,7 @@ export async function streamChat(
       if (data === '[DONE]') return full
       try {
         const json = JSON.parse(data)
-        if (json.error) throw new LlmError('server', `${ERROR_TEXT.server}\n${json.error.message ?? ''}`)
+        if (json.error) throw new LlmError('server', `${errorText('server', cfg)}\n${json.error.message ?? ''}`)
         // reasoning_content(생각)는 버리고 content만 쓴다
         const piece: string = json.choices?.[0]?.delta?.content ?? ''
         if (piece) {
