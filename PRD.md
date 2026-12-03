@@ -38,10 +38,11 @@ PackFlow(소규모 판매자용 미니 ERP)의 문서는 README, PRD, 기능 목
 
 1. **하이브리드 검색**: 벡터(코사인) 상위 N개와 BM25 상위 N개를 합친다. 2026-12-03 변경: N을 10 → 5로, 재순위가 읽는 길이를 512 → 384토큰으로 줄였다. 재순위 2.7배 빠름, 기대 조각 커버율 0.86 → 0.89([rerank-speed.json](eval/results/rerank-speed.json)).
 2. **재순위**: 브라우저 cross-encoder로 후보를 재정렬해 상위 N개(기본 6)를 고른다. 순서는 재순위 0.5 + 코사인 0.5. 한 원문 섹션을 나눈 청크(예: PF-022·PF-023 상태 전이)는 하나가 뽑히면 나머지도 함께 넣는다(질문 45개 기준 근거 커버율 0.80 → 0.86).
-   2026-12-03 변경: 재순위가 화면을 20초 넘게 멈추게 해서 Web Worker로 옮겼다. 재순위 시간 자체(13~29초)는 그대로다.
+   2026-12-03 변경: 재순위가 화면을 20초 넘게 멈추게 해서 Web Worker로 옮겼다. 이어서 후보 수와 입력 길이를 줄여(1번 참고) 재순위 시간이 24.5초에서 약 7초로 줄었다(배포 화면 4.4~8.3초).
 3. **프롬프트 조립**: `[ID | section] 본문` 형식, 시각(KST) 규칙, 인용 규칙(`[ID]`), 근거가 약할 때의 안내 문구.
    **출처 재시도**(2026-12-03 추가): 내용 문장이 있는데 인용이 하나도 없으면 같은 근거로 한 번 더 생성한다.
-4. **스트리밍 답변**: OpenAI 호환 API(Colab vLLM + ngrok), 중지 버튼. 중지·오류 시 부분 답변과 출처를 유지한다.
+4. **스트리밍 답변**: OpenAI 호환 API, 중지 버튼. 중지·오류 시 부분 답변과 출처를 유지한다.
+   2026-12-03 변경: 연결 방식이 둘이다. **Colab 서버**(vLLM + ngrok 주소, Qwen3.5-4B)와 **Gemini API 키**(키만 넣으면 주소와 `gemini-3.5-flash-lite`를 앱이 채움). 답변·출처 재시도·자동 판정 모두 고른 모델이 만든다.
 5. **출처 칩**: 청크 ID, 섹션, 검색 방식, 점수, 원문 보기 링크.
 6. **자동 판정 배지**: grounded, noHalluc, cited, refusal, score, comment. 판정에 실패해도 답변은 남는다.
    2026-12-03 추가: **유창함**(fluent, 점수에 넣지 않음)과 **출처 문장 비율**(코드로 셈)을 따로 보여 준다. 매끄러운 답이 곧 근거 있는 답은 아니라는 점을 화면에서 구분하기 위해서다.
@@ -69,16 +70,18 @@ PackFlow(소규모 판매자용 미니 ERP)의 문서는 README, PRD, 기능 목
 | 임베딩(기본) | `onnx-community/embeddinggemma-300m-ONNX`, 브라우저 WASM, 768차원, L2 정규화 |
 | 임베딩(비교) | Ollama `embeddinggemma`. 별도 벡터 파일. 질문도 같은 엔진으로 임베딩. **아직 실행하지 않음** |
 | 재순위 | 브라우저 cross-encoder `Horizon-Labs/multilingual-reranker-small`(Transformers.js, q8, 약 270MB). 2026-12-03 선정: jina-reranker-v2는 Transformers.js 미지원이라 제외 |
-| 생성·판정 | Colab vLLM + ngrok, OpenAI 호환 API (`cyankiwi/Qwen3.5-4B-AWQ-4bit`) |
-| 생성·판정(비교) | Gemini `gemini-3.5-flash-lite`(OpenAI 호환 엔드포인트). PackFlow 앱이 배포에 쓰는 모델과 같다. `gemini-2.5-flash-lite`는 새 사용자에게 막혀 있어 쓰지 못했다. 키는 저장소 밖 파일에서 환경 변수로만 읽는다 |
-| 키 관리 | 주소·키·모델명은 앱 첫 화면에서 입력. 코드·저장소·번들에 넣지 않는다. 주소·모델명은 localStorage, 키는 sessionStorage(탭을 닫으면 삭제) |
+| 생성·판정 (Colab 서버 방식) | Colab vLLM + ngrok, OpenAI 호환 API (`cyankiwi/Qwen3.5-4B-AWQ-4bit`) |
+| 생성·판정 (Gemini 방식) | Gemini `gemini-3.5-flash-lite`(OpenAI 호환 엔드포인트, 브라우저에서 직접 호출). PackFlow 앱이 배포에 쓰는 모델과 같다. `gemini-2.5-flash-lite`는 새 사용자에게 막혀 있어 쓰지 못했다. 처음에는 평가 비교용이었고, 2026-12-03부터 앱 연결 방식으로도 고를 수 있다. 평가 스크립트는 키를 저장소 밖 파일에서 환경 변수로만 읽는다 |
+| 키 관리 | 주소·키·모델명은 연결 팝업에서 입력하고, 방식(Colab·Gemini)마다 따로 저장해 바꿔도 다시 입력하지 않는다. 코드·저장소·번들에 넣지 않는다(공개 주소인 Gemini 엔드포인트와 모델명만 코드에 있음). 주소·모델명·방식은 localStorage, 키는 sessionStorage(탭을 닫으면 삭제). Gemini 키는 Google 주소로만 보낸다 |
 | 서버 연결 메모 | vLLM 0.34(`--port 8010 --allowed-origins * --reasoning-parser qwen3`, API 키 없음) + ngrok 무료 주소. 브라우저 요청에 `ngrok-skip-browser-warning` 헤더를 붙인다. 요청마다 `chat_template_kwargs.enable_thinking=false`로 생각 단계를 끈다 |
 
 ## 7. 화면 구성
 
 1. **첫 화면(소개·연결)**: 대상·자료 범위·범위 밖 질문 처리 안내, 주소·키·모델명 입력, 연결 상태.
    2026-12-03 변경: 연결은 상단 바 오른쪽 버튼으로 여는 팝업으로 옮겼다(버튼이 연결 상태를 글자로 보여 줌, 첫 방문엔 저절로 열림). 챗봇이 화면 폭을 다 쓴다. 시안: [design/mockups/conn-popup.html](design/mockups/conn-popup.html), [좁은 창](design/mockups/conn-popup-narrow.html).
+   2026-12-03 추가: 팝업 맨 위에서 연결 방식(Colab 서버 / Gemini API 키)을 고른다. 방식에 따라 안내 단계와 입력 칸이 바뀌고, Gemini는 키 한 칸만 남긴다. 시안: [design/mockups/conn-modes.html](design/mockups/conn-modes.html).
 2. **질문·답변 화면**: 입력창, 단계 표시(임베딩→검색→재순위→생성), 스트리밍 답변, 중지 버튼.
+   2026-12-03 추가: 첫 질문 전에는 인사말 아래 예시 질문 버튼 3개를 보여 주고, 누르면 바로 묻는다. 첫 질문 뒤에는 버튼을 없애고 입력창 안내 문구에 다음 예시를 보여 준다(빈 입력창에서 `Tab`으로 채움). 시안: [design/mockups/starter-questions.html](design/mockups/starter-questions.html).
 3. **출처 영역**: 출처 칩 → 근거 보기(청크 본문, 점수, 검색 방식) → 원문 링크.
 4. **판정·피드백 영역**: 판정 배지와 평어, 판정/입력 JSON 복사, 좋아요·싫어요·메모. 자동 판정과 사람 평가를 나란히 둔다.
 5. **오류 배너**: 서버 연결 실패, 401, 404, 429, 5xx와 재시도.
