@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>진행 표시 시안</title>
+<meta name="description" content="답변을 기다리는 동안 말풍선에 보여 줄 진행 표시 세 가지 비교" />
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
+<link href="../../app/src/styles.css" rel="stylesheet" />
+<style>
+/* Hallmark · v2.0.0 · mockup: waiting indicators inside the answer bubble · theme: coral (by request) · source: app/src/styles.css */
+/* critique: 기다리는 동안 말풍선 안에서 무언가 움직이고, 지금 단계와 흐른 시간이 보이면 덜 길게 느껴진다. 움직임은 transform과 opacity만. */
+.mock { max-width: 880px; margin: 0 auto; padding: var(--space-xl) var(--space-lg) var(--space-3xl); }
+.mock > h1 { font: 600 1.75rem/1.2 var(--font-display); letter-spacing: -0.03em; margin: 0 0 var(--space-xs); }
+.mock > p { margin: 0 0 var(--space-xl); color: var(--color-ink-2); }
+.variant { margin-bottom: var(--space-2xl); }
+.variant > h2 { font: 600 var(--text-title)/1.3 var(--font-display); margin: 0 0 var(--space-xs); }
+.variant > p { margin: 0 0 var(--space-md); color: var(--color-muted); font-size: var(--text-sm); }
+.variant .chat { min-height: 0; }
+.variant .turn { margin-top: 0; }
+.stage-switch { display: flex; gap: var(--space-sm); margin: 0 0 var(--space-lg); }
+.stage-switch .btn[aria-pressed="true"] { background: var(--color-board); color: var(--color-board-type); box-shadow: none; }
+
+/* A: text with three dots that rise in turn */
+.dots { display: inline-flex; gap: 3px; margin-left: 2px; }
+.dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: dot-rise 1.2s var(--ease-out) infinite; }
+.dots i:nth-child(2) { animation-delay: 0.15s; }
+.dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dot-rise { 0%, 60%, 100% { transform: translateY(0); opacity: 0.35; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+/* B: typing bubble, big dots, with the stage and elapsed time under it */
+.typing { display: inline-flex; gap: 6px; padding: var(--space-md) var(--space-lg); }
+.typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-muted); animation: dot-pulse 1.4s ease-in-out infinite; }
+.typing i:nth-child(2) { animation-delay: 0.2s; }
+.typing i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dot-pulse { 0%, 80%, 100% { transform: scale(0.7); opacity: 0.35; } 40% { transform: scale(1); opacity: 1; } }
+.waitline { display: flex; gap: var(--space-sm); margin-top: var(--space-sm); padding: 0 var(--space-xs); font-size: var(--text-xs); color: var(--color-muted); }
+.waitline b { font-weight: 500; color: var(--color-ink-2); }
+
+/* C: placeholder lines with a moving sheen, the stage written above them */
+.skeleton { width: min(30em, 100%); }
+.skeleton .label { display: flex; align-items: center; gap: var(--space-sm); margin: 0 0 var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); }
+.skeleton .label .fig { color: var(--color-muted); font-size: var(--text-xs); }
+.bar { position: relative; height: 10px; margin-top: var(--space-sm); border-radius: 5px; background: var(--color-paper-3); overflow: hidden; }
+.bar:nth-child(3) { width: 86%; } .bar:nth-child(4) { width: 58%; }
+.bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--color-cotton), transparent); transform: translateX(-100%); animation: sheen 1.6s ease-in-out infinite; }
+@keyframes sheen { to { transform: translateX(100%); } }
+
+/* the coral spinner ring used in A's stage line */
+.ring { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--color-rule-2); border-top-color: var(--color-accent-2); animation: spin 0.9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dots i, .typing i, .bar::after, .ring { animation: none; }
+  .dots i, .typing i { opacity: 0.7; }
+}
+</style>
+</head>
+<body>
+<main class="mock">
+  <h1>답변을 기다리는 동안의 진행 표시</h1>
+  <p>세 가지 모두 단계 이름과 흐른 시간을 함께 보여 줍니다. 아래 버튼으로 검색 단계와 생성 단계를 바꿔 볼 수 있어요. 시간은 진짜로 흘러갑니다.</p>
+  <div class="stage-switch" role="group" aria-label="단계 바꾸기">
+    <button class="btn btn--quiet btn--small" type="button" data-stage="search" aria-pressed="true">근거 찾는 중</button>
+    <button class="btn btn--quiet btn--small" type="button" data-stage="gen" aria-pressed="false">답변 쓰는 중</button>
+  </div>
+
+  <section class="variant">
+    <h2>A. 글자 뒤에 점 세 개가 차례로 튀어 오름</h2>
+    <p>지금 문구는 그대로 두고, 끝의 점만 움직입니다. 가장 조용한 방식입니다.</p>
+    <div class="stock chat"><div class="turn">
+      <div class="row row--me"><p class="bubble bubble--me">입고를 취소하면 재고는 어떻게 돼?</p></div>
+      <div class="row row--bot">
+        <p class="bubble bubble--bot answer"><span class="stage-text">근거를 찾는 중입니다</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+        <div class="under"><ul class="timing fig"><li><b>임베딩</b>394ms</li><li class="now"><b class="stage-short">검색·재순위</b><span class="elapsed">0.0초</span></li></ul></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="variant">
+    <h2>B. 메신저처럼 점 세 개 말풍선</h2>
+    <p>답변 말풍선 자리에 커다란 점 세 개가 숨 쉬듯 움직이고, 아래에 단계와 시간이 붙습니다.</p>
+    <div class="stock chat"><div class="turn">
+      <div class="row row--me"><p class="bubble bubble--me">입고를 취소하면 재고는 어떻게 돼?</p></div>
+      <div class="row row--bot">
+        <div class="bubble bubble--bot typing" role="status" aria-label="답변 준비 중"><i></i><i></i><i></i></div>
+        <p class="waitline"><b class="stage-text">근거를 찾는 중입니다</b><span class="elapsed fig">0.0초</span></p>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="variant">
+    <h2>C. 답변 자리에 빈 줄이 반짝임</h2>
+    <p>답변이 들어올 자리를 회색 줄로 미리 그리고, 빛이 지나가게 합니다. 단계와 시간은 말풍선 안에 적습니다.</p>
+    <div class="stock chat"><div class="turn">
+      <div class="row row--me"><p class="bubble bubble--me">입고를 취소하면 재고는 어떻게 돼?</p></div>
+      <div class="row row--bot">
+        <div class="bubble bubble--bot skeleton" role="status">
+          <p class="label"><span class="ring" aria-hidden="true"></span><span class="stage-text">근거를 찾는 중입니다</span><span class="elapsed fig">0.0초</span></p>
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+</main>
+<script>
+// Mockup only: a running clock and a stage switch shared by all three layouts.
+const TEXT = { search: ['근거를 찾는 중입니다', '검색·재순위'], gen: ['답변을 쓰는 중입니다', '생성'] }
+let start = performance.now()
+const tick = () => {
+  const s = ((performance.now() - start) / 1000).toFixed(1)
+  for (const el of document.querySelectorAll('.elapsed')) el.textContent = `${s}초`
+  requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+for (const b of document.querySelectorAll('[data-stage]')) {
+  b.addEventListener('click', () => {
+    for (const o of document.querySelectorAll('[data-stage]')) o.setAttribute('aria-pressed', String(o === b))
+    const [long, short] = TEXT[b.dataset.stage]
+    for (const el of document.querySelectorAll('.stage-text')) el.textContent = long
+    for (const el of document.querySelectorAll('.stage-short')) el.textContent = short
+    start = performance.now()
+  })
+}
+</script>
+</body>
+</html>

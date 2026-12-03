@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>답변 접기 시안</title>
+<meta name="description" content="근거 조각과 자동 판정을 접어 두고 사람 평가 배치를 비교하는 시안" />
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
+<link href="../../app/src/styles.css" rel="stylesheet" />
+<style>
+/* Hallmark · v2.0.0 · mockup: answer turn with folded sources and judge · theme: coral (by request) · source: app/src/styles.css */
+/* critique: 답변 아래는 사람 평가 한 줄만 보이고, 근거 조각과 자동 판정은 접힌 줄을 눌러야 열린다. */
+.mock { max-width: 880px; margin: 0 auto; padding: var(--space-xl) var(--space-lg) var(--space-3xl); }
+.mock > h1 { font: 600 1.75rem/1.2 var(--font-display); letter-spacing: -0.03em; margin: 0 0 var(--space-xs); }
+.mock > p { margin: 0 0 var(--space-xl); color: var(--color-ink-2); }
+.variant { margin-bottom: var(--space-2xl); }
+.variant > h2 { font: 600 var(--text-title)/1.3 var(--font-display); margin: 0 0 var(--space-xs); }
+.variant > p { margin: 0 0 var(--space-md); color: var(--color-muted); font-size: var(--text-sm); }
+.variant .chat { min-height: 0; }
+.variant .turn { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* folds: sources and automatic judgement, closed by default */
+.folds { margin-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+.fold { border-bottom: 1px solid var(--color-rule); }
+.fold > summary { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; list-style: none; cursor: pointer; font-size: var(--text-sm); color: var(--color-ink-2); }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 var(--space-xs); border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--dur-short) var(--ease-out); }
+.fold[open] > summary::before { transform: rotate(45deg); }
+.fold > summary:hover b { text-decoration: underline; text-decoration-color: var(--color-accent-2); text-underline-offset: 3px; }
+.fold > summary b { font-weight: 500; color: var(--color-print); }
+.fold > summary span { color: var(--color-muted); }
+.fold > summary .low { color: var(--color-bad); }
+.fold-body { padding: 0 0 var(--space-lg); }
+.fold-body .chips { margin-top: 0; }
+.fold-body .verdict { margin-top: 0; }
+
+/* A: human evaluation on one long row */
+.rate { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-top: var(--space-lg); padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-rule-2); border-radius: var(--radius-card); font-size: var(--text-sm); }
+.rate > b { font-weight: 500; color: var(--color-ink-2); margin-right: var(--space-xs); }
+.rate .memo { flex: 1 1 16em; margin: 0; }
+.rate .quiet { flex-basis: 100%; margin: 0; font-size: var(--text-xs); }
+
+/* B: human evaluation small, at the bottom */
+.rate-small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-xs); margin-top: var(--space-md); font-size: var(--text-xs); color: var(--color-muted); }
+.rate-small > span { margin-right: var(--space-xs); }
+.linkbtn { min-height: 32px; padding: 0 var(--space-xs); border: 0; background: none; font: inherit; color: var(--color-ink-2); text-decoration: underline; text-decoration-color: var(--color-rule-2); text-underline-offset: 3px; cursor: pointer; border-radius: 4px; }
+.linkbtn:hover { text-decoration-color: var(--color-accent-2); }
+.linkbtn:active { color: var(--color-print); }
+.linkbtn[aria-pressed="true"] { color: var(--color-print); font-weight: 600; text-decoration-color: var(--color-accent-2); }
+.rate-small .memo { flex-basis: 100%; margin-top: var(--space-xs); }
+.rate-small .memo[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main class="mock">
+  <h1>답변 아래를 접어 두는 시안</h1>
+  <p>근거 조각과 자동 판정은 접힌 줄을 누르면 열립니다. 답변 속 <code>PF-003</code>을 눌러도 근거 줄이 열립니다. 사람 평가는 두 가지 배치를 비교해 보세요.</p>
+
+  <section class="variant" data-v="a">
+    <h2>A. 사람 평가를 답변 바로 아래 한 줄로</h2>
+    <p>평가 버튼과 메모가 한 줄에 놓입니다. 근거 조각은 열린 상태로 보여 드립니다.</p>
+    <div class="stock chat">
+      <article class="turn">
+        <p class="q">입고를 취소하면 재고는 어떻게 돼?</p>
+        <ul class="timing fig"><li><b>임베딩</b>394ms</li><li><b>검색·재순위</b>18,538ms</li><li><b>생성</b>4,062ms</li><li><b>판정</b>20,344ms</li></ul>
+        <p class="answer">입고 취소는 재고를 줄입니다 <button class="cite" type="button" data-id="PF-003">PF-003</button>. 구체적으로 시스템은 원래 기록을 지우지 않고 반대 기록을 남겨 재고를 복원합니다 <button class="cite" type="button" data-id="PF-003">PF-003</button>. 재고 부족 시에는 이 작업이 거부됩니다 <button class="cite" type="button" data-id="PF-003">PF-003</button>.</p>
+
+        <div class="rate">
+          <b>사람 평가</b>
+          <span class="votes"><button class="btn btn--quiet btn--small" type="button" aria-pressed="false">도움이 됐어요</button><button class="btn btn--quiet btn--small" type="button" aria-pressed="false">아니에요</button></span>
+          <form class="memo" onsubmit="return false"><input type="text" aria-label="한 줄 메모" placeholder="한 줄 메모(무엇이 맞고 틀렸는지)" /><button class="btn btn--quiet btn--small" type="submit" disabled>저장</button></form>
+          <p class="quiet">평가는 이 브라우저에만 저장됩니다.</p>
+        </div>
+
+        <div class="folds">
+          <details class="fold sources" open>
+            <summary><b>근거 조각</b><span>7개, 답변에 인용 1개</span></summary>
+            <div class="fold-body"></div>
+          </details>
+          <details class="fold">
+            <summary><b>자동 판정</b><span class="low fig">1 / 5</span><span>참고용</span></summary>
+            <div class="fold-body judge"></div>
+          </details>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="variant" data-v="b">
+    <h2>B. 사람 평가를 맨 아래 작은 글씨로</h2>
+    <p>답변 다음에는 접힌 두 줄만 보이고, 평가는 맨 끝에 작게 붙습니다. 메모는 누를 때만 열립니다.</p>
+    <div class="stock chat">
+      <article class="turn">
+        <p class="q">입고를 취소하면 재고는 어떻게 돼?</p>
+        <ul class="timing fig"><li><b>임베딩</b>394ms</li><li><b>검색·재순위</b>18,538ms</li><li><b>생성</b>4,062ms</li><li><b>판정</b>20,344ms</li></ul>
+        <p class="answer">입고 취소는 재고를 줄입니다 <button class="cite" type="button" data-id="PF-003">PF-003</button>. 구체적으로 시스템은 원래 기록을 지우지 않고 반대 기록을 남겨 재고를 복원합니다 <button class="cite" type="button" data-id="PF-003">PF-003</button>. 재고 부족 시에는 이 작업이 거부됩니다 <button class="cite" type="button" data-id="PF-003">PF-003</button>.</p>
+
+        <div class="folds">
+          <details class="fold sources">
+            <summary><b>근거 조각</b><span>7개, 답변에 인용 1개</span></summary>
+            <div class="fold-body"></div>
+          </details>
+          <details class="fold">
+            <summary><b>자동 판정</b><span class="low fig">1 / 5</span><span>참고용</span></summary>
+            <div class="fold-body judge"></div>
+          </details>
+        </div>
+
+        <div class="rate-small">
+          <span>도움이 됐나요?</span>
+          <button class="linkbtn" type="button" aria-pressed="false">도움이 됐어요</button>
+          <button class="linkbtn" type="button" aria-pressed="false">아니에요</button>
+          <button class="linkbtn memo-toggle" type="button" aria-expanded="false">메모 남기기</button>
+          <form class="memo" onsubmit="return false" hidden><input type="text" aria-label="한 줄 메모" placeholder="한 줄 메모(무엇이 맞고 틀렸는지)" /><button class="btn btn--quiet btn--small" type="submit" disabled>저장</button></form>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<template id="sources-tpl">
+  <ul class="chips" aria-label="근거 조각">
+    <li><button class="chip cited" type="button" aria-expanded="false" data-id="PF-003">PF-003</button></li>
+    <li><button class="chip" type="button" aria-expanded="false">PF-008</button></li>
+    <li><button class="chip" type="button" aria-expanded="false">PF-004</button></li>
+    <li><button class="chip" type="button" aria-expanded="false">PF-012</button></li>
+    <li><button class="chip" type="button" aria-expanded="false">PF-023</button></li>
+    <li><button class="chip" type="button" aria-expanded="false">PF-022</button></li>
+    <li><button class="chip" type="button" aria-expanded="false">PF-013</button></li>
+  </ul>
+  <div class="sheet" hidden>
+    <div class="sheet-head"><span><code>PF-003</code> <b>README › 핵심 기능</b></span><a href="https://github.com/eple-lab/pack-flow/blob/main/README.md#핵심-기능" target="_blank" rel="noopener noreferrer">원문</a></div>
+    <p class="sheet-meta fig">검색 vector+bm25, 코사인 0.612, BM25 6.10, 재순위 0.412</p>
+    <div class="sheet-body">
+      <h4>핵심 기능</h4>
+      <div class="table-scroll"><table class="doc">
+        <thead><tr><th>기능</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>입고 · 출고 → 재고</td><td>입고 확정(실제 도착 수량 기준) · 출고 시 재고가 자동으로 바뀌고 이력이 한 줄씩 남음</td></tr>
+          <tr class="hit"><td>취소 · 정정</td><td>원래 기록을 지우지 않고 반대 기록을 남겨 재고 복원. 재고보다 많은 출고는 거부</td></tr>
+          <tr><td>일괄 등록</td><td>엑셀 붙여넣기 · CSV → 미리보기 → 유효한 행만 반영, 중복 송장 차단</td></tr>
+          <tr><td>대시보드</td><td>KPI · 단계별 건수 · 품목별 재고 · 품절 임박 카드</td></tr>
+          <tr><td>AI 에이전트</td><td>품절 임박 발주서 초안(수치는 코드가 계산), 자연어 재고 조회 · 출고 — 확인 후에만 실행</td></tr>
+          <tr><td>권한</td><td>로그인한 사용자는 자기 데이터만 (DB의 행 단위 보안)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <span class="stamp" aria-hidden="true">인용됨</span>
+  </div>
+</template>
+
+<template id="judge-tpl">
+  <div class="verdict">
+    <div class="verdict-top"><span class="score">1<span> / 5</span></span><p>자동 판정(같은 모델, 참고용): 입고 취소 시 재고가 감소한다는 주장은 자료와 모순됩니다.</p></div>
+    <ul class="checks"><li class="no">근거 있음 아니요</li><li class="no">지어냄 없음 아니요</li><li>출처 인용 예</li><li>답변함</li></ul>
+    <ul class="issues"><li>"입고 취소는 재고를 줄입니다": PF-012에 따르면 입고 취소 시 -received_qty로 재고가 감소하지만, PF-003의 '입고 취소'는 반대 기록을 남겨서</li></ul>
+    <button class="btn btn--quiet btn--small" type="button">판정·입력 JSON 복사</button>
+  </div>
+</template>
+
+<script>
+// Mockup only: fill the folds, open the sources fold from an inline citation, toggle buttons.
+for (const card of document.querySelectorAll('.variant')) {
+  card.querySelector('.sources .fold-body').append(document.getElementById('sources-tpl').content.cloneNode(true))
+  card.querySelector('.judge').append(document.getElementById('judge-tpl').content.cloneNode(true))
+  const fold = card.querySelector('.sources')
+  const sheet = card.querySelector('.sheet')
+  const chip = card.querySelector('.chip[data-id]')
+  const show = (on) => { sheet.hidden = !on; chip.setAttribute('aria-expanded', String(on)) }
+  if (card.dataset.v === 'a') show(true)
+  chip.addEventListener('click', () => show(sheet.hidden))
+  for (const cite of card.querySelectorAll('.cite')) cite.addEventListener('click', () => { fold.open = true; show(true); fold.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) })
+  for (const b of card.querySelectorAll('.votes .btn, .rate-small .linkbtn:not(.memo-toggle)')) {
+    b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true'
+      for (const o of b.parentElement.querySelectorAll('[aria-pressed]')) o.setAttribute('aria-pressed', 'false')
+      b.setAttribute('aria-pressed', String(on))
+    })
+  }
+  const toggle = card.querySelector('.memo-toggle')
+  if (toggle) toggle.addEventListener('click', () => {
+    const form = card.querySelector('.rate-small .memo')
+    form.hidden = !form.hidden
+    toggle.setAttribute('aria-expanded', String(!form.hidden))
+    if (!form.hidden) form.querySelector('input').focus()
+  })
+}
+</script>
+</body>
+</html>

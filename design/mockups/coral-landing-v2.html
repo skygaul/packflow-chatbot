@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PackFlow 문서 안내 챗봇 시안: 소개, 연결 설정과 챗봇을 나란히 둔 Coral 방향">
+<title>PackFlow 문서 안내</title>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+/* Hallmark · v2.0.0 · shape: landing + workbench · theme: coral (by request) · genre modern-minimal · signature: 답변 옆 근거 표에서 인용된 행이 강조되고 "인용됨" 도장이 찍힘 · deal: fast mockup */
+/* critique: 소개는 짧게 한 화면, 그 아래 연결과 챗봇을 나란히. 코랄은 인용 도장·포커스·링크 밑줄에만. 면 질감 svg는 시안이라 생략. */
+/* waive 46a: 표시한 수치(시간·문서 조각 수·날짜)는 실제 앱 실행 결과와 문서에서 옮긴 것 */
+:root {
+  --color-paper: oklch(97% 0.006 55); --color-paper-2: oklch(94.5% 0.007 55); --color-paper-3: oklch(91.5% 0.009 55);
+  --color-ink: oklch(21% 0.012 38); --color-ink-2: oklch(29% 0.013 40); --color-muted: oklch(47% 0.013 45);
+  --color-rule: oklch(87% 0.009 55); --color-rule-2: oklch(81% 0.011 55);
+  --color-accent: oklch(74% 0.125 30); --color-accent-2: oklch(54% 0.165 29); --color-focus: oklch(54% 0.17 30);
+  --color-cotton: oklch(98.8% 0.0045 80); --color-desk: oklch(94.3% 0.008 64); --color-print: oklch(23% 0.012 38);
+  --color-board: oklch(22% 0.011 40); --color-board-type: oklch(96.5% 0.006 70); --color-paid: oklch(55.5% 0.15 33);
+  --color-hit: oklch(93% 0.03 40); --color-ok: oklch(50% 0.09 150);
+  --shade: 32% 0.03 50; --lit: 100% 0.005 80;
+  --font-display: "General Sans", "Pretendard", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Geist Mono", "Pretendard", ui-monospace, monospace;
+  --radius-card: 8px; --radius-input: 6px;
+  --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.9), inset 0 -1px 0 oklch(var(--shade) / 0.07), 0 0 0 0.5px oklch(var(--shade) / 0.22), 0 1px 0 oklch(var(--shade) / 0.12);
+  --cast-stock: 6px 5px 10px -6px oklch(var(--shade) / 0.3); --cast-stock-lift: 12px 10px 18px -8px oklch(var(--shade) / 0.3);
+  --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 20px; --space-xl: 32px; --space-2xl: 56px; --space-3xl: 96px;
+  --text-sm: 0.875rem; --text-base: 1rem; --text-title: 1.25rem; --text-hero: clamp(2.5rem, 5.2vw, 4.25rem);
+  --dur-short: 180ms; --ease-out: cubic-bezier(.2,.7,.2,1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; margin: 0; }
+html { scrollbar-color: var(--color-rule-2) var(--color-desk); caret-color: var(--color-accent-2); scroll-behavior: smooth; }
+body { background: var(--color-desk); background-image: radial-gradient(90% 70% at 0% 10%, var(--color-cotton), transparent 62%); color: var(--color-ink); font: 400 var(--text-base)/1.6 var(--font-body); min-height: 100vh; word-break: keep-all; }
+::selection { background: var(--color-hit); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 var(--space-xl); }
+.fig { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+a { color: var(--color-print); text-underline-offset: 3px; text-decoration-color: var(--color-rule-2); }
+a:hover { text-decoration-color: var(--color-accent-2); }
+
+/* controls */
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-card); font: 500 var(--text-sm)/1 var(--font-body); text-decoration: none; cursor: pointer; transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.btn--ink { background: var(--color-board); color: var(--color-board-type); box-shadow: var(--cast-stock); }
+.btn--quiet { background: transparent; color: var(--color-print); box-shadow: inset 0 0 0 1px var(--color-rule-2); }
+.btn:hover { transform: translateY(-1px); } .btn--ink:hover { box-shadow: var(--cast-stock-lift); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { background: var(--color-paper-3); color: var(--color-muted); box-shadow: none; cursor: not-allowed; transform: none; }
+input { font: inherit; color: var(--color-ink); }
+input:disabled { background: var(--color-paper-3); color: var(--color-muted); cursor: not-allowed; }
+
+/* top bar */
+.bar .wrap { display: flex; align-items: center; gap: var(--space-lg); min-height: 64px; }
+.brand { font: 600 var(--text-title)/1 var(--font-display); letter-spacing: -0.03em; margin: 0; }
+.spacer { flex: 1; }
+.bar nav { display: flex; gap: var(--space-lg); font-size: var(--text-sm); }
+
+/* intro */
+.intro { padding-block: var(--space-2xl); display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
+.intro h1 { font: 600 var(--text-hero)/1.05 var(--font-display); letter-spacing: -0.045em; margin: 0 0 var(--space-md); text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+.lede { font-size: 1.1875rem; line-height: 1.6; color: var(--color-ink-2); margin: 0; max-width: 34em; }
+.actions { display: flex; gap: var(--space-md); flex-wrap: wrap; }
+.facts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-ink-2); }
+.facts li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: var(--space-md); padding: var(--space-md) 0; border-bottom: 1px solid var(--color-rule); font-size: var(--text-sm); }
+.facts .k { color: var(--color-muted); }
+
+.ask-band { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xl); flex-wrap: wrap; padding-block: var(--space-xl); margin-bottom: var(--space-3xl); border-top: 1px solid var(--color-ink-2); border-bottom: 1px solid var(--color-rule-2); }
+.ask-band h2 { font: 600 2rem/1.15 var(--font-display); letter-spacing: -0.035em; margin: 0 0 var(--space-xs); text-wrap: balance; }
+.ask-band p { margin: 0; color: var(--color-ink-2); }
+
+/* workbench */
+.bench-head { margin-bottom: var(--space-lg); }
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl); margin: 0 0 var(--space-lg); font-size: 0.8125rem; line-height: 1.55; color: var(--color-muted); }
+.notes dt { font-weight: 500; color: var(--color-ink-2); }
+.notes dd { margin: 0; }
+.bench-head h2 { font: 600 1.75rem/1.2 var(--font-display); letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+.bench-head p { margin: var(--space-xs) 0 0; color: var(--color-ink-2); }
+.bench { display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.5fr); gap: var(--space-xl); align-items: stretch; padding-bottom: var(--space-3xl); }
+
+.stock { background: var(--color-cotton); background-image: linear-gradient(100deg, var(--color-cotton), transparent 45%); color: var(--color-print); border-radius: var(--radius-card); box-shadow: var(--edge-stock), var(--cast-stock); }
+
+/* connection */
+.conn { padding: var(--space-lg); display: flex; flex-direction: column; }
+.conn h3, .chat h3 { margin: 0; font: 600 var(--text-base)/1.3 var(--font-body); }
+.state { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-ok); margin: var(--space-xs) 0 var(--space-lg); }
+.state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.steps { margin: 0 0 var(--space-lg); padding: 0 0 0 1.25em; font-size: var(--text-sm); color: var(--color-ink-2); }
+.steps li { padding-block: 2px; }
+.field { display: grid; gap: var(--space-xs); margin-bottom: var(--space-md); }
+.field label { font-size: var(--text-sm); font-weight: 500; }
+.field input { min-height: 44px; padding: 0 var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-cotton); font-size: var(--text-sm); }
+.field input.mono { font-family: var(--font-outlier); }
+.field small { color: var(--color-muted); font-size: 0.8125rem; }
+.conn .btn { width: 100%; justify-content: center; margin-top: var(--space-sm); }
+.conn .note { margin: auto 0 0; padding-top: var(--space-md); font-size: 0.8125rem; color: var(--color-muted); }
+
+/* chat */
+.chat { padding: var(--space-xl); display: flex; flex-direction: column; min-height: 560px; }
+.msg { max-width: 34em; padding: var(--space-md) var(--space-lg); background: var(--color-paper-2); border-radius: var(--radius-card); font-size: 1.0625rem; line-height: 1.7; }
+.msg p { margin: 0; }
+.msg p + p { margin-top: var(--space-sm); }
+.chat-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); padding-bottom: var(--space-md); margin-bottom: var(--space-lg); border-bottom: 1px solid var(--color-rule); }
+.chat-head small { color: var(--color-muted); font-size: var(--text-sm); }
+.q { font: 600 1.375rem/1.3 var(--font-display); letter-spacing: -0.02em; margin: 0 0 var(--space-sm); }
+.timing { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); margin: 0 0 var(--space-lg); padding: 0; list-style: none; font-size: var(--text-sm); color: var(--color-muted); }
+.timing b { font-weight: 500; color: var(--color-ink-2); margin-right: var(--space-xs); font-family: var(--font-body); }
+.answer { font-size: 1.0625rem; line-height: 1.75; margin: 0; }
+.answer code { font-family: var(--font-outlier); font-size: 0.9375rem; }
+.cite { font: 400 0.8125rem/1 var(--font-outlier); color: var(--color-print); background: var(--color-paper-2); border: 0; border-radius: 4px; padding: var(--space-xs) var(--space-sm); cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-accent-2); text-underline-offset: 3px; }
+.cite[aria-pressed="true"] { background: var(--color-hit); }
+.cite:active { transform: translateY(1px); }
+
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: var(--space-lg) 0 var(--space-md); padding: 0; list-style: none; }
+.chip { font: 400 0.8125rem/1 var(--font-outlier); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-input); border: 1px solid var(--color-rule-2); background: transparent; color: var(--color-ink-2); cursor: pointer; }
+.chip.cited { border-color: var(--color-ink-2); color: var(--color-print); }
+.chip[aria-expanded="true"] { background: var(--color-hit); border-color: var(--color-hit); }
+.chip:active { transform: translateY(1px); }
+
+.sheet { position: relative; padding: var(--space-lg); background: var(--color-paper); border-radius: var(--radius-card); border: 1px solid var(--color-rule); }
+.sheet-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); margin-bottom: var(--space-md); font-size: var(--text-sm); }
+.sheet-head b { font-weight: 500; }
+.stamp { position: absolute; right: var(--space-lg); bottom: var(--space-md); font: 600 1.125rem/1 var(--font-display); color: var(--color-paid); transform: rotate(-6deg); opacity: 0.85; padding: var(--space-xs) var(--space-md); border: 2px solid var(--color-paid); border-radius: 6px; }
+.doc { width: 100%; border-collapse: collapse; font-size: var(--text-sm); margin-bottom: var(--space-xl); }
+.doc th, .doc td { text-align: left; padding: var(--space-sm); border-bottom: 1px solid var(--color-rule); vertical-align: top; }
+.doc th { font-weight: 500; color: var(--color-muted); border-bottom-color: var(--color-ink-2); }
+.doc tr.hit td { background: var(--color-hit); }
+
+.verdict { display: flex; align-items: center; gap: var(--space-lg); margin-top: var(--space-lg); padding: var(--space-md) var(--space-lg); background: var(--color-paper-2); border-radius: var(--radius-card); font-size: var(--text-sm); }
+.score { font: 600 1.5rem/1 var(--font-display); letter-spacing: -0.03em; }
+.score span { font: 500 var(--text-sm)/1 var(--font-body); color: var(--color-muted); }
+.verdict p { margin: 0; flex: 1; color: var(--color-ink-2); }
+
+.feedback { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-top: var(--space-md); }
+.feedback input { flex: 1; min-width: 160px; min-height: 44px; padding: 0 var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-cotton); font-size: var(--text-sm); }
+.ask { display: flex; gap: var(--space-sm); margin-top: auto; padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+.ask input::placeholder { color: var(--color-muted); }
+.ask input { flex: 1; min-height: 48px; padding: 0 var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-cotton); }
+.ask .btn { min-height: 48px; }
+.hint { margin: var(--space-sm) 0 0; font-size: 0.8125rem; color: var(--color-muted); }
+.hint kbd { font: 400 0.75rem/1 var(--font-outlier); padding: 2px var(--space-xs); border: 1px solid var(--color-rule-2); border-radius: 4px; background: var(--color-cotton); }
+
+footer { border-top: 1px solid var(--color-rule-2); padding-block: var(--space-lg) var(--space-xl); font-size: var(--text-sm); color: var(--color-muted); }
+footer p { margin: 0; }
+
+@media (max-width: 60rem) {
+  .wrap { padding: 0 var(--space-md); }
+  .intro, .bench, .notes { grid-template-columns: minmax(0, 1fr); }
+  .intro { padding-block: var(--space-xl) var(--space-2xl); gap: var(--space-xl); }
+  .notes { gap: var(--space-sm); }
+  .ask-band { margin-bottom: var(--space-2xl); }
+  .conn { position: static; }
+  .chat { padding: var(--space-lg); }
+  .bar nav { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <p class="brand">PackFlow</p>
+    <span class="spacer"></span>
+    <nav aria-label="페이지 안">
+      <a href="#about">PackFlow란?</a>
+      <a href="#bench">챗봇</a>
+      <a href="https://github.com/eple-lab/pack-flow">저장소</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="wrap intro" id="about" aria-labelledby="hero-title">
+    <div>
+      <h1 id="hero-title">PackFlow란?</h1>
+      <p class="lede">엑셀과 메모로 따로 관리하던 구매부터 출고까지를 한 흐름으로 묶은, 소규모 판매자용 미니 ERP입니다.</p>
+    </div>
+    <ul class="facts">
+      <li><span class="k">무엇</span><span>구매, 입고, 재고, 출고를 한 화면에서 관리</span></li>
+      <li><span class="k">누구를 위해</span><span>혼자 또는 소수로 판매하는 사업자, 계정 하나가 사업자 하나</span></li>
+      <li><span class="k">만든 때</span><span class="fig">2026-11-19 ~ 11-26 해커톤</span></li>
+      <li><span class="k">AI 원칙</span><span>계산은 코드, 초안은 AI, 실행은 사람</span></li>
+    </ul>
+  </section>
+
+  <section class="wrap ask-band" aria-labelledby="ask-title">
+    <div>
+      <h2 id="ask-title">PackFlow 문서에 물어보세요</h2>
+      <p>PackFlow의 공개 문서만 근거로 답하는 안내 챗봇입니다.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn--ink" href="#bench">챗봇으로 물어보기</a>
+      <a class="btn btn--quiet" href="https://github.com/eple-lab/pack-flow">저장소 보기</a>
+    </div>
+  </section>
+
+  <section class="wrap" id="bench" aria-labelledby="bench-title">
+    <div class="bench-head">
+      <h2 id="bench-title">연결하고 물어보기</h2>
+      <p>왼쪽에서 모델 서버를 연결하면 오른쪽 챗봇이 답합니다.</p>
+    </div>
+    <dl class="notes">
+      <div><dt>근거 원칙</dt><dd>저장소 문서에서 뽑은 40조각에만 기대고 문장마다 출처를 붙입니다. 문서에 없으면 없다고 답하고, 출처를 누르면 원문 조각이 열립니다.</dd></div>
+      <div><dt>실행 구조</dt><dd>질문 임베딩과 재순위는 이 브라우저에서, 답변은 직접 연결한 모델 서버에서 만듭니다. 서버 주소와 키는 이 브라우저에만 남습니다.</dd></div>
+    </dl>
+
+    <div class="bench">
+      <aside class="stock conn" aria-labelledby="conn-title">
+        <h3 id="conn-title">모델 서버 연결</h3>
+        <p class="state">연결됨, 모델 확인</p>
+        <ol class="steps">
+          <li>Colab 노트북에서 vLLM 서버를 실행합니다.</li>
+          <li>출력된 ngrok 주소를 복사합니다.</li>
+          <li>아래에 붙여넣고 연결을 확인합니다.</li>
+        </ol>
+        <div class="field">
+          <label for="url">서버 주소</label>
+          <input id="url" class="mono" type="url" placeholder="https://xxxx.ngrok-free.app" value="https://xxxx.ngrok-free.app">
+          <small>OpenAI 호환 주소, 끝의 /v1은 자동으로 붙습니다.</small>
+        </div>
+        <div class="field">
+          <label for="key">API 키</label>
+          <input id="key" type="password" placeholder="없으면 비워 두세요">
+          <small>탭을 닫으면 지워집니다.</small>
+        </div>
+        <div class="field">
+          <label for="model">모델 이름</label>
+          <input id="model" class="mono" type="text" value="cyankiwi/Qwen3.5-4B-AWQ-4bit">
+        </div>
+        <button class="btn btn--quiet" type="button">연결 확인</button>
+        <p class="note">처음 질문할 때 임베딩·재순위 모델(약 600MB)을 내려받습니다.</p>
+      </aside>
+
+      <section class="stock chat" aria-labelledby="chat-title">
+        <div class="chat-head">
+          <h3 id="chat-title">PackFlow 안내 챗봇</h3>
+          <small>Qwen3.5-4B</small>
+        </div>
+
+        <div class="msg msg--bot">
+          <p>안녕하세요. PackFlow 안내 챗봇입니다.</p>
+          <p>PackFlow의 기능, 사용법, 데이터 구조, 테스트 결과까지 무엇이든 물어보세요. 답은 공개 문서에서 찾은 근거로만 드리고, 문장마다 출처를 붙입니다.</p>
+        </div>
+
+        <form class="ask" onsubmit="return false">
+          <input id="ask" type="text" aria-label="질문" aria-describedby="ask-hint" placeholder="예: 입고를 취소하면 재고는 어떻게 돼?">
+          <button class="btn btn--ink" type="submit">질문</button>
+        </form>
+        <p class="hint" id="ask-hint">빈 입력창에서 <kbd>Tab</kbd>을 누르면 예시 질문이 채워져요.</p>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>자료: <a href="https://github.com/eple-lab/pack-flow">PackFlow 공개 저장소</a> 문서 40조각. 임베딩 embeddinggemma-300m, 재순위 multilingual-reranker-small(브라우저).</p>
+  </div>
+</footer>
+<script>
+// 빈 입력창에서 Tab을 누르면 placeholder의 "예: " 뒷부분을 채운다. 글자가 있으면 Tab은 원래대로 포커스를 옮긴다.
+const ask = document.getElementById('ask')
+ask.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab' || e.shiftKey || e.isComposing || ask.value !== '') return
+  const example = ask.placeholder.replace(/^예:\s*/, '')
+  if (!example) return
+  e.preventDefault()
+  ask.value = example
+  ask.setSelectionRange(example.length, example.length)
+})
+</script>
+</body>
+</html>

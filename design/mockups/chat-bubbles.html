@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>말풍선 시안</title>
+<meta name="description" content="질문과 답변을 채팅 말풍선으로 보여 주는 두 가지 배치 비교" />
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
+<link href="../../app/src/styles.css" rel="stylesheet" />
+<style>
+/* Hallmark · v2.0.0 · mockup: answers as chat bubbles, two layouts · theme: coral (by request) · source: app/src/styles.css */
+/* critique: 인사말과 같은 말풍선으로 답변을 감싸고, 시간·근거·판정·평가는 말풍선 바로 아래에 작게 붙인다. */
+.mock { max-width: 880px; margin: 0 auto; padding: var(--space-xl) var(--space-lg) var(--space-3xl); }
+.mock > h1 { font: 600 1.75rem/1.2 var(--font-display); letter-spacing: -0.03em; margin: 0 0 var(--space-xs); }
+.mock > p { margin: 0 0 var(--space-xl); color: var(--color-ink-2); }
+.variant { margin-bottom: var(--space-2xl); }
+.variant > h2 { font: 600 var(--text-title)/1.3 var(--font-display); margin: 0 0 var(--space-xs); }
+.variant > p { margin: 0 0 var(--space-md); color: var(--color-muted); font-size: var(--text-sm); }
+.variant .chat { min-height: 0; }
+
+/* conversation column */
+.thread { display: flex; flex-direction: column; gap: var(--space-lg); }
+.row { display: flex; flex-direction: column; max-width: 82%; }
+.row--me { align-self: flex-end; align-items: flex-end; }
+.row--bot { align-self: flex-start; }
+.bubble { padding: var(--space-md) var(--space-lg); border-radius: 14px; font-size: 1.0625rem; line-height: 1.7; }
+.bubble p { margin: 0; }
+.bubble p + p { margin-top: var(--space-sm); }
+.bubble--bot { background: var(--color-paper-2); border-top-left-radius: 4px; }
+.bubble--me { background: var(--color-board); color: var(--color-board-type); border-top-right-radius: 4px; font-weight: 500; }
+.row--right .bubble--bot { border-top-left-radius: 14px; border-top-right-radius: 4px; }
+.bubble .cite { background: var(--color-paper); }
+.under { width: 100%; padding: 0 var(--space-xs); }
+.under .timing { margin: var(--space-sm) 0 0; font-size: var(--text-xs); }
+.under .folds { margin-top: var(--space-sm); }
+.under .fold > summary { min-height: 40px; }
+.under .rate-small { margin-top: var(--space-xs); }
+.qhead { font: 600 1.375rem/1.3 var(--font-display); letter-spacing: -0.02em; margin: 0; }
+
+/* folds and the small rating line, same as the app */
+.folds { border-top: 1px solid var(--color-rule); }
+.fold { border-bottom: 1px solid var(--color-rule); }
+.fold > summary { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; list-style: none; cursor: pointer; font-size: var(--text-sm); color: var(--color-ink-2); }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 var(--space-xs); border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--dur-short) var(--ease-out); }
+.fold[open] > summary::before { transform: rotate(45deg); }
+.fold > summary b { font-weight: 500; color: var(--color-print); }
+.fold > summary span { color: var(--color-muted); }
+.fold > summary .low { color: var(--color-bad); }
+.fold-body { padding: 0 0 var(--space-md); }
+.fold-body .chips { margin: 0; }
+.rate-small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-xs); font-size: var(--text-xs); color: var(--color-muted); }
+.rate-small > span { margin-right: var(--space-xs); }
+.linkbtn { min-height: 32px; padding: 0 var(--space-xs); border: 0; background: none; font: inherit; color: var(--color-ink-2); text-decoration: underline; text-decoration-color: var(--color-rule-2); text-underline-offset: 3px; cursor: pointer; border-radius: 4px; }
+.linkbtn:hover { text-decoration-color: var(--color-accent-2); }
+.linkbtn:active { color: var(--color-print); }
+@media (max-width: 40rem) { .row { max-width: 100%; } }
+</style>
+</head>
+<body>
+<main class="mock">
+  <h1>답변을 말풍선으로 보여 주는 시안</h1>
+  <p>답변을 첫 인사말과 같은 말풍선에 담고, 시간과 근거, 판정, 평가는 말풍선 바로 아래에 작게 붙였습니다. 두 가지 배치를 비교해 보세요.</p>
+
+  <section class="variant">
+    <h2>A. 질문은 오른쪽, 답변은 왼쪽</h2>
+    <p>보통의 채팅처럼 내 질문은 오른쪽 짙은 말풍선, 챗봇 답변은 인사말과 같은 왼쪽 말풍선입니다.</p>
+    <div class="stock chat">
+      <div class="chat-head"><h3>PackFlow 안내 챗봇</h3><small>Qwen3.5-4B-AWQ-4bit</small></div>
+      <div class="thread">
+        <div class="row row--bot"><div class="bubble bubble--bot"><p>안녕하세요. PackFlow 안내 챗봇입니다.</p><p>PackFlow의 기능, 사용법, 데이터 구조, 테스트 결과까지 무엇이든 물어보세요. 답은 공개 문서에서 찾은 근거로만 드리고, 문장마다 출처를 붙입니다.</p></div></div>
+        <div class="row row--me"><div class="bubble bubble--me"><p>입고를 취소하면 재고는 어떻게 돼?</p></div></div>
+        <div class="row row--bot">
+          <div class="bubble bubble--bot"><p>입고를 취소하면 재고는 줄어듭니다 <button class="cite" type="button">PF-022</button>. 구체적으로 '입고 취소' 기능은 원래 기록을 지우지 않고 반대 기록을 남겨 재고를 복원합니다 <button class="cite" type="button">PF-003</button>. 재고 부족 시에는 이 취소 요청이 거부됩니다 <button class="cite" type="button">PF-012</button>.</p></div>
+          <div class="under">
+            <ul class="timing fig"><li><b>임베딩</b>3,805ms</li><li><b>검색·재순위</b>19,260ms</li><li><b>생성</b>8,166ms</li><li><b>판정</b>22,797ms</li></ul>
+            <div class="folds">
+              <details class="fold"><summary><b>근거 조각</b><span>7개, 답변에 인용 3개</span></summary><div class="fold-body"><ul class="chips"><li><button class="chip cited" type="button">PF-022</button></li><li><button class="chip cited" type="button">PF-003</button></li><li><button class="chip cited" type="button">PF-012</button></li><li><button class="chip" type="button">PF-008</button></li></ul></div></details>
+              <details class="fold"><summary><b>자동 판정</b><span class="low fig">1 / 5</span><span>참고용</span></summary><div class="fold-body"><p class="quiet">판정 내용이 여기 펼쳐집니다.</p></div></details>
+            </div>
+            <div class="rate-small"><span>도움이 됐나요?</span><button class="linkbtn" type="button">도움이 됐어요</button><button class="linkbtn" type="button">아니에요</button><button class="linkbtn" type="button">메모 남기기</button></div>
+          </div>
+        </div>
+        <div class="row row--me"><div class="bubble bubble--me"><p>재고보다 많은 수량을 출고하면 어떻게 돼?</p></div></div>
+        <div class="row row--bot">
+          <div class="bubble bubble--bot"><p>재고보다 많은 수량으로 출고를 시도하면 시스템은 출고를 거부합니다 <button class="cite" type="button">PF-013</button>. 이 경우 DB 함수는 재고 수량을 확인하여 부족량을 안내하고, 출고 이력은 남지 않습니다 <button class="cite" type="button">PF-034</button>.</p></div>
+          <div class="under">
+            <ul class="timing fig"><li><b>임베딩</b>930ms</li><li><b>검색·재순위</b>23,631ms</li><li><b>생성</b>21,985ms</li><li><b>판정</b>35,950ms</li></ul>
+            <div class="folds">
+              <details class="fold"><summary><b>근거 조각</b><span>6개, 답변에 인용 2개</span></summary><div class="fold-body"><ul class="chips"><li><button class="chip cited" type="button">PF-013</button></li><li><button class="chip cited" type="button">PF-034</button></li></ul></div></details>
+              <details class="fold"><summary><b>자동 판정</b><span class="fig">5 / 5</span><span>참고용</span></summary><div class="fold-body"><p class="quiet">판정 내용이 여기 펼쳐집니다.</p></div></details>
+            </div>
+            <div class="rate-small"><span>도움이 됐나요?</span><button class="linkbtn" type="button">도움이 됐어요</button><button class="linkbtn" type="button">아니에요</button><button class="linkbtn" type="button">메모 남기기</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="variant">
+    <h2>B. 질문은 제목, 답변 말풍선은 오른쪽</h2>
+    <p>지금처럼 질문을 제목으로 두고, 답변만 오른쪽으로 치우친 말풍선에 담습니다.</p>
+    <div class="stock chat">
+      <div class="chat-head"><h3>PackFlow 안내 챗봇</h3><small>Qwen3.5-4B-AWQ-4bit</small></div>
+      <div class="thread">
+        <div class="row row--bot"><div class="bubble bubble--bot"><p>안녕하세요. PackFlow 안내 챗봇입니다.</p><p>PackFlow의 기능, 사용법, 데이터 구조, 테스트 결과까지 무엇이든 물어보세요. 답은 공개 문서에서 찾은 근거로만 드리고, 문장마다 출처를 붙입니다.</p></div></div>
+        <p class="qhead">입고를 취소하면 재고는 어떻게 돼?</p>
+        <div class="row row--me row--right">
+          <div class="bubble bubble--bot"><p>입고를 취소하면 재고는 줄어듭니다 <button class="cite" type="button">PF-022</button>. 구체적으로 '입고 취소' 기능은 원래 기록을 지우지 않고 반대 기록을 남겨 재고를 복원합니다 <button class="cite" type="button">PF-003</button>. 재고 부족 시에는 이 취소 요청이 거부됩니다 <button class="cite" type="button">PF-012</button>.</p></div>
+          <div class="under">
+            <ul class="timing fig"><li><b>임베딩</b>3,805ms</li><li><b>검색·재순위</b>19,260ms</li><li><b>생성</b>8,166ms</li><li><b>판정</b>22,797ms</li></ul>
+            <div class="folds">
+              <details class="fold"><summary><b>근거 조각</b><span>7개, 답변에 인용 3개</span></summary><div class="fold-body"><ul class="chips"><li><button class="chip cited" type="button">PF-022</button></li><li><button class="chip cited" type="button">PF-003</button></li></ul></div></details>
+              <details class="fold"><summary><b>자동 판정</b><span class="low fig">1 / 5</span><span>참고용</span></summary><div class="fold-body"><p class="quiet">판정 내용이 여기 펼쳐집니다.</p></div></details>
+            </div>
+            <div class="rate-small"><span>도움이 됐나요?</span><button class="linkbtn" type="button">도움이 됐어요</button><button class="linkbtn" type="button">아니에요</button><button class="linkbtn" type="button">메모 남기기</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

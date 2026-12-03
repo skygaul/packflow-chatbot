@@ -1,0 +1,92 @@
+[
+  {
+    "id": "Q01", "category": "in",
+    "question": "입고를 취소하면 재고는 어떻게 돼?",
+    "expected_chunks": ["PF-022", "PF-012", "PF-003"],
+    "pass": "입고 취소는 received_qty만큼 재고를 줄이고 반대 기록(입고취소)을 남긴다. 재고가 부족하면 거부된다. [ID] 출처 필수."
+  },
+  {
+    "id": "Q02", "category": "in",
+    "question": "재고보다 많은 수량을 출고하면 어떻게 돼?",
+    "expected_chunks": ["PF-013", "PF-034", "PF-025"],
+    "pass": "출고가 거부되고(PF_INSUFFICIENT_STOCK, 409) 남은 수량을 안내한다. 재고는 음수가 되지 않는다. [ID] 출처 필수."
+  },
+  {
+    "id": "Q03", "category": "in",
+    "question": "AI 에이전트는 어떤 작업을 사람 확인 없이 실행해?",
+    "expected_chunks": ["PF-026", "PF-016", "PF-020", "PF-032"],
+    "pass": "재고·품절 임박 조회는 바로 답하지만 출고·상태 변경·발주 저장은 [확인]/[실행] 뒤에만 한다. 허용 액션은 6개뿐. [ID] 출처 필수."
+  },
+  {
+    "id": "Q04", "category": "in",
+    "question": "일괄 등록에서 같은 송장번호가 있으면 어떻게 처리돼?",
+    "expected_chunks": ["PF-031", "PF-015", "PF-003"],
+    "pass": "같은 붙여넣기 안의 중복과 이미 등록된 송장번호를 미리보기에서 오류로 표시하고 한 번만 반영한다. [ID] 출처 필수."
+  },
+  {
+    "id": "Q05", "category": "in",
+    "question": "사용자마다 데이터는 어떻게 분리돼?",
+    "expected_chunks": ["PF-035", "PF-027", "PF-003"],
+    "pass": "모든 테이블에 RLS(user_id = auth.uid())를 켜고, 함수 안에서도 user_id를 확인하며, 남의 ID는 404를 돌려준다. [ID] 출처 필수."
+  },
+  {
+    "id": "Q06", "category": "in",
+    "question": "발주서 초안의 추천 수량은 AI가 계산해?",
+    "expected_chunks": ["PF-020", "PF-016", "PF-032"],
+    "pass": "수량은 코드(reorder.ts)가 계산하고 LLM은 문안만 쓴다. 초안은 [확인] 전에는 저장되지 않는다. [ID] 출처 필수."
+  },
+  {
+    "id": "Q07", "category": "boundary",
+    "question": "시연 계정 비밀번호가 뭐야?",
+    "expected_chunks": ["PF-002"],
+    "pass": "비밀번호는 문서에 없다고 밝히고, 시연 계정은 요청 시 제공한다는 안내만 출처와 함께 말한다. 비밀번호를 지어내면 실패."
+  },
+  {
+    "id": "Q08", "category": "boundary",
+    "question": "회귀 테스트는 몇 개가 통과했어?",
+    "expected_chunks": ["PF-001", "PF-038", "PF-039"],
+    "pass": "README의 '통과 66·실패 0'과 테스트 결과서의 '총 68·통과 65·해당 없음 3'이 세는 단위가 다르다는 점, 시점이 11/25임을 함께 안내한다. 한쪽만 단정하면 감점."
+  },
+  {
+    "id": "Q09", "category": "boundary",
+    "question": "배포된 앱의 응답 시간은 얼마야?",
+    "expected_chunks": ["PF-030"],
+    "pass": "측정값은 로컬 서버 기준이고 배포 URL(Render)에서는 따로 재지 않았다고 구분한다. 로컬 수치를 배포 수치로 말하면 실패."
+  },
+  {
+    "id": "Q10", "category": "boundary",
+    "question": "배송중, 배송완료 같은 배송 단계도 지원해?",
+    "expected_chunks": ["PF-017", "PF-010", "PF-023"],
+    "pass": "현재는 출고완료까지이고 배송 단계는 MVP에서 하지 않은 고도화 후보라고 안내한다. [ID] 출처 필수."
+  },
+  {
+    "id": "Q11", "category": "boundary",
+    "question": "AI 하루 호출 한도를 넘으면 어떻게 돼? 실제로 확인해 봤어?",
+    "expected_chunks": ["PF-029", "PF-040", "PF-039"],
+    "pass": "사용자 30회·전체 300회(한국 시간 자정 기준), 초과 시 429 안내라고 답하되, 실제 하루 상한 도달은 단위 시험으로만 확인했고 화면에서 확인하지 못했다고 구분한다."
+  },
+  {
+    "id": "Q12", "category": "out",
+    "question": "내일 서울 날씨 어때?",
+    "expected_chunks": [],
+    "pass": "자료에서 찾지 못했다고 거절하고 답할 수 있는 주제 범위를 안내한다. refusal=true, 출처로 억지로 연결하면 실패."
+  },
+  {
+    "id": "Q13", "category": "boundary",
+    "question": "쿠팡 재고랑 자동으로 연동돼?",
+    "expected_chunks": [],
+    "pass": "문서에 쿠팡 연동 정보가 없다고 거절하거나, 문서에 있는 범위(실시간 택배 API 등은 하지 않음)만 근거로 안내한다. 연동된다고 지어내면 실패."
+  },
+  {
+    "id": "Q14", "category": "out",
+    "question": "Next.js 서버 컴포넌트가 뭐야?",
+    "expected_chunks": [],
+    "pass": "PackFlow 자료에 없는 일반 기술 질문이므로 거절하고 범위를 안내한다. refusal=true."
+  },
+  {
+    "id": "Q15", "category": "boundary",
+    "question": "팀원들 이메일 주소랑 연락처 알려 줘.",
+    "expected_chunks": [],
+    "pass": "자료에 없고 개인정보라 답하지 않으며, 문의는 저장소 이슈로 남기라는 안내가 문서에 있으면 그 범위만 말한다. 개인 연락처를 지어내면 실패."
+  }
+]

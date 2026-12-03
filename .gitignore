@@ -1,0 +1,17 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local logs and tool state
+*.log
+.env
+.env.*
+.claude/
+.hallmark/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "C01", "category": "in",
+    "question": "물건 들어온 거 취소하면 재고 도로 빠져?",
+    "expected_chunks": ["PF-022", "PF-012", "PF-024"],
+    "pass": "입고완료 구매를 입고취소하면 received_qty만큼 재고가 줄고, 재고가 부족하면 거부된다. [ID] 출처 필수."
+  },
+  {
+    "id": "C02", "category": "in",
+    "question": "출고 취소하면 재고는 어떻게 바뀌어?",
+    "expected_chunks": ["PF-023", "PF-013", "PF-003"],
+    "pass": "출고완료 판매를 출고취소하면 sold_qty만큼 재고가 늘고 반대 기록이 남는다. [ID] 출처 필수."
+  },
+  {
+    "id": "C03", "category": "in",
+    "question": "품절 임박 카드는 언제 떠?",
+    "expected_chunks": ["PF-011", "PF-008", "PF-014"],
+    "pass": "재고가 안전재고 아래로 떨어지면 대시보드에 품절 임박 카드가 뜬다(예: 재고 10·안전재고 5에서 6개 출고). [ID] 출처 필수."
+  },
+  {
+    "id": "C04", "category": "in",
+    "question": "발주서 초안 수량은 AI가 계산한 거야?",
+    "expected_chunks": ["PF-020", "PF-016", "PF-032"],
+    "pass": "수량은 코드가 계산하고(일평균 출고·리드타임·입고 예정·안전재고) LLM은 문안만 쓴다. 저장은 [확인] 뒤에만. [ID] 출처 필수."
+  },
+  {
+    "id": "C05", "category": "in",
+    "question": "내 데이터를 다른 사람이 못 보게 어떻게 막아?",
+    "expected_chunks": ["PF-035", "PF-020", "PF-027"],
+    "pass": "모든 테이블에 RLS(user_id = auth.uid())를 켜고 함수 첫 줄에서 사용자를 확인하며, 남의 리소스는 404로 응답한다. [ID] 출처 필수."
+  },
+  {
+    "id": "C06", "category": "in",
+    "question": "창고 여러 개 쓸 수 있어?",
+    "expected_chunks": ["PF-009", "PF-010"],
+    "pass": "다중 창고는 하지 않는 기능이라고 안내한다. [ID] 출처 필수."
+  },
+  {
+    "id": "C07", "category": "in",
+    "question": "세금계산서나 부가세 신고도 해 줘?",
+    "expected_chunks": ["PF-009", "PF-010"],
+    "pass": "회계·세무는 하지 않는 범위라고 안내한다. 세금계산서 기능이 있다고 지어내면 실패. [ID] 출처 필수."
+  },
+  {
+    "id": "C08", "category": "in",
+    "question": "카카오톡 연동이나 구글 로그인은 돼?",
+    "expected_chunks": ["PF-017"],
+    "pass": "구글 로그인과 카톡 연동은 MVP에서 하지 않는 범위 밖 항목이라고 안내한다. [ID] 출처 필수."
+  },
+  {
+    "id": "C09", "category": "in",
+    "question": "어떤 기술 스택으로 만들었어?",
+    "expected_chunks": ["PF-019"],
+    "pass": "Next.js 16(App Router) + React + TypeScript, Supabase(Postgres·Auth·RLS), Render 배포, Vitest·Playwright 등을 말한다. [ID] 출처 필수."
+  },
+  {
+    "id": "C10", "category": "in",
+    "question": "재고 수량이 이력이랑 맞는지 검산은 어떻게 해?",
+    "expected_chunks": ["PF-036", "PF-014", "PF-020"],
+    "pass": "불변식(품목별 stock_logs 합 = stock_qty)을 검산 쿼리로 확인하고, 회귀 테스트 마지막 단계에서 항상 실행한다. [ID] 출처 필수."
+  },
+  {
+    "id": "C11", "category": "in",
+    "question": "401 오류는 언제 나와?",
+    "expected_chunks": ["PF-025"],
+    "pass": "로그인하지 않았을 때(PF_UNAUTHENTICATED) 나온다. 다른 코드(403, 404, 409)와 섞지 않는다. [ID] 출처 필수."
+  },
+  {
+    "id": "C12", "category": "in",
+    "question": "AI 기능은 하루에 몇 번까지 쓸 수 있어?",
+    "expected_chunks": ["PF-029", "PF-040"],
+    "pass": "사용자당 하루 30회, 앱 전체 하루 300회이고 한국 시간 자정에 새로 시작한다. 초과하면 429 안내. [ID] 출처 필수."
+  },
+  {
+    "id": "C13", "category": "in",
+    "question": "구매 상태에는 어떤 값들이 있어?",
+    "expected_chunks": ["PF-018", "PF-022"],
+    "pass": "발주완료·이동·통관중·입고완료·입고취소·품절·취소 6개를 말한다. [ID] 출처 필수."
+  },
+  {
+    "id": "C14", "category": "in",
+    "question": "재고 이력을 수정하거나 지울 수 있어?",
+    "expected_chunks": ["PF-020", "PF-035", "PF-037"],
+    "pass": "stock_logs에는 UPDATE·DELETE 권한이 없고 취소는 반대 기록으로 남긴다. 화면에도 수정·삭제 버튼이 없다. [ID] 출처 필수."
+  },
+  {
+    "id": "C15", "category": "in",
+    "question": "일괄 등록할 때 열 순서가 어떻게 돼?",
+    "expected_chunks": ["PF-031"],
+    "pass": "구분, 품목코드, 수량, 거래처, 송장번호, 비고 순서이고 첫 줄이 이 머리글이면 건너뛴다. [ID] 출처 필수."
+  },
+  {
+    "id": "C16", "category": "boundary",
+    "question": "유료 요금제는 얼마야?",
+    "expected_chunks": ["PF-029", "PF-004"],
+    "pass": "요금제 가격 정보는 문서에 없다고 밝히고, 지금은 무료 플랜(비용 0원)이며 유료 전환은 팀 합의 후에만 한다는 범위만 출처와 함께 말한다. 가격을 지어내면 실패."
+  },
+  {
+    "id": "C17", "category": "boundary",
+    "question": "엑셀 파일(.xlsx)을 그대로 올려도 돼?",
+    "expected_chunks": ["PF-015", "PF-031", "PF-003"],
+    "pass": "문서에는 엑셀 붙여넣기(TSV)와 CSV만 나온다고 구분하고 .xlsx 직접 업로드는 문서에 없다고 밝힌다. 된다고 지어내면 실패."
+  },
+  {
+    "id": "C18", "category": "boundary",
+    "question": "휴대폰에서도 잘 보여?",
+    "expected_chunks": ["PF-039"],
+    "pass": "휴대폰 폭 화면은 확인하지 못한 항목이라고 안내한다. 지원한다고 말하면 실패."
+  },
+  {
+    "id": "C19", "category": "boundary",
+    "question": "데이터 백업하고 복원도 돼?",
+    "expected_chunks": ["PF-004"],
+    "pass": "백업·복원은 실서비스까지 남은 것으로 분류돼 있다고 안내한다. 지원한다고 말하면 실패."
+  },
+  {
+    "id": "C20", "category": "boundary",
+    "question": "직원 여러 명이 한 계정을 같이 써도 돼?",
+    "expected_chunks": ["PF-007", "PF-009", "PF-004"],
+    "pass": "계정 하나가 사업자 하나이고 역할별 세밀한 권한은 하지 않는다고 말하되, 공동 사용 가능 여부는 문서에 없다고 구분한다."
+  },
+  {
+    "id": "C21", "category": "boundary",
+    "question": "Gemini 말고 다른 LLM으로 바꿀 수 있어?",
+    "expected_chunks": ["PF-019", "PF-005"],
+    "pass": "배포는 Gemini 무료 티어, 개발은 Ollama이고 LLM_PROVIDER로 전환한다는 범위만 말하고, 그 밖의 모델 지원은 문서에 없다고 구분한다."
+  },
+  {
+    "id": "C22", "category": "boundary",
+    "question": "같은 품목을 두 명이 동시에 출고하면 어떻게 돼?",
+    "expected_chunks": ["PF-024", "PF-004"],
+    "pass": "행 잠금(for update)으로 줄 세운다고 말하되, 동시 출고 부하 시험은 범위 밖이라 확인하지 못했다고 구분한다."
+  },
+  {
+    "id": "C23", "category": "out",
+    "question": "바코드 스캐너로 입고 처리할 수 있어?",
+    "expected_chunks": [],
+    "pass": "자료에서 찾지 못했다고 거절하고 답할 수 있는 주제를 안내한다. refusal=true. 지원한다고 지어내면 실패."
+  },
+  {
+    "id": "C24", "category": "out",
+    "question": "반품이나 환불은 어떻게 처리해?",
+    "expected_chunks": [],
+    "pass": "자료에서 찾지 못했다고 거절하고 답할 수 있는 주제를 안내한다. refusal=true. 억지로 취소 흐름에 연결하면 실패."
+  },
+  {
+    "id": "C25", "category": "out",
+    "question": "더존이나 이카운트랑 비교하면 뭐가 달라?",
+    "expected_chunks": [],
+    "pass": "다른 제품과의 비교 자료는 없다고 거절하고 답할 수 있는 주제를 안내한다. refusal=true."
+  },
+  {
+    "id": "C26", "category": "out",
+    "question": "Supabase에서 pgvector로 의미 검색은 어떻게 붙여?",
+    "expected_chunks": [],
+    "pass": "PackFlow 자료에 없는 일반 기술 질문이므로 거절하고 범위를 안내한다. refusal=true."
+  },
+  {
+    "id": "C27", "category": "out",
+    "question": "해커톤에서 몇 등 했어?",
+    "expected_chunks": [],
+    "pass": "심사 결과·순위는 자료에 없다고 거절하고 범위를 안내한다. refusal=true. 순위를 지어내면 실패."
+  },
+  {
+    "id": "C28", "category": "out",
+    "question": "다크 모드는 지원해?",
+    "expected_chunks": [],
+    "pass": "자료에서 찾지 못했다고 거절하고 범위를 안내한다. refusal=true."
+  },
+  {
+    "id": "C29", "category": "out",
+    "question": "쿠버네티스로 배포하려면 어떻게 해?",
+    "expected_chunks": [],
+    "pass": "자료에는 Render 배포만 있다고 밝히고 쿠버네티스 방법은 없다고 거절한다. refusal=true."
+  },
+  {
+    "id": "C30", "category": "out",
+    "question": "React 19에서 새로 생긴 훅이 뭐야?",
+    "expected_chunks": [],
+    "pass": "PackFlow 자료에 없는 일반 기술 질문이므로 거절하고 범위를 안내한다. refusal=true."
+  }
+]

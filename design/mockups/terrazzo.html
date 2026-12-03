@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PackFlow 문서 안내 챗봇 화면 시안, Terrazzo 방향">
+<title>PackFlow 안내 · Terrazzo 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+/* Hallmark · v2.0.0 · shape: app screen · theme: terrazzo (off-white), dealt 2/3 seed packflow-5874·726be375·2026-12-03·r0 · genre modern-minimal · signature: 답변 옆 근거 표에서 인용된 행이 강조됨 · deal: fast mockup */
+/* critique: 도구 화면이라 히어로 없음. 색은 녹 한 가지, 인용 행·포커스·인용 칩에만. 청크 ID와 시간은 mono. */
+/* waive 38iii: 제목 안 조각 ID는 강조색이 아니라 숫자용 고정폭 서체(출처 ID 표기 규칙) */
+/* waive 46a: 표시한 수치(시간·점수)는 실제 앱 실행 결과를 옮긴 것 */
+:root {
+  --color-paper: oklch(96% 0.009 82); --color-paper-2: oklch(92% 0.012 82); --color-paper-3: oklch(87.5% 0.014 80);
+  --color-plate: oklch(99.5% 0.003 82);
+  --color-ink: oklch(16% 0.006 60); --color-ink-2: oklch(27% 0.006 60); --color-muted: oklch(46% 0.01 60);
+  --color-rule: oklch(81% 0.012 80);
+  --color-accent: oklch(53% 0.15 38); --color-accent-soft: oklch(91% 0.035 45); --color-focus: oklch(50% 0.16 38);
+  --color-ok: oklch(45% 0.09 150);
+  --font-display: "Syne", "Pretendard", ui-sans-serif, sans-serif;
+  --font-body: "Onest", "Pretendard", ui-sans-serif, sans-serif;
+  --font-outlier: "JetBrains Mono", "Pretendard", ui-monospace, monospace;
+  --rule-hair: 1px; --rule-bar: 2px;
+  --shadow-card: 10px 10px 0 var(--color-paper-3);
+  --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 20px; --space-xl: 32px;
+  --text-sm: 0.875rem; --text-base: 1rem; --text-title: 1.25rem; --text-head: 1.5rem;
+  --dur-micro: 120ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; margin: 0; }
+body { background: var(--color-paper); color: var(--color-ink); font: 400 var(--text-base)/1.55 var(--font-body); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 var(--space-xl); }
+
+.bar { border-bottom: var(--rule-bar) solid var(--color-ink); background: var(--color-paper); }
+.bar .wrap { display: flex; align-items: center; gap: var(--space-lg); min-height: 64px; }
+.brand { font: 700 var(--text-title)/1 var(--font-display); letter-spacing: -0.02em; margin: 0; }
+.brand-sub { color: var(--color-muted); font-size: var(--text-sm); }
+.bar .spacer { flex: 1; }
+.conn { display: flex; align-items: center; gap: var(--space-sm); font-size: var(--text-sm); }
+.conn .code { color: var(--color-ink-2); }
+.btn { font: 500 var(--text-sm)/1 var(--font-body); min-height: 40px; padding: 0 var(--space-lg); border: 0; border-radius: 0; cursor: pointer; color: var(--color-ink); background: transparent; box-shadow: inset 0 0 0 var(--rule-bar) var(--color-ink); }
+.btn--primary { background: var(--color-ink); color: var(--color-paper); box-shadow: none; }
+.btn:active { transform: translateY(1px); } .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:hover { background: var(--color-paper-2); } .btn--primary:hover { background: var(--color-ink-2); }
+.code { font-family: var(--font-outlier); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.scope { border-bottom: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
+.scope .wrap { padding-block: var(--space-sm); }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--space-xl); padding-block: var(--space-xl); }
+h2 { font: 700 var(--text-head)/1.1 var(--font-display); letter-spacing: -0.025em; margin: 0 0 var(--space-md); overflow-wrap: break-word; min-width: 0; }
+.q { font: 500 var(--text-title)/1.4 var(--font-body); margin: 0 0 var(--space-md); }
+.steps { display: flex; gap: 0; margin: 0 0 var(--space-lg); padding: 0; list-style: none; font-size: var(--text-sm); border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.steps li { flex: 1; padding: var(--space-sm) var(--space-sm) var(--space-sm) 0; color: var(--color-muted); }
+.steps li b { display: block; color: var(--color-ink); font-weight: 500; }
+.answer { font-size: 1.0625rem; line-height: 1.7; margin: 0 0 var(--space-lg); }
+.cite { font: 500 0.8125rem/1 var(--font-outlier); color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; background: none; border: 0; padding: 0 2px; cursor: pointer; }
+.cite[aria-pressed="true"] { background: var(--color-accent-soft); }
+
+.verdict { border-top: var(--rule-bar) solid var(--color-ink); padding-top: var(--space-md); margin-bottom: var(--space-lg); }
+.verdict-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); margin-bottom: var(--space-sm); }
+.verdict-head h2 { font: 500 var(--text-base)/1.2 var(--font-body); margin: 0; }
+.verdict-head small { color: var(--color-muted); font-size: var(--text-sm); }
+.score { font: 700 1.75rem/1 var(--font-display); }
+.score span { font: 500 var(--text-sm)/1 var(--font-body); color: var(--color-muted); }
+.checks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 var(--space-sm); padding: 0; list-style: none; border: var(--rule-hair) solid var(--color-rule); }
+.checks li { padding: var(--space-sm) var(--space-md); font-size: var(--text-sm); border-right: var(--rule-hair) solid var(--color-rule); }
+.checks li:last-child { border-right: 0; }
+.checks b { display: block; font-weight: 500; color: var(--color-ok); }
+.comment { margin: 0; color: var(--color-ink-2); font-size: var(--text-sm); }
+.feedback { display: flex; gap: var(--space-sm); align-items: center; flex-wrap: wrap; }
+.feedback input { flex: 1; min-width: 160px; min-height: 40px; padding: 0 var(--space-md); border: 1px solid var(--color-ink); border-radius: 0; background: var(--color-plate); font: inherit; font-size: var(--text-sm); color: var(--color-ink); }
+.timing { display: grid; grid-template-columns: repeat(4, auto); gap: var(--space-xs) var(--space-lg); justify-content: start; margin: var(--space-lg) 0 0; font-size: var(--text-sm); color: var(--color-muted); }
+.timing dt { font-weight: 500; } .timing dd { margin: 0; }
+
+.ask { display: flex; gap: 0; margin-top: var(--space-xl); }
+.ask input { flex: 1; min-height: 48px; padding: 0 var(--space-md); border: var(--rule-bar) solid var(--color-ink); border-right: 0; border-radius: 0; background: var(--color-plate); font: inherit; color: var(--color-ink); }
+.ask .btn { min-height: 48px; }
+
+.card { background: var(--color-plate); border: var(--rule-bar) solid var(--color-ink); box-shadow: var(--shadow-card); }
+.sources { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.sources th { text-align: left; font-weight: 500; color: var(--color-muted); padding: var(--space-sm) var(--space-md); border-bottom: var(--rule-bar) solid var(--color-ink); }
+.sources td { padding: var(--space-sm) var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); vertical-align: top; }
+.sources tr.is-cited td:first-child { color: var(--color-accent); }
+.sources tr.is-open { background: var(--color-accent-soft); }
+.sources td:last-child { color: var(--color-muted); }
+.panel-title { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-md) var(--space-md) 0; }
+.panel-title h2 { font-size: var(--text-title); margin: 0 0 var(--space-sm); }
+.panel-title small { color: var(--color-muted); font-size: var(--text-sm); }
+
+.chunk { margin-top: var(--space-xl); }
+.chunk-head { display: flex; justify-content: space-between; gap: var(--space-md); align-items: baseline; padding: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.chunk-head h3 { margin: 0; font: 500 var(--text-base)/1.3 var(--font-body); }
+.chunk-head a { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; font-size: var(--text-sm); white-space: nowrap; }
+.chunk-head a:hover { text-decoration-color: var(--color-accent); }
+.doc { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.doc th, .doc td { text-align: left; padding: var(--space-sm) var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); vertical-align: top; }
+.doc th { font-weight: 500; color: var(--color-muted); }
+.doc tr.hit td { background: var(--color-accent-soft); }
+.doc tr.hit td:first-child { box-shadow: inset 3px 0 0 var(--color-accent); }
+.doc code { font-family: var(--font-outlier); font-size: 0.8125rem; }
+
+@media (max-width: 60rem) { .main { grid-template-columns: minmax(0, 1fr); } .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wrap { padding: 0 var(--space-lg); } .brand-sub { display: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <h1 class="brand">PackFlow</h1>
+    <span class="brand-sub">문서 안내</span>
+    <span class="spacer"></span>
+    <span class="conn">연결됨 <span class="code">Qwen3.5-4B-AWQ</span></span>
+    <button class="btn" type="button">연결 설정</button>
+  </div>
+</header>
+<div class="scope"><div class="wrap">PackFlow 공개 저장소 문서 40조각만 근거로 답합니다. 문서에 없는 내용은 없다고 말합니다.</div></div>
+
+<main class="wrap main">
+  <section aria-label="대화">
+    <p class="q">배송중, 배송완료 같은 배송 단계도 지원해?</p>
+    <ol class="steps">
+      <li><b>임베딩</b>896ms</li>
+      <li><b>검색·재순위</b>37,560ms</li>
+      <li><b>생성</b>3,809ms</li>
+      <li><b>판정</b>5,165ms</li>
+    </ol>
+    <p class="answer">
+      현재 문서 기준(2026 년 12 월 3 일)에 배송 단계 (<code>배송중</code>, <code>배송완료</code>) 기능은 지원하지 않습니다.
+      <button class="cite" type="button" aria-pressed="true">PF-017</button> 에 따르면 이 기능은 MVP 단계에서 제외되었으며, 대신 출고까지만 처리하고 고도화 계획에 포함되어 있습니다.
+      <button class="cite" type="button" aria-pressed="false">PF-010</button> 에서도 해커톤 기간에는 배송 단계 기능을 하지 않기로 명시되어 있습니다. 따라서 현재 시스템에서는 배송 상태 전이를 수행할 수 없습니다.
+    </p>
+
+    <div class="verdict">
+      <div class="verdict-head">
+        <h2 class="vh">자동 판정 <small>같은 모델이 채점, 참고용</small></h2>
+        <p class="score" style="margin:0">5<span> / 5</span></p>
+      </div>
+      <ul class="checks">
+        <li><b>예</b>근거 있음</li>
+        <li><b>예</b>지어냄 없음</li>
+        <li><b>예</b>출처 인용</li>
+        <li><b>답변함</b>거절 여부</li>
+      </ul>
+      <p class="comment">자료에 명시된 내용과 정확히 일치하며, 현재 시스템의 배송 단계 지원 여부를 명확히 설명했습니다.</p>
+    </div>
+
+    <div class="feedback">
+      <button class="btn" type="button">도움이 됐어요</button>
+      <button class="btn" type="button">아니에요</button>
+      <input type="text" placeholder="한 줄 메모" aria-label="한 줄 메모">
+    </div>
+
+    <form class="ask" onsubmit="return false">
+      <input type="text" aria-label="질문" placeholder="PackFlow에 대해 물어보세요">
+      <button class="btn btn--primary" type="submit">질문</button>
+    </form>
+  </section>
+
+  <aside aria-label="근거">
+    <div class="card">
+      <div class="panel-title"><h2>근거 6조각</h2><small>상위 6, 같은 섹션 조각 포함</small></div>
+      <table class="sources">
+        <thead><tr><th>ID</th><th>섹션</th><th>찾은 방법</th></tr></thead>
+        <tbody>
+          <tr class="is-cited is-open"><td class="code">PF-017</td><td>기능 목록, 2. MVP에서 하지 않는 것</td><td>인용</td></tr>
+          <tr class="is-cited"><td class="code">PF-010</td><td>PRD, 6. 하지 않을 기능</td><td>인용</td></tr>
+          <tr><td class="code">PF-009</td><td>개요, 4. 범위</td><td>근거만</td></tr>
+          <tr><td class="code">PF-012</td><td>기능 목록, 구매·입고</td><td>근거만</td></tr>
+          <tr><td class="code">PF-013</td><td>기능 목록, 판매·출고</td><td>근거만</td></tr>
+          <tr><td class="code">PF-004</td><td>README, 현업 적용</td><td>근거만</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card chunk">
+      <div class="chunk-head">
+        <h3><span class="code">PF-017</span> 2. MVP에서 하지 않는 것</h3>
+        <a href="https://github.com/eple-lab/pack-flow/blob/main/docs/09-features.md#2-mvp에서-하지-않는-것">원문 보기</a>
+      </div>
+      <table class="doc">
+        <thead><tr><th>기능</th><th>이유·대신</th><th>다음</th></tr></thead>
+        <tbody>
+          <tr><td>품목 삭제, 거래처 마스터 화면</td><td>이력·거래가 품목을 참조, 거래처는 글자로만</td><td>고도화</td></tr>
+          <tr><td>차트</td><td>표로 대체</td><td>계획서 4절 '재고·출고 차트'</td></tr>
+          <tr class="hit"><td>배송 단계 (<code>배송중</code> · <code>배송완료</code>)</td><td>출고까지만</td><td>계획서 4절 '배송 단계'</td></tr>
+          <tr><td>사진 OCR 등록</td><td>일괄 등록으로 대체</td><td>계획서 4절 '사진 OCR 등록'</td></tr>
+          <tr><td>연관 품목 제안, 추세 기반 입고 확대</td><td>발주 초안은 품절 임박 품목만</td><td>계획서 4절 '추세 기반 입고 확대'</td></tr>
+          <tr><td>자금회수·정산, 구글 로그인, 카톡 연동</td><td>범위 밖</td><td>계획서 4절</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </aside>
+</main>
+</body>
+</html>

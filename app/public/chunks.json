@@ -1,0 +1,242 @@
+[
+  {
+    "id": "PF-001",
+    "text": "소규모 판매자(구매대행 · 부업 포함)가 엑셀과 메모로 따로 관리하던 **구매 → 입고 → 재고 → 출고** 흐름을 한 화면에서 다루고, **거래가 일어나면 재고가 저절로 맞는** 미니 ERP입니다. 품절이 가까운 품목은 AI 에이전트가 발주서 초안을 만들고, 사람이 확인한 뒤에만 저장합니다.\n\n바이브 코딩 해커톤(2026-11-19 ~ 11-26) 팀 프로젝트입니다. 모든 거래처 · 품목 · 금액은 가상 데이터입니다.\n\n> **상태: 제출본 (2026-11-26).** MVP Step 1~5 기능 완료, 최종 회귀(11/25 10:56, 배포 dev) 통과 66 · 실패 0 — [제출용 테스트 결과서](docs/records/test-report.md).",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/README.md",
+    "section": "README › 소개"
+  },
+  {
+    "id": "PF-002",
+    "text": "## 배포 URL\n\n| 용도 | 주소 |\n|---|---|\n| 개발(dev) | https://pack-flow.onrender.com |\n| 시연(demo) | https://pack-flow-demo.onrender.com |\n\nRender 무료 플랜이라 접속이 없으면 잠들어 첫 응답이 느립니다. 시연 계정은 **요청 시 제공**합니다(계정 주소 · 비밀번호는 이 문서에 적지 않습니다).",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/README.md#배포-url",
+    "section": "README › 배포 URL"
+  },
+  {
+    "id": "PF-003",
+    "text": "## 핵심 기능\n\n| 기능 | 내용 |\n|---|---|\n| 입고 · 출고 → 재고 | 입고 확정(실제 도착 수량 기준) · 출고 시 재고가 자동으로 바뀌고 이력이 한 줄씩 남음 |\n| 취소 · 정정 | 원래 기록을 지우지 않고 반대 기록을 남겨 재고 복원. 재고보다 많은 출고는 거부 |\n| 일괄 등록 | 엑셀 붙여넣기 · CSV → 미리보기 → 유효한 행만 반영, 중복 송장 차단 |\n| 대시보드 | KPI · 단계별 건수 · 품목별 재고 · 품절 임박 카드 |\n| AI 에이전트 | 품절 임박 발주서 초안(수치는 코드가 계산), 자연어 재고 조회 · 출고 — 확인 후에만 실행 |\n| 권한 | 로그인한 사용자는 자기 데이터만 (DB의 행 단위 보안) |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/README.md#핵심-기능",
+    "section": "README › 핵심 기능"
+  },
+  {
+    "id": "PF-004",
+    "text": "## 현업 적용\n\n- **바로 쓸 수 있는 범위**: 1인 판매자 · 소규모 쇼핑몰이 구매 → 입고 → 재고 → 출고를 한 화면에서 관리하고, 취소해도 기록이 남아 재고와 이력이 항상 맞습니다. 엑셀에서 복사한 여러 줄을 미리보기 뒤 한 번에 등록할 수 있고, 계정마다 데이터가 분리됩니다.\n- **실서비스까지 남은 것**: 같은 재고에 동시에 들어오는 출고 시험, 실제 규모의 부하 시험, 역할별 권한 · 감사 로그, 백업 · 복원, 유료 LLM의 데이터 정책 검토(지금은 Gemini 무료 티어라 가상 데이터만 넣음).",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/README.md#현업-적용",
+    "section": "README › 현업 적용"
+  },
+  {
+    "id": "PF-005",
+    "text": "- 외부 코드 · 데이터 · 모델의 출처와 라이선스:\n  - 의존 패키지는 `package.json`에 버전을 고정한 npm 패키지(Next.js · React · Supabase 클라이언트 · zod · Vitest · Playwright 등)이며 각 패키지의 라이선스를 따릅니다. 라이선스별 정리: [docs/LICENSES.md](docs/LICENSES.md)\n  - 데이터: 모든 거래처 · 품목 · 금액은 가상 데이터입니다(실제 거래 데이터 없음).\n  - LLM: 배포는 Gemini API 무료 티어 `gemini-3.5-flash-lite`(Google AI Studio 약관, 입력은 가상 데이터만), 개발은 각자 PC의 Ollama `qwen3.5:4b`(사양이 낮으면 `qwen3.5:0.8b`) — 근거 [llm-usage](docs/records/llm-usage.md) · [LLM PoC](docs/records/skygaul-llm-poc.md).\n  - 이 저장소의 라이선스: 오픈소스 라이선스 없음 — 아래 [저작권과 이용 범위](#저작권과-이용-범위), 루트 [LICENSE](LICENSE)",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/README.md#제출-정보",
+    "section": "README › 제출 정보 (외부 코드·데이터·모델 출처)"
+  },
+  {
+    "id": "PF-006",
+    "text": "## 저작권과 이용 범위\n\nCopyright © 2026 PackFlow 팀. All rights reserved.\n\n이 저장소는 해커톤 결과물을 함께 보고 배우실 수 있도록 공개해 두었습니다. 다만 오픈소스 라이선스를 붙이지는 않았습니다.\n\n- 코드와 문서를 읽어 보시고 참고하시는 것은 언제든 환영합니다.\n- 코드 · 문서 · 화면 디자인의 전부 또는 일부를 복제하거나 고쳐서 배포하시거나, 다른 프로젝트 · 서비스에 사용하시려면 먼저 저희에게 말씀해 주세요. 저장소에 이슈로 남겨 주시면 팀원과 상의해 답을 드리겠습니다.\n\n이 고지가 적용되는 범위\n\n- 이 저장소에서 팀원이 직접 작성한 코드와 문서에만 적용됩니다.\n- 설치해서 쓰는 라이브러리와 외부 서비스(Next.js, React, Supabase, Render, Gemini, Ollama 등)는 각자의 라이선스와 이용 약관을 따릅니다. 정리: [docs/LICENSES.md](docs/LICENSES.md)\n- 시드 데이터(품목 · 거래처 · 금액)는 시연을 위해 만든 가상 데이터입니다.",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/README.md#저작권과-이용-범위",
+    "section": "README › 저작권과 이용 범위"
+  },
+  {
+    "id": "PF-007",
+    "text": "## 2. 사용자와 문제\n\n계획서 2절에는 팀원 세 명의 문제 문장이 따로 있다. 피드백 기준 1번(\"팀원 모두 같게 설명\")을 위해 아래 하나로 합쳤다(P-01 · D-16, 계획서 2절 반영). 세 문장은 사라지지 않고 각자 아래 칸에 들어간다.\n\n| 칸 | 내용 |\n|---|---|\n| 사용자 | 혼자 또는 소수로 구매대행 · 부업 판매를 하는 판매자 1인 (계정 하나 = 사업자 하나) |\n| 지금의 문제 | 구매 → 입고 → 판매를 엑셀과 메모로 따로 관리해서 재고가 안 맞고, 품절을 늦게 알고, 잘못 입력한 입출고를 고친 흔적이 남지 않는다 |\n| 바라는 상태 | 입고 확정 · 출고 처리만 하면 재고와 이력이 자동으로 맞고, 부족하면 먼저 알려 주고 발주 초안까지 만들어 준다 |\n| 정정 흐름 | 부족 발견 → 발주 → 입고 → 출고 차단 → 정정(취소 기록) |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/00-overview.md#2-사용자와-문제",
+    "section": "개요 › 2. 사용자와 문제 (팀원 식별 열 제외)"
+  },
+  {
+    "id": "PF-008",
+    "text": "## 3. 대표 시나리오 (입력 → 행동 → 결과)\n\n판매 주문을 CSV로 붙여 넣는다 → 출고 처리하면 재고가 자동 차감되고 이력이 남는다 → 안전재고 아래로 떨어진 품목에 '품절 임박' 카드가 뜨고, AI가 만든 발주서 초안을 확인 후 등록하면 구매 내역에 '발주완료'로 반영된다.\n\n시연 순서(ERP 주제 안내): 로그인 → 입고 → 출고 → 품절 임박 카드 → 발주서 초안 확인 → 취소 · 거부 사례 → B 계정 권한 거부. `demo` 시드에서는 출고를 입고보다 먼저 해야 품절 임박 카드가 뜨므로 실제 순서는 [화면 구성 9절](wireframes.html) (`id=\"demo\"`)을 따른다.",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/00-overview.md#3-대표-시나리오-입력--행동--결과",
+    "section": "개요 › 3. 대표 시나리오"
+  },
+  {
+    "id": "PF-009",
+    "text": "## 4. 범위\n\n| 구분 | 내용 |\n|---|---|\n| MVP (Step 1~5, 모두 필수) | 입고 · 출고 → 재고 → 대시보드 / 인증 + RLS + Render 배포 / 취소 · 상태 전이 · 마이너스 재고 방지 · 일괄 등록 / 상호 리뷰 · 대량 데이터 · 회귀 테스트 / AI 발주 초안 · 자연어 조회 · 출고 |\n| MVP 이후 | 계획서 4절 '고도화 후보'. 발표 자료 완료 후 희망자가 고른다 |\n| 하지 않음 | 회계 · 세무, 다중 창고, 실시간 택배 API, 실제 결제, 창고 모니터링(YOLO), 역할별 세밀한 권한 |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/00-overview.md#4-범위",
+    "section": "개요 › 4. 범위"
+  },
+  {
+    "id": "PF-010",
+    "text": "## 6. 하지 않을 기능 (해커톤 기간)\n\n회계 · 세무, 다중 창고, 실시간 택배 API, 실제 결제, 창고 모니터링(YOLO), 역할별 세밀한 권한.\n\n**MVP 이후로 미룬 것**: 배송 단계(계획서 7절 전이표 기준 — 구매 · 판매 상태에 배송이 없음), 에이전트 패널 폭을 끌어서 조절하는 기능(이슈 #33, 기능 동결 뒤라 MVP 이후 후보로 둠).\n\n**설계상 한계로 둔 것**(D-39): 일괄 등록에서 송장번호가 빈 행은 같은 내용을 다시 반영하면 중복으로 들어가고, 비고는 저장하지 않는다.",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/PRD.md#6-하지-않을-기능-해커톤-기간",
+    "section": "PRD › 6. 하지 않을 기능"
+  },
+  {
+    "id": "PF-011",
+    "text": "## 7. 완료 판정 테스트 (조건 · 행동 · 기대 결과)\n\n| 번호 | 조건 · 행동 | 기대 결과 | Step |\n|---|---|---|---|\n| 1 | 품목 A 재고 10, 안전재고 5 · 6개 출고 | 재고 4, 품절 임박 카드 표시, 재고 이력에 -6 기록 1건 | 1 |\n| 2 | 구매 10개 주문, 8개 도착 · 입고 확정 | 재고 +8 (`received_qty` 기준) | 1 |\n| 3 | 1번 출고를 취소 | 재고 10으로 복원, 이력에 '취소' 기록이 남고 원래 기록은 지워지지 않음 | 3 |\n| 4 | 재고 4인 A를 챗봇에 \"50개 출고해 줘\" | 실행 거부, 남은 수량 안내 | 3 · 5 |\n| 5 | 발주서 초안에서 [확인] | 구매 내역에 '발주완료' 1건 추가 ([취소]면 변화 없음) | 5 |\n| 6 | 사용자 B가 A의 품목 ID로 API 직접 호출 | 거부, A의 데이터 변화 없음 | 2 |\n\n(계획서 2절의 7번 자금회수는 고도화 후보라 제외.) 각 테스트의 자동화 위치는 [docs/07-test-strategy.md](../docs/07-test-strategy.md).",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/PRD.md#7-완료-판정-테스트-조건--행동--기대-결과",
+    "section": "PRD › 7. 완료 판정 테스트"
+  },
+  {
+    "id": "PF-012",
+    "text": "### 구매 · 입고 (Step 1 · 3)\n\n| ID | 기능 | 화면 | API | DB | WU | 테스트 | 상태 |\n|---|---|---|---|---|---|---|---|\n| F-06 | 발주 등록 (`발주완료`) | 입출고 › 구매 탭 폼 | `POST /api/purchases` | `pf_create_purchase` | WU-12, WU-21 | — | 완료(로컬) |\n| F-07 | 입고 확정 (도착 수량 기준, 부분 입고 표시) | 구매 표 [입고 확정] | `POST …/receive` | `pf_receive_purchase` | WU-12, WU-21 | T-S1-2 | 완료(배포) |\n| F-08 | 구매 상태 변경 (`이동·통관중` · `품절` · `취소`) | 구매 표 버튼 | `POST …/status` | `pf_set_purchase_status` | WU-14, WU-23 | T-S3-3 | 완료(배포) |\n| F-09 | 입고 취소 (반대 기록, 재고 부족 시 거부) | 구매 표 [입고 취소] | `POST …/cancel-receipt` | `pf_cancel_receipt` | WU-14, WU-23 | WU-23 사례 | 완료(로컬) |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/09-features.md#구매--입고-step-1--3",
+    "section": "기능 목록 › 구매·입고"
+  },
+  {
+    "id": "PF-013",
+    "text": "### 판매 · 출고 (Step 1 · 3)\n\n| ID | 기능 | 화면 | API | DB | WU | 테스트 | 상태 |\n|---|---|---|---|---|---|---|---|\n| F-10 | 판매 등록 (`주문접수`) | 입출고 › 판매 탭 폼 | `POST /api/sales` | `pf_create_sale` | WU-12, WU-21 | — | 완료(배포) |\n| F-11 | 판매 상태 변경 (`출고대기` · `주문취소`) | 판매 표 버튼 | `POST …/status` | `pf_set_sale_status` | WU-12, WU-21 | T-S3-3 | 완료(배포) |\n| F-12 | 출고 (재고 차감, 마이너스 재고 거부 + 남은 수량 안내) | 판매 표 [출고] | `POST …/ship` | `pf_ship_sale` | WU-12, WU-21 | T-S1-1, T-S3-2 | 완료(배포) |\n| F-13 | 출고 취소 (반대 기록, 원래 기록 유지) | 판매 표 [출고 취소] | `POST …/cancel-shipment` | `pf_cancel_shipment` | WU-14, WU-23 | T-S3-1 | 완료(배포) |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/09-features.md#판매--출고-step-1--3",
+    "section": "기능 목록 › 판매·출고"
+  },
+  {
+    "id": "PF-014",
+    "text": "### 재고 원장 · 대시보드 (Step 1 · 3 · 4)\n\n| ID | 기능 | 화면 | API | DB | WU | 테스트 | 상태 |\n|---|---|---|---|---|---|---|---|\n| F-14 | 재고 = 이력의 합 (불변식) | 이력 화면 상단 검산 줄 | — | 함수 전부, 검산 쿼리 | WU-21, WU-23 | T-S3-4 (T-INV-1~4) | 완료(배포) |\n| F-15 | 재고 이력 조회 (품목별, 20건씩 나눠 받기) | 이력 | `GET /api/stock-logs` | 조회 | WU-14, WU-41 | T-S4-2 | 완료(배포) |\n| F-16 | 대시보드: KPI 4개 · 파이프라인 건수 · 품목별 재고 표 · 품절 임박 카드 · 최근 변경 | 대시보드 | `GET /api/dashboard` | 조회 | WU-11, WU-41 | T-S1-1(카드), T-S1-3 | 완료(배포) |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/09-features.md#재고-원장--대시보드-step-1--3--4",
+    "section": "기능 목록 › 재고 원장·대시보드"
+  },
+  {
+    "id": "PF-015",
+    "text": "### 일괄 등록 (Step 3 · 4)\n\n| ID | 기능 | 화면 | API | DB | WU | 테스트 | 상태 |\n|---|---|---|---|---|---|---|---|\n| F-17 | 엑셀 붙여넣기(TSV) · CSV → 미리보기(저장 안 함) | 입출고 › 일괄 등록 탭 | `POST /api/bulk/preview` | 조회 | WU-13, WU-43 | T-S3-5 | 완료(배포) |\n| F-18 | 유효한 행만 반영, 오류 행 사유 표시 | 같은 탭 | `POST /api/bulk/commit` | `pf_bulk_apply` | WU-13, WU-43, WU-23(테스트) | T-S3-5 | 완료(배포) |\n| F-19 | 중복 송장 경고 · 한 번만 반영 | 같은 탭 | 위 둘 | 송장 유일 제약 | WU-13, WU-43 | T-S4-4 | 완료(로컬) |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/09-features.md#일괄-등록-step-3--4",
+    "section": "기능 목록 › 일괄 등록"
+  },
+  {
+    "id": "PF-016",
+    "text": "### AI 에이전트 (Step 5)\n\n| ID | 기능 | 화면 | API | DB | WU | 테스트 | 상태 |\n|---|---|---|---|---|---|---|---|\n| F-20 | 발주 후보 계산 (코드: 일평균 출고 · 리드타임 · 입고 예정 · 안전재고) | 에이전트 패널 표 | `POST /api/agent/draft-po` | 조회 | WU-32 | 단위 테스트 | 완료(로컬) |\n| F-21 | 발주서 초안 문안 (LLM) → 수정 → [확인] 시에만 `발주완료` 저장 | 에이전트 패널 › 발주 초안 | `/draft-po`, `/draft-po/confirm` | `pf_create_purchase` | WU-33 | T-AI-1, T-AI-3 | 완료(배포) |\n| F-22 | 자연어 조회 (재고 · 품절 임박 목록) — 수치는 서버 값만 | 에이전트 패널 › 대화 | `POST /api/agent/chat` | 조회 | WU-34 | T-AI-3, T-AI-5 | 완료(배포) |\n| F-23 | 자연어 출고 · 상태 변경 — 허용 액션 6개만, [실행] 후에만 | 에이전트 패널 › 대화 | `/chat`, `/execute` | 재고 함수 | WU-34 | T-AI-2, T-AI-4 | 완료(배포) |\n| F-24 | LLM 전환 (Ollama ↔ Gemini · fake), 호출 상한, 장애 시 계산 표만 | 에이전트 패널 오류 표시 | 에이전트 라우트 전부 | `pf_llm_take` | WU-31, WU-33 | T-AI-6, T-AI-7 | 완료(배포) |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/09-features.md#ai-에이전트-step-5",
+    "section": "기능 목록 › AI 에이전트"
+  },
+  {
+    "id": "PF-017",
+    "text": "## 2. MVP에서 하지 않는 것\n\n| 기능 | 이유 · 대신 | 다음 |\n|---|---|---|\n| 품목 삭제, 거래처 마스터 화면 | 이력 · 거래가 품목을 참조, 거래처는 글자로만 | 고도화 |\n| 차트 | 표로 대체 | 계획서 4절 '재고 · 출고 차트' |\n| 배송 단계 (`배송중` · `배송완료`) | 출고까지만 | 계획서 4절 '배송 단계' |\n| 사진 OCR 등록 | 일괄 등록으로 대체 | 계획서 4절 '사진 OCR 등록' |\n| 연관 품목 제안, 추세 기반 입고 확대 | 발주 초안은 품절 임박 품목만 | 계획서 4절 '추세 기반 입고 확대' |\n| 자금회수 · 정산, 구글 로그인, 카톡 연동 | 범위 밖 | 계획서 4절 |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/09-features.md#2-mvp에서-하지-않는-것",
+    "section": "기능 목록 › 2. MVP에서 하지 않는 것"
+  },
+  {
+    "id": "PF-018",
+    "text": "에이전트가 같은 것을 다른 이름으로 부르지 않게 한다. 코드의 상수는 `src/types/erp.ts`가 원본이다.\n\n| 구분 | 값 | 메모 |\n|---|---|---|\n| 구매 상태 | `발주완료` · `이동·통관중` · `입고완료` · `입고취소` · `품절` · `취소` | 한글 그대로 저장 · 표시. 영어 별칭을 만들지 않는다 |\n| 판매 상태 | `주문접수` · `출고대기` · `출고완료` · `출고취소` · `주문취소` | 같음 |\n| 재고 변동 사유 | `구매입고` · `실판매출고` · `입고취소` · `출고취소` · `재고조정` | `stock_logs.reason` |\n| 사람이 읽는 번호 | 품목 `PRD-001`, 구매 `P-101`, 판매 `S-201` | 경로의 `{id}`는 uuid, 화면 표시는 번호 |\n| 데이터 출처 | `form` · `bulk` · `agent` · `seed` | `source` 컬럼 |\n| 오류 코드 | `PF_` + 대문자 (예 `PF_INSUFFICIENT_STOCK`) | [04](04-api-contract.md) 2절 |\n| DB 함수 | `pf_` + 동사 (예 `pf_ship_sale`) | [03](03-data-model.md) 4절 |\n| 테스트 ID | `T-S<Step>-<번호>`, `T-AUTH-<번호>`, `T-AI-<번호>`, `T-INV-<번호>` | 테스트 이름 맨 앞에 쓴다 (WU-45 결과표가 이걸로 묶음) |\n| testid | `영역-대상-<번호>` (예 `btn-ship-S-201`, `alert-card-PRD-001`) | 목록은 [10](10-screens.md)과 각 WU |\n| 기능 · 작업 · 결정 | `F-` 기능, `WU-` 작업 단위, `D-` · `P-` 결정, `Q-` 열린 질문 | 이 문서 · work-units · 02 · 08 |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/09-features.md#3-용어--이름-규칙",
+    "section": "기능 목록 › 3. 용어·이름 규칙"
+  },
+  {
+    "id": "PF-019",
+    "text": "| 영역 | 선택 | 근거 |\n|---|---|---|\n| 웹 · API | Next.js 16(App Router) + React + TypeScript strict, Node 24, npm. 로그인 확인 파일은 `src/proxy.ts`(D-30) | D-03 |\n| DB · 인증 | Supabase(Postgres · Auth · RLS). 프로젝트 2개: dev(개발 · 테스트) / demo(시연) | D-11 |\n| LLM | 배포 Gemini 무료 티어 / 개발 각자 PC의 Ollama, `LLM_PROVIDER`로 전환 | D-06 |\n| 배포 | Render Web Service 2개: dev · 시연(D-37, `render.yaml` · `render.demo.yaml`) | 계획서 8절 |\n| 스타일 | CSS 모듈 + 토큰(D-31). Tailwind 등 미사용 | D-31 |\n| 테스트 | Vitest(단위 · DB · API), Playwright(E2E) | [07](../docs/07-test-strategy.md) |\n| CI | GitHub Actions(`secret-check` · lint · typecheck · unit) | P-11 |\n| DB 변경 관리 | `supabase/migrations/*.sql` 저장소 관리 | P-06 |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/TECH_SPEC.md#1-기술-스택--환경",
+    "section": "기술 명세 › 1. 기술 스택·환경"
+  },
+  {
+    "id": "PF-020",
+    "text": "### 설계 원칙 네 가지와 강제 장치\n\n| 원칙 | 강제 장치 | 확인 테스트 |\n|---|---|---|\n| 재고는 이력의 합 | 재고 컬럼에 사용자 UPDATE 권한 없음, 함수가 재고와 이력을 한 트랜잭션으로 | T-INV |\n| 기록은 지우지 않는다 | `stock_logs`에 UPDATE · DELETE 권한 없음, 취소는 반대 기록 | 취소 후 원래 기록 존재(Step 3) |\n| 권한은 DB에서 | 모든 테이블 RLS, 함수 첫 줄 `auth.uid()` 확인, 남의 ID는 404 | T-AUTH, 완료 테스트 6 |\n| 계산은 코드, 초안은 AI, 실행은 사람 | 추천 수량은 코드(`lib/agent/reorder.ts`), LLM은 문안 · 액션 JSON만, 실행은 확인 API에서 다시 검증 | T-AI |\n\nLLM이 꺼져도 입출고는 동작한다(LLM 오류는 에이전트 패널에만 표시, P-08).",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/TECH_SPEC.md#설계-원칙-네-가지와-강제-장치",
+    "section": "기술 명세 › 설계 원칙 네 가지"
+  },
+  {
+    "id": "PF-021",
+    "text": "금액은 원 단위 정수, 시각은 `timestamptz`(표시 · '오늘'은 `Asia/Seoul`). 입력 범위 CHECK는 테이블에도 같이 있다. 컬럼 전체: [03 2절](../docs/03-data-model.md).\n\n| 테이블 | 핵심 컬럼 · 규칙 | 쓰는 주체 |\n|---|---|---|\n| `items` | `sku_id`(사용자 안 unique), `item_name`, `unit_cost`, `sale_price`, `stock_qty`(≥ 0), `safety_stock` | 사용자는 이름 · 단가 · 안전재고만, 재고는 함수만 |\n| `purchases` | `purchase_id`(P-101), `sku_id`, `supplier`, `order_qty`, `received_qty`, `status`, `invoice_no`(사용자 안 unique) | 함수만 |\n| `sales` | `sale_id`(S-201), `sku_id`, `channel`, `sold_qty`, `sale_amount`, `fulfillment_status`, `invoice_no` | 함수만 |\n| `stock_logs` | `change_qty`(≠ 0), `reason`(구매입고 · 실판매출고 · 입고취소 · 출고취소 · 재고조정), `ref_type`, `ref_id` | 함수만, **추가만** |\n| `llm_usage` | `(user_id, day)`별 호출 수 | `pf_llm_take()`만 |\n\n불변식(회귀 테스트 마지막에 항상 검산): 품목별 `sum(stock_logs.change_qty) = items.stock_qty`, `stock_qty ≥ 0`, 입고완료 · 출고완료마다 해당 이력이 정확히 1개(T-INV-1~4).",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/TECH_SPEC.md#3-데이터-구조",
+    "section": "기술 명세 › 3. 데이터 구조"
+  },
+  {
+    "id": "PF-022",
+    "text": "## 4. 상태 전이\n\n전이 규칙은 함수 안 한곳(`pf_purchase_transition_ok` · `pf_sale_transition_ok`)에만 둔다. 화면은 갈 수 있는 버튼만 보여 주지만 판정은 DB가 한다.\n\n**구매 `purchases.status`**\n\n| 현재 | 갈 수 있는 상태 | 재고 영향 |\n|---|---|---|\n| 발주완료 | 이동·통관중 / 입고완료 / 품절 / 취소 | 입고완료: +received_qty |\n| 이동·통관중 | 입고완료 / 취소 | 입고완료: +received_qty |\n| 입고완료 | 입고취소 | −received_qty (재고 부족 시 거부) |\n| 입고취소 · 품절 · 취소 | (끝) | — |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/TECH_SPEC.md#4-상태-전이",
+    "section": "기술 명세 › 4. 상태 전이 (구매)"
+  },
+  {
+    "id": "PF-023",
+    "text": "**판매 `sales.fulfillment_status`**\n\n| 현재 | 갈 수 있는 상태 | 재고 영향 |\n|---|---|---|\n| 주문접수 | 출고대기 / 주문취소 | — |\n| 출고대기 | 출고완료 / 주문취소 | 출고완료: −sold_qty (재고 부족 시 거부) |\n| 출고완료 | 출고취소 | +sold_qty |\n| 출고취소 · 주문취소 | (끝) | — |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/TECH_SPEC.md#4-상태-전이",
+    "section": "기술 명세 › 4. 상태 전이 (판매)"
+  },
+  {
+    "id": "PF-024",
+    "text": "모두 `security definer`, 첫 줄에서 `pf_require_user()`, 모든 쿼리에 `user_id = uid` 조건. 행 잠금(`for update`)으로 같은 품목의 동시 출고를 줄 세운다(부하 검증은 범위 밖).\n\n| 함수 | 하는 일 | 재고 · 이력 |\n|---|---|---|\n| `pf_create_item` | 품목 등록(재고 0) | — |\n| `pf_create_purchase` | `발주완료`로 생성 | — |\n| `pf_set_purchase_status` | 재고 영향 없는 전이(이동·통관중 · 품절 · 취소) | — |\n| `pf_receive_purchase` | 입고완료 | +received_qty, `구매입고` |\n| `pf_cancel_receipt` | 입고취소 | −received_qty, `입고취소` |\n| `pf_create_sale` | `주문접수`로 생성 | — |\n| `pf_set_sale_status` | 출고대기 · 주문취소 | — |\n| `pf_ship_sale` | 출고완료(주문접수에서 부르면 출고대기를 거쳐 한 번에) | −sold_qty, `실판매출고` |\n| `pf_cancel_shipment` | 출고취소 | +sold_qty, `출고취소` |\n| `pf_bulk_apply` | 일괄 등록 반영, 행마다 위 함수를 부르고 실패 행은 사유 반환 | 위와 같음 |\n| `pf_reset_and_seed` | **본인 데이터만** 지우고 시드 재주입 | 초기 재고는 `재고조정` |\n| `pf_purchase_transition_ok` · `pf_sale_transition_ok` | 구매 · 판매 상태 전이가 허용되는지 판정(03 3절). 오류와 부작용 없음 — 위 상태 변경 함수가 내부에서 부르며 authenticated에는 실행 권한을 주지 않음 | — |\n| `pf_llm_take` · `pf_require_user` | LLM 일일 호출 상한 / 로그인 확인 | — |\n\n그 밖에 `pf_touch_updated_at`(`updated_at` 갱신 트리거 전용 보조 함수)이 있으나 표에서는 생략했다.",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/TECH_SPEC.md#5-재고-함수-rpc",
+    "section": "기술 명세 › 5. 재고 함수(RPC)"
+  },
+  {
+    "id": "PF-025",
+    "text": "공통: Supabase 세션 쿠키, 변경 요청은 헤더 `X-PF: 1` + Origin 확인, 본문은 JSON, 성공 `{ \"data\": ... }`, 오류 `{ \"error\": { code, message, detail } }`, 남의 리소스는 404. 전체는 [04](../docs/04-api-contract.md).\n\n### 오류 코드\n\n| 코드 | HTTP | 언제 |\n|---|---|---|\n| `PF_UNAUTHENTICATED` | 401 | 로그인 안 함 |\n| `PF_CSRF` | 403 | `X-PF` 없음 또는 다른 Origin |\n| `PF_NOT_FOUND` | 404 | 없음 또는 남의 것 |\n| `PF_VALIDATION` | 400 | 입력 형식 · 범위 오류 |\n| `PF_INVALID_TRANSITION` | 409 | 전이표에 없는 상태 변경 |\n| `PF_INSUFFICIENT_STOCK` | 409 | 재고보다 많이 출고 · 입고취소 |\n| `PF_DUPLICATE_INVOICE` · `PF_DUPLICATE_SKU` | 409 | 같은 송장번호 · 품목코드 |\n| `PF_QUOTA_EXCEEDED` | 429 | LLM 호출 상한 초과 |\n| `PF_LLM_UNAVAILABLE` | 503 | LLM 오류 · 시간 초과 |\n| `PF_NOT_IMPLEMENTED` | 501 | 구현 전(stub) |\n| `PF_INTERNAL` | 500 | 예상 못 한 서버 오류(원문은 서버 로그에만) |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/TECH_SPEC.md#6-api-계약",
+    "section": "기술 명세 › 6. API 계약 (공통·오류 코드)"
+  },
+  {
+    "id": "PF-026",
+    "text": "### AI 허용 액션 (6개뿐)\n\n`get_stock` · `list_low_stock` · `ship_quantity` · `ship_sale` · `set_sale_status` · `set_purchase_status`. LLM이 다른 `type`을 내면 거부한다. `ship_quantity`가 재고보다 크면 `chat` 단계에서 거부(남은 수량 안내)하고 `execute`에서 DB 함수가 한 번 더 막는다. `sku_id`는 LLM이 지은 값을 믿지 않고 서버가 사용자 품목에서 다시 찾는다.",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/TECH_SPEC.md#ai-허용-액션-6개뿐",
+    "section": "기술 명세 › AI 허용 액션 6개"
+  },
+  {
+    "id": "PF-027",
+    "text": "원본: [05](../docs/05-security.md). 교육용 결과물이라 상용 수준은 보장하지 않지만, 권한 거부 증거와 공개 저장소 · URL에서 사고가 나지 않을 만큼은 지킨다.\n\n| 겹 | 규칙 |\n|---|---|\n| 화면 | 로그인 안 하면 `/login`. 버튼 숨김은 편의일 뿐 보안이 아님 |\n| proxy | `/api/**` 미로그인 401, 변경 요청 `X-PF` · Origin 확인 |\n| API 라우트 | 입력 검증, `user_id`를 요청 본문에서 받지 않음 |\n| DB 함수 | `pf_require_user()`, 모든 쿼리에 `user_id = uid`, 전이 · 재고 검사 |\n| DB 테이블 | RLS `user_id = auth.uid()`, 쓰기 권한 최소(재고 · 이력은 함수 전용) |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/TECH_SPEC.md#7-보안",
+    "section": "기술 명세 › 7. 보안 (다섯 겹)"
+  },
+  {
+    "id": "PF-028",
+    "text": "- **서비스 키 다섯 겹(D-20)**: 키 위치 제한(배포 · 팀원 PC에 없음) / `.gitignore`(`.env*`) / 스크립트 안전장치 / 비밀값 검사(pre-commit 훅 + Actions, 같은 스크립트 `scripts/check-secrets.sh`) / GitHub Secret scanning. `src/`에 서비스 키를 쓰는 코드를 만들지 않는다.\n- **권한 테스트 T-AUTH-1~8**: 미로그인 401, B가 A의 구매 · 판매 id로 호출 시 404 · 변화 없음, B JWT로 직접 조회 시 B의 행만, REST로 재고 수정 · 이력 삭제 시 권한 오류, B의 seed가 A에 영향 없음, `X-PF` 없으면 403. 결과는 [step2-evidence](../docs/records/eple-step2-evidence.md).\n- **LLM 위험 대응**: 정해진 JSON(허용 액션 6개)만 받고 서버가 스키마로 검사, 품목명 · 메모는 프롬프트의 '자료' 구역에 넣어 지시로 읽지 않게 함, 수치는 서버 계산값과 대조, 쓰기는 확인 API에서 재검증, 호출 상한 `pf_llm_take()`, 응답은 글자로만 렌더링.\n- 남는 위험: 역할별 권한 없음, 동시 출고 부하 검증 없음, 무료 티어 가용성, `security definer` 함수 실수(T-AUTH로 보완).\n- 일괄 등록의 설계 한계(D-39, [02 결정](../docs/02-decisions.md) · [04 3.6](../docs/04-api-contract.md)): 송장번호가 빈 행은 같은 내용을 다시 반영하면 한 번 더 들어가고(중복은 송장번호로만 가림), 비고(`memo`)는 검사에만 쓰고 저장하지 않는다.\n- Gemini 무료 티어는 응답 시간 편차가 크고(초안 1.4 ~ 12.6초) 가끔 503을 돌려준다. 재시도 로직이 없어 사용자가 다시 눌러야 한다([ai-limits](../docs/records/ai-limits.md) 1절).\n- 알려진 버그(이슈 #77, 열림): 발주 확정 뒤 대시보드의 진행 단계 숫자가 새로고침하기 전까지 그대로다.",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/TECH_SPEC.md#7-보안",
+    "section": "기술 명세 › 7. 보안 (키·권한 테스트·LLM 위험·남는 위험)"
+  },
+  {
+    "id": "PF-029",
+    "text": "- 비용 0원(Gemini · Supabase · Render 무료). 유료 전환은 팀 합의 후에만.\n- LLM 호출 상한: 사용자당 하루 30회 · 앱 전체 하루 300회(P-09). 넘으면 안내 후 거절. 하루의 기준은 **한국 시간 날짜**라 한국 시간 자정에 새로 시작한다([llm-usage](../docs/records/llm-usage.md) 1절). 오류 문구도 \"한국 시간 자정 이후\"로 맞췄다(#83, 11/25).\n- Gemini 오류 · 한도 초과: 에이전트 패널에 오류를 표시하고 코드가 계산한 발주 후보 표만 보여 준다(미리 만든 초안을 AI 결과처럼 보이지 않음). 입출고는 LLM과 무관하게 동작.\n- Render 무료는 접속이 없으면 잠듦 → 시연 직전에 URL을 열어 둔다. Supabase는 1주일 미사용 시 일시정지 → 전날 · 당일 오전 접속.\n- 라이브 시연 실패 대비 2분 백업 시연 영상.\n- 외부로 나가는 데이터는 LLM에 보내는 품목명 · 수량 · 단가 · 거래처명(가상)뿐, 사용자 이메일은 보내지 않는다.",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/TECH_SPEC.md#8-비용--사용량-상한--실패-시-대안",
+    "section": "기술 명세 › 8. 비용·사용량 상한·실패 시 대안"
+  },
+  {
+    "id": "PF-030",
+    "text": "대량 시드(품목 10 · 이력 50)에서 대시보드 · 이력 응답 시간을 측정해 기록한다(첫 호출은 따로). 결과(2026-11-24 14:18, [performance.md](../docs/records/performance.md)): **로컬 서버(Windows의 Next.js 개발 서버 → Supabase dev)에서 측정했고 배포 URL(Render) 측정이 아니다.** 각 엔드포인트 첫 호출 뒤 10번의 p50 / 최대.\n\n| 시드 | 대시보드 p50 / 최대 | 이력 1페이지(`limit=20`) p50 / 최대 |\n|---|---|---|\n| small(품목 5 · 이력 20) | 691ms / 762ms | 257ms / 270ms |\n| large(품목 10 · 이력 50) | 665ms / 710ms | 236ms / 243ms |\n\n배포 URL에서는 응답 시간을 따로 재지 않았다 — 무료 Render는 잠들었다 깨어나는 시간이 섞여 비교가 어렵다. 배포 URL에서의 동작은 최종 회귀(11/25 10:56, 배포 dev, 통과 66 · 실패 0)로 확인했다.",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/DevelopDoc/TECH_SPEC.md#9-성능-측정-step-4",
+    "section": "기술 명세 › 9. 성능 측정"
+  },
+  {
+    "id": "PF-031",
+    "text": "미리보기는 **저장하지 않는다.** 반영은 미리보기에서 유효했던 행만 다시 보내고, 서버가 함수에서 한 번 더 검사한다.\n\n열 순서는 계획서 템플릿: `구분, 품목코드, 수량, 거래처, 송장번호, 비고`. 첫 줄이 이 머리글이면 건너뛴다.\n\n미리보기 오류 사유: `미등록 품목코드`, `수량이 0 이하`, `구분 값 오류`, `열 개수 오류`, `같은 붙여넣기 안 송장번호 중복`, `이미 등록된 송장번호`, `출고 수량이 재고보다 많음(미리보기 시점 기준)`. 칸 규칙(4.3)에 걸린 행은 그 칸 문구(예: \"200자 이하로 입력해 주세요\")가 `errors[]`에 그대로 들어간다(11/24, WU-43 · WU-13).\n\n비고(`memo`)는 미리보기 · 반영 검사에는 쓰지만 **저장하지 않는다** — 구매 · 판매 표에 비고 칸이 없다(`pf_bulk_apply`).\n\n중복 반영은 **송장번호로만** 막는다(같은 붙여넣기 안 · 이미 등록된 송장). 송장번호가 빈 행은 같은 내용을 다시 반영하면 그대로 한 번 더 들어간다 — 가릴 근거가 없는 설계상 한계(11/24 #57 리뷰, 발표 '한계'에 넣는다).",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/04-api-contract.md#36-일괄-등록",
+    "section": "API 계약 › 3.6 일괄 등록"
+  },
+  {
+    "id": "PF-032",
+    "text": "원칙: **계산은 코드, 초안은 AI, 실행은 사람.** LLM 응답으로 DB를 바로 바꾸는 라우트는 없다. 실행 라우트는 사람이 [확인]을 누른 뒤에만 불리고, 받은 내용을 **처음부터 다시 검증**한다.\n\n| 메서드 · 경로 | 요청 | 응답 `data` | 쓰기 |\n|---|---|---|---|\n| `POST /api/agent/draft-po` | `{ sku_ids?: string[] }` (없으면 품절 임박 전체) | `PoDraft` | 없음 |\n| `POST /api/agent/draft-po/confirm` | `{ lines: Array<{ sku_id, supplier, order_qty, purchase_cost }> }` (사용자가 고친 값) | `{ purchases: Purchase[] }` | `pf_create_purchase` (`source: \"agent\"`) |\n| `POST /api/agent/chat` | `{ message: string }` (500자까지) | `ChatReply` | 없음 |\n| `POST /api/agent/execute` | `{ action: AgentAction }` | `{ result }` | 허용 액션의 함수 |\n\n`/draft-po/confirm`의 일부 저장: 줄마다 `pf_create_purchase`를 따로 부르므로(줄 사이를 묶는 트랜잭션 없음) 중간 줄이 거부되면 앞 줄은 이미 저장돼 있다. 그때는 그 줄의 오류 코드 · HTTP를 그대로 돌려주되, 원래 `detail`에 **`saved_count`**(이미 저장된 앞 줄 수, 1 이상 정수)와 **`saved`**(그 구매 번호 `purchase_id` 목록)를 덧붙인다. 화면은 이 두 칸으로 저장된 줄을 표에서 빼서 다시 눌러도 중복 발주가 되지 않게 한다. 첫 줄에서 거부되면(저장 0건) 두 칸은 없다. (11/23 추가 — #45)",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/04-api-contract.md",
+    "section": "API 계약 › 3.8 AI 에이전트 (라우트·확인·일부 저장)"
+  },
+  {
+    "id": "PF-033",
+    "text": "type ChatReply = {\n  reply: string;                  // 사용자에게 보일 문장. 수치는 서버 조회 결과에서만\n  facts: Record<string, number>;  // reply에 들어간 수치의 출처 (예: { \"PRD-001.stock_qty\": 4 })\n  proposed_action: AgentAction | null;   // 변경 액션이면 화면이 [확인]/[취소]를 띄운다\n  needs_confirmation: boolean;    // 조회 액션은 false (바로 결과를 reply에 담음)\n  refused: { reason: string } | null;    // 허용 밖 요청 · 재고 부족 등\n};\n```\n\n- 허용 액션은 위 6개뿐이다. LLM이 다른 `type`을 내면 `refused`로 바꾼다.\n- `ship_quantity`의 수량이 재고보다 많으면 `chat` 단계에서 이미 `refused`(남은 수량 안내)로 답하고, `execute`에서도 DB 함수가 다시 막는다(이중 확인).\n- `sku_id`는 LLM이 지은 값을 믿지 않는다. 서버가 사용자의 품목 목록에서 이름 · 코드로 다시 찾고, 없으면 `refused`.\n- LLM 호출 전 `pf_llm_take()`로 상한을 확인한다. 넘으면 429.",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/04-api-contract.md",
+    "section": "API 계약 › 3.8 AI 에이전트 (ChatReply·허용 액션 규칙)"
+  },
+  {
+    "id": "PF-034",
+    "text": "### 함수 안 순서 (출고 예)\n\n```text\n1. uid := pf_require_user()\n2. select ... from sales where id = p_id and user_id = uid for update   -- 없으면 PF_NOT_FOUND (남의 것도 NOT_FOUND, P-07)\n3. if not pf_sale_transition_ok(status, '출고완료') then raise PF_INVALID_TRANSITION\n4. select stock_qty from items where user_id = uid and sku_id = ... for update\n5. if stock_qty < sold_qty then raise PF_INSUFFICIENT_STOCK (detail: 남은 수량)\n6. update items set stock_qty = stock_qty - sold_qty\n7. insert into stock_logs (..., -sold_qty, '실판매출고', 'sale', sale_id)\n8. update sales set fulfillment_status = '출고완료', shipped_at = now()\n9. return jsonb (판매 행 + 새 재고)\n```\n\n4번의 `for update`가 같은 품목의 동시 출고를 줄 세운다. 그래서 \"재고 1에 동시 출고 2건 → 음수 없음\"(고도화 '운영 준비')도 MVP 구조에서 이미 막힌다. 검증은 MVP 범위 밖이다.",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/03-data-model.md#함수-안-순서-출고-예",
+    "section": "데이터 모델 › 함수 안 순서(출고 예)"
+  },
+  {
+    "id": "PF-035",
+    "text": "| 대상 | `authenticated` 역할에 주는 것 | 정책 |\n|---|---|---|\n| `items` | SELECT. UPDATE는 `item_name`, `source_url`, `unit_cost`, `sale_price`, `safety_stock` 컬럼만 | `using (user_id = auth.uid())` |\n| `purchases`, `sales` | SELECT만 | `using (user_id = auth.uid())` |\n| `stock_logs` | SELECT만 (UPDATE · DELETE 정책 없음) | `using (user_id = auth.uid())` |\n| `llm_usage` | 없음 (함수만) | — |\n| `pf_*` 함수 | EXECUTE (`pf_require_user`, 전이 판정 함수는 내부용으로 EXECUTE 회수) | 함수 안에서 `auth.uid()` 확인 |\n| `anon` 역할 | 아무것도 없음 | — |\n\n- RLS는 **모든 테이블에 켠다**(`enable row level security`). 정책이 없는 테이블은 아무도 읽지 못한다 — 의도한 동작이다.\n- `security definer` 함수는 RLS를 우회하므로, **함수 안의 모든 쿼리에 `user_id = uid` 조건**을 넣는다. 빠뜨리면 권한 구멍이다. [05 보안](05-security.md)의 권한 테스트가 이것을 잡는다.",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/03-data-model.md#5-권한-rls--테이블-권한",
+    "section": "데이터 모델 › 5. 권한(RLS·테이블 권한)"
+  },
+  {
+    "id": "PF-036",
+    "text": "| 번호 | 불변식 | 확인 방법 |\n|---|---|---|\n| T-INV-1 | 품목별 `sum(stock_logs.change_qty) = items.stock_qty` | 검산 쿼리(아래). 회귀 테스트 마지막 단계에서 항상 실행 |\n| T-INV-2 | `items.stock_qty ≥ 0` | `check` 제약 + 검산 |\n| T-INV-3 | `입고완료` 구매마다 `구매입고` 기록이 정확히 1개, `입고취소`면 `입고취소` 기록도 1개 | 검산 |\n| T-INV-4 | `출고완료` · `출고취소` 판매도 같은 방식 | 검산 |",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/03-data-model.md#6-불변식과-검산",
+    "section": "데이터 모델 › 6. 불변식과 검산"
+  },
+  {
+    "id": "PF-037",
+    "text": "## 꼭 지킬 것 (HTML의 요약)\n\n- 숫자는 서버 응답 그대로 보여 준다. 화면에서 재고 · 합계를 다시 계산하지 않는다.\n- 버튼 표시는 전이 상수(`PURCHASE_TRANSITIONS` · `SALE_TRANSITIONS`)로, 판정은 서버가 한다.\n- 오류는 공통 `ErrorBanner` · `FieldError`(칸 아래), 확인은 `ConfirmDialog`, 저장 버튼은 `SubmitButton` — 새로 만들지 않는다. 브라우저 기본 `alert()` · `confirm()` 금지.\n- 입력 규칙 · 빈 값 · 오류 문구는 [04](04-api-contract.md) 4절이 원본이다. 폼은 `src/lib/validation/` 스키마를 그대로 쓴다.\n- 재고 수량 · 품목코드는 어떤 화면에서도 입력받지 않는다. 이력 행은 수정 · 삭제 버튼이 없다.\n- 에이전트의 변경은 [확인] · [실행]을 눌러야만. 문안 속 숫자보다 표의 숫자가 우선.\n- testid는 WU 문서와 HTML에 적힌 이름을 그대로 쓴다(E2E가 찾는다).",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/10-screens.md#꼭-지킬-것-html의-요약",
+    "section": "화면 구성 › 꼭 지킬 것"
+  },
+  {
+    "id": "PF-038",
+    "text": "- 일시 · 환경: 2026-11-25 10:56 / 대상 배포 dev(`pack-flow.onrender.com`) / 시드 small / 브라우저 Playwright Chromium\n- 합계: 총 68 / 통과 65 / 실패 0 / 건너뜀 0 / 해당 없음 3\n- 합계가 결과표 마지막 줄(통과 66 / 실패 0 / 건너뜀 0)과 다른 이유: 결과표는 시험 묶음 66줄(ID 줄 61 + ID 없는 기타 5줄)이고, 이 표는 ID 줄 61줄에 07 2절에만 있는 ID 7줄(T-S2-1 · T-S2-2 · T-S3-4 · T-S4-3 · T-AI-6 · T-AI-7 · T-VAL-7)을 더한 68줄이다. 통과 65에는 결과표 밖의 단위 시험 근거 2줄(T-AI-7 · T-VAL-7, 11/25 작성 때 재실행)이 들어 있다. T-S4-3은 \"병합 전마다\"를 확인할 근거가 없어 해당 없음으로 두었다(#92 리뷰).",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/records/test-report.md",
+    "section": "테스트 결과서 › 합계"
+  },
+  {
+    "id": "PF-039",
+    "text": "## 비고\n\n- 열린 이슈 #77(발주 확정 · 챗봇 [실행] 뒤 대시보드 숫자가 새로고침 전까지 그대로)은 화면 갱신 문제다. 회귀 시험은 API 값(DB 집계)과 비교하므로 이 표의 판정과 별개이고, 시연 때는 새로고침 한 번을 대본에 넣기로 했다([review-eple.md](review-eple.md)).\n- 11/24 첫 회귀(14:27 배포 실행)에서 T-S4-1이 실패(시드 JSON import가 Playwright에서 실패)했고 #69로 고쳐 통과했다([13-fixes.md](../13-fixes.md)). 같은 날 14:15 로컬 실행에서는 화면 시험 4건이 30초 초과로 실패했고 배포에서 다시 돌려 통과했다.\n- 화면 직접 확인(보조 근거): [review-eple.md](review-eple.md) — 11/25 12:38~12:50 demo 계정 B에서 시연 순서표 1~7을 직접 조작, 계정 A와 B의 이력 · 대시보드 분리 확인.\n\n## 확인 못 한 것\n\n- 휴대폰 폭 화면\n- 이력 [더 보기] 화면(API의 페이지 나누기는 T-S4-2a~d로 확인)\n- 실제 Gemini 하루 상한 도달(T-AI-7은 상한 1로 설정한 단위 시험으로만 확인)\n- T-S3-4(검산 단독)와 T-AI-6(LLM 차단 E2E)은 결과표에 ID 줄이 없어 판정하지 않았다\n- 화면에서 빈 값을 사람이 직접 입력해 보는 확인(자동 시험 T-VAL-5로만 확인)",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/records/test-report.md#비고",
+    "section": "테스트 결과서 › 비고와 확인 못 한 것"
+  },
+  {
+    "id": "PF-040",
+    "text": "## #83 AI 한도 초과 안내 시각이 실제와 다름 — \"오후 5시\" → 자정\n\n- **무엇이**: `PF_QUOTA_EXCEEDED`(429) 안내가 \"오늘 AI 사용 한도를 다 썼어요. 한국 시간 오후 5시 이후 다시 쓸 수 있어요\"였다. 11/24 17:07에 한도에 걸렸을 때 이미 오후 5시가 지났는데도 자정까지 풀리지 않았다\n- **왜**: 이 오류는 우리 앱의 상한(`pf_llm_take`, 사용자 30 · 전체 300, **한국 시간 날짜 기준**)에서 나와 한국 시간 자정에 풀린다. \"오후 5시\"는 Gemini 무료 할당량이 새로 시작하는 시각(태평양 시간 자정)에 맞춘 문구였다(이슈 #83, `docs/records/llm-usage.md` 25줄에도 지적). 위치: `docs/04-api-contract.md` 4.4 표(문구 원본) · `src/lib/api/errors.ts` 51행 · 시험 `src/lib/api/errors.test.ts` 36행",
+    "url": "https://github.com/eple-lab/pack-flow/blob/main/docs/13-fixes.md",
+    "section": "고친 기록 › #83 AI 한도 초과 안내 시각"
+  }
+]
