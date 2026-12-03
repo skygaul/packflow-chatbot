@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390" role="img" aria-labelledby="t d">
+  <title id="t">PackFlow 안내 챗봇 구조</title>
+  <desc id="d">질문이 임베딩, 하이브리드 검색, 재순위, 근거 청크, 프롬프트 조립, vLLM 스트리밍, 출처 재시도, 자동 판정을 거쳐 화면에 출처 칩과 판정으로 표시되는 흐름</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1f4e79"/>
+    </marker>
+    <style>
+      .box { fill: #eef4fb; stroke: #1f4e79; stroke-width: 2.5; }
+      .key { fill: #fdf6e3; }
+      .opt { stroke-dasharray: 7 5; }
+      .h { font: 700 16px Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #123a5c; text-anchor: middle; }
+      .s { font: 12px 'Geist Mono', Consolas, 'Malgun Gothic', monospace; fill: #3d5a73; text-anchor: middle; }
+      .n { font: 13px Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #3d5a73; }
+      .tag { font: 11px Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; fill: #6b7f90; text-anchor: middle; }
+      .ln { stroke: #1f4e79; stroke-width: 2.5; fill: none; marker-end: url(#a); }
+    </style>
+  </defs>
+  <rect width="960" height="390" fill="#ffffff"/>
+
+  <!-- Row 1: left to right -->
+  <rect class="box" x="20" y="30" width="200" height="72" rx="12"/>
+  <text class="h" x="120" y="62">질문</text>
+  <text class="s" x="120" y="84">"입고를 취소하면?"</text>
+
+  <rect class="box" x="260" y="30" width="200" height="72" rx="12"/>
+  <text class="h" x="360" y="62">임베딩</text>
+  <text class="s" x="360" y="84">embeddinggemma · 768차원</text>
+
+  <rect class="box" x="500" y="30" width="200" height="72" rx="12"/>
+  <text class="h" x="600" y="62">하이브리드 검색</text>
+  <text class="s" x="600" y="84">코사인 + BM25</text>
+
+  <rect class="box" x="740" y="30" width="200" height="72" rx="12"/>
+  <text class="h" x="840" y="62">재순위</text>
+  <text class="s" x="840" y="84">cross-encoder · 상위 6</text>
+
+  <text class="tag" x="360" y="20">브라우저에서 실행</text>
+  <text class="tag" x="840" y="20">브라우저에서 실행</text>
+
+  <path class="ln" d="M220 66 H258"/>
+  <path class="ln" d="M460 66 H498"/>
+  <path class="ln" d="M700 66 H738"/>
+  <path class="ln" d="M840 102 V158"/>
+
+  <!-- Row 2: right to left -->
+  <rect class="box key" x="740" y="160" width="200" height="72" rx="12"/>
+  <text class="h" x="840" y="192">근거 청크</text>
+  <text class="s" x="840" y="214">id · url · section · text</text>
+
+  <rect class="box" x="500" y="160" width="200" height="72" rx="12"/>
+  <text class="h" x="600" y="192">프롬프트 조립</text>
+  <text class="s" x="600" y="214">[ID] 인용 · 시각 · 약한 근거</text>
+
+  <rect class="box" x="260" y="160" width="200" height="72" rx="12"/>
+  <text class="h" x="360" y="192">vLLM 스트리밍</text>
+  <text class="s" x="360" y="214">Qwen3.5-4B · Colab</text>
+
+  <rect class="box opt" x="20" y="160" width="200" height="72" rx="12"/>
+  <text class="h" x="120" y="192">출처 재시도</text>
+  <text class="s" x="120" y="214">인용 0개면 1회 더</text>
+
+  <path class="ln" d="M740 196 H702"/>
+  <path class="ln" d="M500 196 H462"/>
+  <path class="ln" d="M260 196 H222"/>
+  <path class="ln" d="M120 232 V288"/>
+
+  <!-- Row 3 -->
+  <rect class="box key" x="20" y="290" width="200" height="72" rx="12"/>
+  <text class="h" x="120" y="322">자동 판정</text>
+  <text class="s" x="120" y="344">JSON 스키마 · 1~5점</text>
+
+  <path class="ln" d="M220 326 H298"/>
+  <text class="n" x="312" y="331">출처 칩 · 약한 근거 경고 · 판정 · 사람 평가</text>
+</svg>

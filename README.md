@@ -1,0 +1,149 @@
+# PackFlow 문서 안내 챗봇
+
+[PackFlow](https://github.com/eple-lab/pack-flow)(소규모 판매자용 미니 ERP)의 공개 문서만 근거로 답하는 RAG 챗봇입니다.
+답변 문장마다 근거 조각 ID(`[PF-003]`)를 붙이고, 자료에 없는 질문에는 "자료에서 찾지 못했습니다"라고 답한 뒤 답할 수 있는 주제를 안내합니다.
+
+- **바로 쓰기:** https://skygaul.github.io/packflow-chatbot/
+- **기획 문서:** [PRD.md](PRD.md)
+- 모두의연구소 Main Quest 4 "내 도메인에서 더 잘 대답해주는 RAG 챗봇 만들기" 제출물입니다.
+
+## 어떻게 동작하나요
+
+![PackFlow 안내 챗봇 구조: 질문 → 임베딩 → 하이브리드 검색 → 재순위 → 근거 청크 → 프롬프트 조립 → vLLM 스트리밍 → 출처 재시도 → 자동 판정](docs/architecture.svg)
+
+| 단계 | 내용 |
+|---|---|
+| 자료 | PackFlow 저장소 문서 18개를 사실 단위로 나눈 **40조각** ([app/public/chunks.json](app/public/chunks.json)). 조각마다 `id`, `url`(원문 링크), `section`, `text` |
+| 임베딩 | `onnx-community/embeddinggemma-300m-ONNX` (q8), 브라우저에서 실행. 조각 벡터는 미리 계산해 [vectors.onnx.json](app/public/vectors.onnx.json)에 저장 |
+| 검색 | 벡터(코사인) 상위 10개 + BM25 후보를 합침 |
+| 재순위 | `Horizon-Labs/multilingual-reranker-small` (q8), 브라우저에서 실행. 상위 6개를 근거로 사용. 한 섹션을 나눈 조각은 함께 넣음 |
+| 약한 근거 | 가장 높은 재순위 점수가 0.1 미만이면 "근거가 약해요" 경고. 질문을 막지는 않고, 거절 여부는 모델이 판단 |
+| 생성 | OpenAI 호환 서버(기본: Colab vLLM + `cyankiwi/Qwen3.5-4B-AWQ-4bit`). 스트리밍, 중지 가능 |
+| 출처 재시도 | 내용은 있는데 인용이 하나도 없으면 같은 근거로 한 번 더 생성 |
+| 자동 판정 | 같은 모델이 JSON 스키마로 근거성·지어냄·거절·합격 기준을 판정하고 1~5점을 매김. 참고용 |
+| 사람 평가 | 답변마다 도움이 됐어요/아니에요와 메모. 이 브라우저에만 저장되고 JSON으로 내보낼 수 있음 |
+
+임베딩·재순위 모델(약 600MB)은 처음 한 번만 내려받고 브라우저 저장소(OPFS)에 보관합니다. 다음 방문부터는 바로 불러옵니다.
+
+## 사용법 (링크만 받은 경우)
+
+챗봇 화면은 GitHub Pages에 있고, 답변을 만드는 모델 서버는 각자 띄워서 연결합니다.
+OpenAI 호환 `/v1/chat/completions`를 제공하는 서버라면 무엇이든 됩니다. 아래는 무료 Colab GPU로 띄우는 예시입니다.
+
+### 1. Colab에서 모델 서버 띄우기
+
+1. [Colab](https://colab.research.google.com/)에서 새 노트북을 열고 **런타임 → 런타임 유형 변경 → T4 GPU**를 고릅니다.
+2. [ngrok](https://dashboard.ngrok.com/get-started/your-authtoken)에서 authtoken을 복사해 Colab 왼쪽 열쇠 아이콘(보안 비밀)에 `NGROK_AUTHTOKEN`이라는 이름으로 넣습니다.
+3. 아래 셀을 차례로 실행합니다.
+
+```python
+# 셀 1: 설치
+!pip install -q vllm pyngrok
+```
+
+```python
+# 셀 2: vLLM 서버 실행 (백그라운드). 로그는 vllm.log에 남습니다.
+!nohup vllm serve cyankiwi/Qwen3.5-4B-AWQ-4bit \
+  --port 8010 \
+  --allowed-origins '["*"]' \
+  --reasoning-parser qwen3 \
+  --max-num-seqs 4 > vllm.log 2>&1 &
+```
+
+```python
+# 셀 3: 서버가 뜰 때까지 기다린 뒤 ngrok 주소 만들기
+import time, urllib.request
+from google.colab import userdata
+from pyngrok import ngrok
+
+for _ in range(120):
+    try:
+        urllib.request.urlopen('http://localhost:8010/v1/models'); break
+    except Exception:
+        time.sleep(5)
+
+ngrok.set_auth_token(userdata.get('NGROK_AUTHTOKEN'))
+print(ngrok.connect(8010).public_url)  # 이 주소를 챗봇에 붙여넣습니다
+```
+
+> `--allowed-origins`는 브라우저(GitHub Pages)에서 서버로 직접 요청할 수 있게 하는 **CORS 설정**입니다.
+> 빠지면 챗봇 화면에 "서버에 연결하지 못했어요"가 뜹니다. 모두 허용(`*`) 대신 `'["https://skygaul.github.io"]'`처럼 배포 주소만 허용해도 됩니다.
+> 서버를 띄우는 데 첫 실행 기준 5~10분 걸리고, ngrok 주소는 Colab 세션마다 바뀝니다.
+
+### 2. 챗봇에 연결하기
+
+1. https://skygaul.github.io/packflow-chatbot/ 을 엽니다.
+2. 왼쪽 **모델 서버 연결**에 ngrok 주소를 붙여넣고 **연결 확인**을 누릅니다. 끝의 `/v1`은 자동으로 붙습니다.
+3. "연결됨"이 뜨고 "임베딩·재순위 모델 준비 완료"가 보이면 오른쪽에서 질문합니다. 빈 입력창에서 `Tab`을 누르면 예시 질문이 채워집니다.
+
+- 서버 주소와 모델 이름은 이 브라우저(localStorage)에만, API 키는 탭을 닫으면 지워지는 sessionStorage에만 저장됩니다. 코드나 저장소에는 들어가지 않습니다.
+- ngrok 무료 주소의 경고 페이지는 앱이 `ngrok-skip-browser-warning` 헤더로 건너뜁니다.
+- 다른 모델을 쓰려면 **모델 이름**을 서버의 모델 이름으로 바꿉니다. Qwen3 계열은 요청마다 생각 단계를 끕니다(`enable_thinking: false`).
+
+### 문제가 생기면
+
+| 화면 메시지 | 확인할 것 |
+|---|---|
+| 서버에 연결하지 못했어요 | Colab 셀 2·3이 실행 중인지, ngrok 주소가 최신인지, `--allowed-origins`를 넣었는지 |
+| 404 / 모델 없음 | 모델 이름이 서버의 `/v1/models` 결과와 같은지 |
+| 401 | 서버에 `--api-key`를 걸었다면 같은 키를 API 키 칸에 입력 |
+| 모델을 내려받는 중에서 멈춤 | 첫 방문은 약 600MB를 받습니다. 브라우저 저장 공간이 부족하지 않은지 |
+
+## 직접 실행하기 (개발)
+
+Node.js 20.19 이상이 필요합니다.
+
+```bash
+cd app
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # app/dist 에 정적 파일 생성
+```
+
+`main` 브랜치에 올리면 [GitHub Actions](.github/workflows/pages.yml)가 빌드해서 GitHub Pages에 배포합니다.
+배포할 때만 `PF_BASE=/<저장소 이름>/`으로 빌드 경로를 바꿉니다.
+
+### 평가 스크립트
+
+모델 서버 주소와 키는 환경 변수로만 받습니다.
+
+```bash
+cd app
+# 질문 몇 개를 검색 → 답변까지 돌려 보기
+PF_LLM_URL=https://xxxx.ngrok-free.app node scripts/try-answer.mjs "입고를 취소하면 재고는 어떻게 돼?"
+
+# 질문 세트 전체(45문항)를 검색 → 생성 → 자동 판정. 결과는 eval/results/ 에 저장
+PF_LLM_URL=https://xxxx.ngrok-free.app PF_LABEL=baseline node scripts/eval-answers.mjs
+
+# 검색 설정 4종(벡터 / 하이브리드 / 각각 + 재순위)의 근거 커버율 비교 (모델 서버 필요 없음)
+node scripts/eval-pipeline.mjs ../eval/questions.json 6
+
+# 조각을 고친 뒤 벡터 다시 계산
+npm run embed
+```
+
+## 폴더 구성
+
+```
+PRD.md                  기획 문서 (문제, 사용자, 자료 계획, 수용 기준, 실험 계획)
+corpus/
+  sources/              PackFlow 저장소에서 가져온 원문 문서
+  build_chunks.py       원문 → 40조각
+app/
+  public/               chunks.json, vectors.onnx.json (검색 자료)
+  src/lib/              검색(bm25, pipeline, rerank, embed), 프롬프트, LLM 연결, 자동 판정, 사람 평가
+  src/App.tsx           화면
+  scripts/              평가·실험 스크립트
+eval/
+  questions.json        수용 기준 질문 15개 (기대 근거 조각, 합격 기준 포함)
+  calibration.json      보정 질문 30개 (자료 안 15, 경계 7, 자료 밖 8)
+  results/              평가 실행 결과와 검토 메모
+design/mockups/         화면 시안
+```
+
+## 알려진 한계
+
+- 4B 모델이라 표의 +/− 기호나 "하지 않는 기능" 목록을 잘못 읽는 경우가 있습니다. 출처를 눌러 원문을 확인하세요.
+- 자동 판정은 같은 4B 모델이 하므로 참고용입니다. 45문항 기준 사람 판단과의 일치는 30/45였습니다([검토 메모](eval/results/review-2026-12-03T06-18-36-newjudge.md)).
+- 재순위 모델이 브라우저에서 돌아 기기에 따라 검색·재순위에 20초 이상 걸릴 수 있습니다.
+- 자료는 2026-11 해커톤 시점의 PackFlow 문서입니다. 원문이 바뀌면 조각과 벡터를 다시 만들어야 합니다.
