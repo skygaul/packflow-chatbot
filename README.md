@@ -28,47 +28,19 @@
 ## 사용법 (링크만 받은 경우)
 
 챗봇 화면은 GitHub Pages에 있고, 답변을 만드는 모델 서버는 각자 띄워서 연결합니다.
-OpenAI 호환 `/v1/chat/completions`를 제공하는 서버라면 무엇이든 됩니다. 아래는 무료 Colab GPU로 띄우는 예시입니다.
+이 프로젝트는 Colab에서 vLLM 서버를 돌리고 ngrok으로 외부 주소를 받아 연결했습니다.
 
 ### 1. Colab에서 모델 서버 띄우기
 
-1. [Colab](https://colab.research.google.com/)에서 새 노트북을 열고 **런타임 → 런타임 유형 변경 → T4 GPU**를 고릅니다.
-2. [ngrok](https://dashboard.ngrok.com/get-started/your-authtoken)에서 authtoken을 복사해 Colab 왼쪽 열쇠 아이콘(보안 비밀)에 `NGROK_AUTHTOKEN`이라는 이름으로 넣습니다.
-3. 아래 셀을 차례로 실행합니다.
+1. Colab 노트북에서 vLLM 서버를 실행합니다(모델: `cyankiwi/Qwen3.5-4B-AWQ-4bit`).
+   사용한 노트북은 강의에서 제공받은 것이라 이 저장소에 공개하지 않습니다.
+2. [ngrok](https://dashboard.ngrok.com/get-started/your-authtoken)에서 authtoken을 받아 노트북에 넣습니다.
+3. 노트북이 출력하는 ngrok 주소(`https://xxxx.ngrok-free.app` 형태)를 복사합니다.
 
-```python
-# 셀 1: 설치
-!pip install -q vllm pyngrok
-```
-
-```python
-# 셀 2: vLLM 서버 실행 (백그라운드). 로그는 vllm.log에 남습니다.
-!nohup vllm serve cyankiwi/Qwen3.5-4B-AWQ-4bit \
-  --port 8010 \
-  --allowed-origins '["*"]' \
-  --reasoning-parser qwen3 \
-  --max-num-seqs 4 > vllm.log 2>&1 &
-```
-
-```python
-# 셀 3: 서버가 뜰 때까지 기다린 뒤 ngrok 주소 만들기
-import time, urllib.request
-from google.colab import userdata
-from pyngrok import ngrok
-
-for _ in range(120):
-    try:
-        urllib.request.urlopen('http://localhost:8010/v1/models'); break
-    except Exception:
-        time.sleep(5)
-
-ngrok.set_auth_token(userdata.get('NGROK_AUTHTOKEN'))
-print(ngrok.connect(8010).public_url)  # 이 주소를 챗봇에 붙여넣습니다
-```
-
-> `--allowed-origins`는 브라우저(GitHub Pages)에서 서버로 직접 요청할 수 있게 하는 **CORS 설정**입니다.
-> 빠지면 챗봇 화면에 "서버에 연결하지 못했어요"가 뜹니다. 모두 허용(`*`) 대신 `'["https://skygaul.github.io"]'`처럼 배포 주소만 허용해도 됩니다.
-> 서버를 띄우는 데 첫 실행 기준 5~10분 걸리고, ngrok 주소는 Colab 세션마다 바뀝니다.
+> - **CORS:** 브라우저(GitHub Pages)에서 서버로 직접 요청하므로, vLLM 서버가 다른 주소의 요청을 허용해야 합니다(`--allowed-origins`).
+>   허용하지 않으면 챗봇 화면에 "서버에 연결하지 못했어요"가 뜹니다.
+> - **주소 변경:** ngrok 주소는 Colab 세션마다 바뀌므로, 새로 띄울 때마다 챗봇에 다시 넣어야 합니다.
+> - **다른 서버:** OpenAI 호환 `/v1/chat/completions`를 제공하는 서버라면 Colab이 아니어도 연결할 수 있습니다.
 
 ### 2. 챗봇에 연결하기
 
@@ -84,7 +56,7 @@ print(ngrok.connect(8010).public_url)  # 이 주소를 챗봇에 붙여넣습니
 
 | 화면 메시지 | 확인할 것 |
 |---|---|
-| 서버에 연결하지 못했어요 | Colab 셀 2·3이 실행 중인지, ngrok 주소가 최신인지, `--allowed-origins`를 넣었는지 |
+| 서버에 연결하지 못했어요 | Colab의 vLLM 서버와 ngrok이 실행 중인지, ngrok 주소가 최신인지, 서버가 CORS를 허용하는지 |
 | 404 / 모델 없음 | 모델 이름이 서버의 `/v1/models` 결과와 같은지 |
 | 401 | 서버에 `--api-key`를 걸었다면 같은 키를 API 키 칸에 입력 |
 | 모델을 내려받는 중에서 멈춤 | 첫 방문은 약 600MB를 받습니다. 브라우저 저장 공간이 부족하지 않은지 |
