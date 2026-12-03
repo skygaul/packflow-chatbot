@@ -77,6 +77,8 @@ export async function retrieve(
   bm25: Bm25Index,
   chunkById: Map<string, Chunk>,
   opt: SearchOptions,
+  /** Reranker. The app passes one that runs in a Web Worker; Node scripts use the default. */
+  scorer: (query: string, chunks: Chunk[]) => Promise<number[]> = rerankScores,
 ): Promise<SearchResult> {
   const all = store.search(queryVec, Number.MAX_SAFE_INTEGER)
   const cosOf = new Map(all.map((h) => [h.chunk.id, h.score]))
@@ -107,7 +109,7 @@ export async function retrieve(
     const ordered = [...candidates].sort((a, b) => b.rrf - a.rrf)
     return finish(ordered, Math.max(...candidates.map((c) => c.cosine ?? 0)) < 0.55)
   }
-  const scores = await rerankScores(query, candidates.map((c) => c.chunk))
+  const scores = await scorer(query, candidates.map((c) => c.chunk))
   candidates.forEach((c, i) => (c.rerank = scores[i]))
   // 재순위만으로 정렬하면 일반 청크(개요·README)가 위로 올라오는 경우가 있어 코사인과 섞는다.
   const cos = candidates.map((c) => c.cosine ?? 0)

@@ -3,7 +3,8 @@ import { embedQuery, loadEmbedder, type Progress } from './lib/embed.ts'
 import { hadCacheMiss } from './lib/modelCache.ts'
 import { loadStore, type VectorStore } from './lib/vectorStore.ts'
 import { buildBm25 } from './lib/bm25.ts'
-import { loadReranker, WEAK_RERANK } from './lib/rerank.ts'
+import { WEAK_RERANK } from './lib/rerank.ts'
+import { loadRerankerInWorker, rerankCacheMiss, rerankInWorker } from './lib/rerankClient.ts'
 import { retrieve, DEFAULT_TOP_N, type Candidate } from './lib/pipeline.ts'
 import { buildMessages, citedIds, needsCitationRetry, retryMessages, sourceCoverage } from './lib/prompt.ts'
 import { checkConnection, streamChat, LlmError, type LlmConfig } from './lib/llm.ts'
@@ -159,7 +160,7 @@ export default function App() {
     loadEmbedder(onP)
       .then(() => setEmbReady(true))
       .catch((e) => setEmbReady(String(e)))
-    loadReranker(onP)
+    loadRerankerInWorker(onP)
       .then(() => setRrReady(true))
       .catch((e) => setRrReady(String(e)))
   }, [])
@@ -211,7 +212,7 @@ export default function App() {
       const v = await embedQuery(question)
       lap('임베딩')
       setStage('search')
-      r = await retrieve(question, v, vs, bm25, byId, { hybrid, rerank, topN, siblings })
+      r = await retrieve(question, v, vs, bm25, byId, { hybrid, rerank, topN, siblings }, rerankInWorker)
       lap(rerank ? '검색·재순위' : '검색')
     } catch (e) {
       // If embedding or search fails, still return the stage to idle so the next question can be sent.
@@ -413,7 +414,7 @@ export default function App() {
                   <p>모델을 불러오지 못했습니다: {typeof embReady === 'string' ? embReady : rrReady}</p>
                 ) : (
                   <p>
-                    {hadCacheMiss()
+                    {hadCacheMiss() || rerankCacheMiss()
                       ? '임베딩·재순위 모델(약 600MB)을 내려받는 중입니다. 받은 모델은 이 브라우저에 저장해 다음부터는 바로 불러옵니다.'
                       : '이 브라우저에 저장된 임베딩·재순위 모델을 불러오는 중입니다.'}
                   </p>

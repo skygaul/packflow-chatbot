@@ -69,9 +69,10 @@ function opfsWritable(): boolean {
   )
 }
 
-// Browser only: Node scripts keep transformers.js's own file cache and settings.
-if (typeof window !== 'undefined') env.allowLocalModels = false
-if (typeof window !== 'undefined' && opfsWritable()) {
+// Browser only (page or Web Worker): Node scripts keep transformers.js's own file cache and settings.
+const inBrowser = typeof window !== 'undefined' || typeof (globalThis as { WorkerGlobalScope?: unknown }).WorkerGlobalScope !== 'undefined'
+if (inBrowser) env.allowLocalModels = false
+if (inBrowser && opfsWritable()) {
   env.useCustomCache = true
   env.customCache = opfsCache
   // The old Cache API copy is no longer read; free its space (it held up to about 320MB).

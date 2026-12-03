@@ -10,8 +10,8 @@
   --color-hit: oklch(93% 0.03 40); --color-ok: oklch(50% 0.09 150); --color-bad: oklch(50% 0.15 28);
   --color-warn-bg: oklch(95% 0.035 75); --color-bad-bg: oklch(95% 0.03 25);
   --shade: 32% 0.03 50; --lit: 100% 0.005 80;
-  --font-display: "General Sans", "Pretendard", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
-  --font-outlier: "Geist Mono", "Pretendard", ui-monospace, monospace;
+  --font-display: "General Sans", "Pretendard Variable", "Pretendard", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Geist Mono", "Pretendard Variable", "Pretendard", ui-monospace, monospace;
   --radius-card: 8px; --radius-input: 6px;
   --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.9), inset 0 -1px 0 oklch(var(--shade) / 0.07), 0 0 0 0.5px oklch(var(--shade) / 0.22), 0 1px 0 oklch(var(--shade) / 0.12);
   --cast-stock: 6px 5px 10px -6px oklch(var(--shade) / 0.3); --cast-stock-lift: 12px 10px 18px -8px oklch(var(--shade) / 0.3);
