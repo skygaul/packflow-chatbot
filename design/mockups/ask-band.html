@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>물어보기 띠 시안</title>
+<meta name="description" content="좁은 창에서 물어보기 띠의 위아래 여백을 되살리고, 선을 글 폭에 맞추는 시안" />
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../../app/src/styles.css" />
+<style>
+/* Hallmark · v2.0.0 · mockup: 물어보기 띠 · theme: coral (app tokens, app/src/styles.css) · genre modern-minimal · signature: 위아래 선이 글과 같은 폭으로 끝나고, 좁은 창에서도 선과 글 사이에 숨 쉴 틈이 있음 */
+/* critique: 선은 바깥 상자(.wrap) 대신 안쪽 띠에 그려서 페이지 여백 안에서 끝나게 한다. 위아래 여백은 페이지 여백 규칙에 덮이지 않게 안쪽 띠가 갖는다. */
+
+/* proposed: the band lives inside the page column, so its lines stop where the text stops */
+.band-b { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg) var(--space-xl); flex-wrap: wrap; padding-block: var(--space-xl); border-top: 1px solid var(--color-ink-2); border-bottom: 1px solid var(--color-rule-2); }
+.band-b h2 { font: 600 2rem/1.15 var(--font-display); letter-spacing: -0.035em; margin: 0 0 var(--space-xs); text-wrap: balance; }
+.band-b p { margin: 0; color: var(--color-ink-2); }
+.band-wrap { margin-bottom: var(--space-3xl); }
+@media (max-width: 60rem) {
+  .band-b { padding-block: var(--space-lg); }
+  .band-b h2 { font-size: 1.625rem; }
+  .band-wrap { margin-bottom: var(--space-2xl); }
+}
+
+/* mockup only: labels for the two versions */
+.mock-label { max-width: 1280px; margin: var(--space-xl) auto var(--space-sm); padding: 0 var(--space-xl); font-size: var(--text-xs); color: var(--color-muted); }
+@media (max-width: 60rem) { .mock-label { padding: 0 var(--space-lg); } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <p class="brand">PackFlow</p>
+    <span class="spacer"></span>
+  </div>
+</header>
+
+<p class="mock-label">지금: 좁은 창에서 위아래 여백이 0이 되고, 선이 창 끝까지 닿음</p>
+<section class="wrap ask-band" aria-labelledby="t-a">
+  <div>
+    <h2 id="t-a">PackFlow 문서에 물어보세요</h2>
+    <p>PackFlow의 공개 문서만 근거로 답하는 안내 챗봇입니다.</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn--ink" href="#">챗봇으로 물어보기</a>
+    <a class="btn btn--quiet" href="#">저장소 보기</a>
+  </div>
+</section>
+
+<p class="mock-label">바꾼 안: 선은 글 폭에서 끝나고, 선과 글 사이에 좁은 창 20px, 넓은 창 32px</p>
+<section class="wrap band-wrap" aria-labelledby="t-b">
+  <div class="band-b">
+    <div>
+      <h2 id="t-b">PackFlow 문서에 물어보세요</h2>
+      <p>PackFlow의 공개 문서만 근거로 답하는 안내 챗봇입니다.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn--ink" href="#">챗봇으로 물어보기</a>
+      <a class="btn btn--quiet" href="#">저장소 보기</a>
+    </div>
+  </div>
+</section>
+</body>
+</html>

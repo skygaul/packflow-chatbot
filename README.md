@@ -25,6 +25,21 @@
 
 임베딩·재순위 모델(약 600MB)은 처음 한 번만 내려받고 브라우저 저장소(OPFS)에 보관합니다. 다음 방문부터는 바로 불러옵니다.
 
+## 평가 결과
+
+질문 45개(수용 기준 15 + 보정 30, 자료 안 21·경계 14·자료 밖 10)로 설정을 하나씩 바꿔 비교했습니다. "사람 판정"은 답을 하나씩 직접 읽고 합격 기준을 채웠는지 본 결과이고, 자동 판정(LLM-as-a-Judge)은 참고로 함께 적었습니다.
+전체 표: [eval/results/settings-comparison.md](eval/results/settings-comparison.md)
+
+| 비교 | 결과 | 자세히 |
+|---|---|---|
+| 검색 방식 | 하이브리드(벡터+BM25)+재순위가 판정 합격 33/45, 벡터만은 29/45. 기대 근거 1위 적중 24/33 대 20/33 | 표 1·4 |
+| 근거 개수 | top 3은 기대 조각 커버율 0.63으로 떨어지고(합격 26/45), top 8은 커버율 0.91이지만 생성이 6.0초 → 8.8초로 느려짐. 기본값 top 6 | 표 1 |
+| 프롬프트 | 규칙 없는 기본 프롬프트는 출처가 붙은 문장이 4%(규칙 프롬프트 79%). 유창함은 둘 다 100%라, 글이 자연스러운 것과 근거가 있는 것은 따로 봐야 함 | 표 1 |
+| 개선 사이클 | 실패 12건을 단계별로 나눠 가장 큰 원인(경계 질문에서 자료 밖 단정)을 프롬프트로 고침. 사람 판정 33 → 30(부작용) → 33/45 | 표 2, [실패 분석](eval/results/review-2026-12-03T07-19-46-set-baseline.md) |
+| 재순위 속도 | 후보를 각 10개 → 5개, 입력을 512 → 384토큰으로 줄여 2.7배 빨라짐(브라우저 24.5초 → 약 7초). 사람 판정 33 → 32/45로 품질 유지 | 표 5 |
+| 엔진 | 같은 프롬프트에서 Gemini(`gemini-3.5-flash-lite`) 40/45, Qwen 4B 30/45. 판정 모델만 바꿔도 사람 판정과의 일치는 33 → 34/45로 비슷함 | 표 3, [Gemini 검수](eval/results/review-2026-12-03T08-27-56-eng-gemini.md) |
+| 수용 기준 (배포 URL) | 자료 안 6/6 출처 포함, 자료 밖 2/2 거절, 경계 6/7 적절로 PRD 기준 충족 | [결과](eval/results/acceptance-2026-12-03.md) |
+
 ## 사용법 (링크만 받은 경우)
 
 챗봇 화면은 GitHub Pages에 있고, 답변을 만드는 모델 서버는 각자 띄워서 연결합니다.
@@ -40,7 +55,7 @@
 > - **CORS:** 브라우저(GitHub Pages)에서 서버로 직접 요청하므로, vLLM 서버가 다른 주소의 요청을 허용해야 합니다(`--allowed-origins`).
 >   허용하지 않으면 챗봇 화면에 "서버에 연결하지 못했어요"가 뜹니다.
 > - **주소 변경:** ngrok 주소는 Colab 세션마다 바뀌므로, 새로 띄울 때마다 챗봇에 다시 넣어야 합니다.
-> - **다른 서버:** OpenAI 호환 `/v1/chat/completions`를 제공하는 서버라면 Colab이 아니어도 연결할 수 있습니다.
+> - **다른 서버:** OpenAI 호환 `/chat/completions`를 제공하는 서버라면 Colab이 아니어도 연결할 수 있습니다. 주소에 경로가 없을 때만 `/v1`을 붙이므로, 경로가 있는 주소(예: Gemini의 `https://generativelanguage.googleapis.com/v1beta/openai`)는 그대로 씁니다. Gemini 비교는 평가 스크립트로 했고, 배포된 화면에서 Gemini로 연결해 보지는 않았습니다.
 
 ### 2. 챗봇에 연결하기
 
@@ -99,8 +114,20 @@ PF_LLM_URL=https://xxxx.ngrok-free.app node scripts/try-answer.mjs "입고를 �
 # 질문 세트 전체(45문항)를 검색 → 생성 → 자동 판정. 결과는 eval/results/ 에 저장
 PF_LLM_URL=https://xxxx.ngrok-free.app PF_LABEL=baseline node scripts/eval-answers.mjs
 
+# 답변 엔진·판정 엔진을 Gemini로 (키는 저장소 밖 파일에 PF_GEMINI_KEY=... 로 두고 Google 주소로만 보냄)
+PF_LLM_URL=https://generativelanguage.googleapis.com/v1beta/openai PF_LLM_MODEL=gemini-3.5-flash-lite \
+  PF_PACE_MS=4000 PF_LABEL=eng-gemini node --env-file=$HOME/.packflow/gemini.env scripts/eval-answers.mjs
+
+# 이미 만든 답변을 다른 판정 모델로 다시 판정 (판정 모델끼리 비교)
+PF_JUDGE_URL=... PF_JUDGE_MODEL=... PF_LABEL=rejudge node scripts/rejudge.mjs ../eval/results/answers-<시각>-<라벨>.json
+
 # 검색 설정 4종(벡터 / 하이브리드 / 각각 + 재순위)의 근거 커버율 비교 (모델 서버 필요 없음)
 node scripts/eval-pipeline.mjs ../eval/questions.json 6
+node scripts/eval-retrieval-grid.mjs   # 45문항 × 검색 4종 × top 3/6/8 → retrieval-grid.json
+node scripts/eval-rerank-speed.mjs     # 후보 수 × 입력 길이별 재순위 시간 → rerank-speed.json
+
+# 위 결과와 사람 판정(eval/results/human-verdicts.json)을 모아 비교표 만들기
+node scripts/report-settings.mjs       # → eval/results/settings-comparison.md
 
 # 조각을 고친 뒤 벡터 다시 계산
 npm run embed
@@ -128,6 +155,7 @@ design/mockups/         화면 시안
 ## 알려진 한계
 
 - 4B 모델이라 표의 +/− 기호나 "하지 않는 기능" 목록을 잘못 읽는 경우가 있습니다. 출처를 눌러 원문을 확인하세요.
-- 자동 판정은 같은 4B 모델이 하므로 참고용입니다. 45문항 기준 사람 판단과의 일치는 30/45였습니다([검토 메모](eval/results/review-2026-12-03T06-18-36-newjudge.md)).
+- 자동 판정은 같은 4B 모델이 하므로 참고용입니다. 45문항 기준 사람 판정과의 일치는 실행마다 31~34/45입니다([비교표](eval/results/settings-comparison.md)). 판정 출력을 짧게 줄여 보니 0.7초 빨라졌지만 일치가 28/45로 떨어져 되돌렸습니다.
+- 답을 만드는 단계는 temperature 0.2라 같은 질문도 실행마다 답과 판정 점수가 조금씩 다를 수 있습니다.
 - 재순위 모델이 브라우저에서 돌아 검색·재순위에 시간이 걸립니다. 후보를 줄인 뒤 개발 PC 기준 약 7초(전에는 20초 이상)이고, 느린 기기에서는 더 걸릴 수 있습니다.
 - 자료는 2026-11 해커톤 시점의 PackFlow 문서입니다. 원문이 바뀌면 조각과 벡터를 다시 만들어야 합니다.

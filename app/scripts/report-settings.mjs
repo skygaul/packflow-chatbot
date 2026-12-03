@@ -124,7 +124,7 @@ out.push('## 4. 검색 설정 (모델 서버 없이, 45문항)', '')
 if (existsSync(`${DIR}/retrieval-grid.json`)) {
   const { rows } = JSON.parse(readFileSync(`${DIR}/retrieval-grid.json`, 'utf8'))
   out.push('- **기대 조각 커버율**: 기대 근거 조각 중 최종 근거에 들어간 비율의 평균. **1개 이상**: 기대 조각이 하나라도 들어간 질문 수.')
-  out.push('- **"약함" 탐지/오탐**: 가장 높은 재순위 점수가 0.1 미만(재순위 없으면 코사인 0.55 미만)이라 "근거가 약해요" 경고가 붙은 질문 수.', '')
+  out.push('- **"약함" 탐지/오탐**: 가장 높은 재순위 점수가 0.1 미만(재순위 없으면 코사인 0.55 미만)이라 약한 근거 경고("이 질문에 딱 맞는 문서를 못 찾았어요")가 붙은 질문 수.', '')
   out.push('| 검색 방식 | top-N | 기대 조각 커버율 | 기대 조각 1개 이상 | 1위가 기대 조각 | 평균 근거 수 | 자료 밖 "약함" 탐지 | 자료 안 "약함" 오탐 |')
   out.push('|---|---|---|---|---|---|---|---|')
   const f = (w) => (w ? `${w.weak}/${w.n}` : '-')
@@ -133,6 +133,21 @@ if (existsSync(`${DIR}/retrieval-grid.json`)) {
   }
   out.push('')
 } else out.push('_검색 비교 결과(retrieval-grid.json)가 없습니다._', '')
+
+out.push('## 5. 재순위 속도: 후보 수와 입력 길이 (모델 서버 없이, 45문항)', '')
+if (existsSync(`${DIR}/rerank-speed.json`)) {
+  const speed = JSON.parse(readFileSync(`${DIR}/rerank-speed.json`, 'utf8'))
+  const rows = speed.rows ?? speed
+  out.push('브라우저에서 검색·재순위가 20초 넘게 걸려, 재순위에 넣는 후보 수(벡터·BM25 각 N개)와 입력 길이(토큰)를 줄여 봤습니다. 하이브리드+재순위, top 6. 시간은 Node에서 잰 질문당 중앙값이고, 배율은 각 10개·512토큰 대비입니다. 앱 기본값은 각 5개·384토큰입니다([사이클 2b + 빠른 재순위 검수](review-2026-12-03T08-59-29-cycle2b-fast.md): 사람 판정 32/45, 바꾸기 전 33/45).', '')
+  out.push('| 후보(각) | 입력 길이 | 평균 후보 수 | 재순위 시간 | 빨라진 배율 | 기대 조각 커버율 | 1위가 기대 조각 | 최종 근거가 기존과 같음 | 자료 밖 "약함" 탐지 | 자료 안 "약함" 오탐 |')
+  out.push('|---|---|---|---|---|---|---|---|---|---|')
+  const f = (w) => (w ? `${w.weak}/${w.n}` : '-')
+  for (const r of rows) {
+    const mark = r.perSource === 5 && r.maxLength === 384 ? ' (앱 기본값)' : ''
+    out.push(`| ${r.perSource}${mark} | ${r.maxLength} | ${r.meanCandidates} | ${r.medianMs}ms | ${r.speedup}배 | ${r.coverage.toFixed(2)} | ${r.top1}/${r.withExpected} | ${r.sameAsBaseline}/${r.questions} | ${f(r.weak.out)} | ${f(r.weak.in)} |`)
+  }
+  out.push('')
+} else out.push('_재순위 속도 결과(rerank-speed.json)가 없습니다._', '')
 
 writeFileSync(`${DIR}/settings-comparison.md`, out.join('\n'))
 console.log(out.join('\n'))
