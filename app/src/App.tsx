@@ -589,8 +589,8 @@ function TurnView({
       </div>
       <div className="row row--bot">
         {turn.weak && (
-          <p className="banner">
-            근거가 약해요. 가장 높은 재순위 점수가 {WEAK_RERANK}보다 낮습니다. 출처를 꼭 확인하세요.
+          <p className="banner" title={`가장 높은 재순위 점수가 ${WEAK_RERANK}보다 낮음`}>
+            이 질문에 딱 맞는 문서를 못 찾았어요. 그래서 이 답은 믿기 전에 확인해 보세요.
           </p>
         )}
         {(turn.answer || turn.status === 'searching' || turn.status === 'streaming') && (

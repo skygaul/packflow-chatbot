@@ -132,7 +132,7 @@ input:disabled { background: var(--color-paper-3); color: var(--color-muted); cu
 .bubble--me { background: var(--color-board); color: var(--color-board-type); border-top-right-radius: 4px; font-weight: 500; white-space: pre-wrap; }
 .bubble--bot { background: var(--color-paper-2); border-top-left-radius: 4px; align-self: flex-start; max-width: 100%; }
 .bubble--bot .cite { background: var(--color-paper); }
-.row--bot .banner { margin: 0 0 var(--space-sm); }
+.row--bot .banner { margin: 0 0 var(--space-sm); align-self: flex-start; max-width: 100%; }
 .under { padding: 0 var(--space-xs); }
 .under .timing { margin: var(--space-sm) 0 0; font-size: var(--text-xs); }
 .under .folds { margin-top: var(--space-sm); }
