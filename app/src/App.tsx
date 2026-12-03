@@ -609,10 +609,9 @@ function TurnView({
             </div>
           )}
 
-          {rateable && turn.answer && <Facts turn={turn} />}
-
-          {(chips.length > 0 || turn.judgeState) && (
+          {(chips.length > 0 || turn.judgeState || (rateable && turn.answer)) && (
             <div className="folds" ref={foldsRef}>
+              {rateable && turn.answer && <Facts turn={turn} />}
               {chips.length > 0 && (
                 <details className="fold" open={srcOpen} onToggle={(e) => setSrcOpen(e.currentTarget.open)}>
                   <summary>
@@ -834,34 +833,34 @@ function Facts({ turn }: { turn: Turn }) {
   const cov = sourceCoverage(turn.answer, new Set(turn.sources.map((s) => s.chunk.id)))
   const missing = cov.total - cov.sourced
   const fluent = turn.judgeState === 'done' ? turn.judge?.fluent : undefined
+  const fluentText = turn.judgeState === 'running' ? '판정 중' : fluent === undefined ? '판정 없음' : fluent ? '자연스러움' : '어색함'
   return (
-    <>
-      <ul className="answer-facts" aria-label="답변 확인">
-        <li className={missing > 0 ? 'low' : ''}>
-          <b>출처</b>
-          {cov.total === 0 ? '출처가 필요한 문장 없음' : `내용 문장 ${cov.total}개 중 ${cov.sourced}개에 출처`}
-          <small>코드로 확인</small>
-        </li>
-        <li className={fluent === false ? 'low' : ''}>
-          <b>유창함</b>
-          {turn.judgeState === 'running' ? (
-            <>
-              판정 중<Dots />
-            </>
-          ) : fluent === undefined ? (
-            '판정 없음'
-          ) : fluent ? (
-            '자연스러움'
-          ) : (
-            '어색함'
-          )}
-          <small>자동 판정</small>
-        </li>
-      </ul>
-      {fluent && missing > 0 && (
-        <p className="quiet">문장은 자연스럽지만 출처 없는 문장이 {missing}개 있어요. 매끄러운 답이 곧 근거 있는 답은 아닙니다.</p>
-      )}
-    </>
+    <details className="fold">
+      <summary>
+        <b>출처와 유창함</b>
+        <span className={missing > 0 || fluent === false ? 'low' : ''}>
+          {cov.total === 0 ? '출처가 필요한 문장 없음' : `출처 ${cov.total}문장 중 ${cov.sourced}문장`}, {fluentText}
+          {turn.judgeState === 'running' && <Dots />}
+        </span>
+      </summary>
+      <div className="fold-body">
+        <ul className="answer-facts" aria-label="출처와 유창함">
+          <li className={missing > 0 ? 'low' : ''}>
+            <b>출처</b>
+            {cov.total === 0 ? '출처가 필요한 문장 없음' : `내용 문장 ${cov.total}개 중 ${cov.sourced}개에 출처`}
+            <small>코드로 확인</small>
+          </li>
+          <li className={fluent === false ? 'low' : ''}>
+            <b>유창함</b>
+            {fluentText}
+            <small>자동 판정</small>
+          </li>
+        </ul>
+        {fluent && missing > 0 && (
+          <p className="quiet">문장은 자연스럽지만 출처 없는 문장이 {missing}개 있어요. 매끄러운 답이 곧 근거 있는 답은 아닙니다.</p>
+        )}
+      </div>
+    </details>
   )
 }
 
