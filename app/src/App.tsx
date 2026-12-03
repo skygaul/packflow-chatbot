@@ -370,16 +370,19 @@ export default function App() {
 
           <div className="pop-body">
             <div>
-              <dl className="notes">
-                <div>
-                  <dt>근거 원칙</dt>
-                  <dd>저장소 문서에서 뽑은 {vs?.size ?? 40}조각에만 기대고 문장마다 출처를 붙입니다. 문서에 없으면 없다고 답하고, 출처를 누르면 원문 조각이 열립니다.</dd>
-                </div>
-                <div>
-                  <dt>실행 구조</dt>
-                  <dd>질문 임베딩과 재순위는 이 브라우저에서, 답변은 직접 연결한 모델 서버에서 만듭니다. 서버 주소와 키는 이 브라우저에만 남습니다.</dd>
-                </div>
-              </dl>
+              <details className="about">
+                <summary>이 챗봇이 답하는 방식</summary>
+                <dl className="notes">
+                  <div>
+                    <dt>근거 원칙</dt>
+                    <dd>저장소 문서에서 뽑은 {vs?.size ?? 40}조각에만 기대고 문장마다 출처를 붙입니다. 문서에 없으면 없다고 답하고, 출처를 누르면 원문 조각이 열립니다.</dd>
+                  </div>
+                  <div>
+                    <dt>실행 구조</dt>
+                    <dd>질문 임베딩과 재순위는 이 브라우저에서, 답변은 직접 연결한 모델 서버에서 만듭니다. 서버 주소와 키는 이 브라우저에만 남습니다.</dd>
+                  </div>
+                </dl>
+              </details>
               <h3 id="conn-title">모델 서버 연결</h3>
               <p className={`state ${conn?.state === 'ok' ? 'state--ok' : conn?.state === 'bad' ? 'state--bad' : ''}`} role="status">
                 {conn ? conn.text : cfg.baseUrl ? '연결 확인 전' : '연결 안 됨'}
