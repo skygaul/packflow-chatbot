@@ -67,13 +67,26 @@ const TOPIC_GUIDE = /(주제|물어보|질문해|답할 수 있|답해 드릴|�
 
 export const sentencesOf = (answer: string) => answer.split(/(?<=[.?!。])\s+|\n+/).filter((s) => s.trim())
 
+/** 내용 문장: 자료에 없다는 말, 단서, 주제 안내가 아닌 문장. 출처가 있어야 하는 문장이다(규칙 1). */
+const isContentSentence = (s: string) => !NOT_IN_SOURCE.test(s) && !HEDGE.test(s) && !TOPIC_GUIDE.test(s)
+
+/**
+ * 출처 있음(코드로 센 사실): 내용 문장 중 실제 근거 청크 ID가 붙은 문장 수.
+ * 유창함(자동 판정)과 따로 본다. 매끄러운 답이라도 이 수가 낮으면 출처 없는 말이 섞여 있다는 뜻이다.
+ */
+export function sourceCoverage(answer: string, allowed: Set<string>): { sourced: number; total: number } {
+  const content = sentencesOf(answer).filter(isContentSentence)
+  const sourced = content.filter((s) => citedIds(s, allowed).length > 0).length
+  return { sourced, total: content.length }
+}
+
 /**
  * 출처 재시도가 필요한지: 인용이 하나도 없는데, 자료에 없다는 말·주제 안내가 아닌 내용 문장이 있을 때.
  * 순수한 거절("자료에서 찾지 못했습니다" + 주제 안내)은 인용이 없어도 정상이므로 다시 묻지 않는다.
  */
 export function needsCitationRetry(answer: string, allowed: Set<string>): boolean {
   if (!answer.trim() || citedIds(answer, allowed).length > 0) return false
-  return sentencesOf(answer).some((s) => !NOT_IN_SOURCE.test(s) && !HEDGE.test(s) && !TOPIC_GUIDE.test(s))
+  return sentencesOf(answer).some(isContentSentence)
 }
 
 /** 첫 답변 뒤에 붙여 한 번 더 묻는 메시지 */

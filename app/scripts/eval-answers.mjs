@@ -6,7 +6,7 @@ import { pipeline } from '@huggingface/transformers'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { buildBm25 } from '../src/lib/bm25.ts'
 import { retrieve, DEFAULT_TOP_N } from '../src/lib/pipeline.ts'
-import { buildMessages, citedIds, needsCitationRetry, retryMessages } from '../src/lib/prompt.ts'
+import { buildMessages, citedIds, needsCitationRetry, retryMessages, sourceCoverage } from '../src/lib/prompt.ts'
 import { streamChat } from '../src/lib/llm.ts'
 import { judgeAnswer } from '../src/lib/judge.ts'
 
@@ -53,6 +53,7 @@ for (const file of files) {
       }
       row.genMs = Date.now() - t0
       row.cited = citedIds(row.answer, allowed)
+      row.coverage = sourceCoverage(row.answer, allowed)
     } catch (e) {
       row.genError = String(e.message ?? e)
     }
@@ -70,8 +71,10 @@ for (const file of files) {
     console.log(
       q.id,
       q.category.padEnd(8),
-      row.genError ? `생성실패 ${row.genError.slice(0, 60)}` : `인용 ${row.cited.length}${row.retried ? ' (재생성)' : ''}`,
-      j ? `| 근거 ${j.grounded ? 'O' : 'X'} 지어냄없음 ${j.noHalluc ? 'O' : 'X'} 거절 ${j.refusal ? 'O' : 'X'} 기준 ${j.criteriaMet ? 'O' : 'X'} ${j.score}점` : `| 판정실패 ${row.judgeError?.slice(0, 60) ?? ''}`,
+      row.genError
+        ? `생성실패 ${row.genError.slice(0, 60)}`
+        : `출처 문장 ${row.coverage.sourced}/${row.coverage.total}${row.retried ? ' (재생성)' : ''}`,
+      j ? `| 유창 ${j.fluent ? 'O' : 'X'} 근거 ${j.grounded ? 'O' : 'X'} 지어냄없음 ${j.noHalluc ? 'O' : 'X'} 거절 ${j.refusal ? 'O' : 'X'} 기준 ${j.criteriaMet ? 'O' : 'X'} ${j.score}점` : `| 판정실패 ${row.judgeError?.slice(0, 60) ?? ''}`,
     )
   }
 }

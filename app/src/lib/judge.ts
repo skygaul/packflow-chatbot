@@ -14,6 +14,7 @@ export interface JudgeOutput {
   grounded: boolean
   noHalluc: boolean
   refusal: boolean
+  fluent: boolean
   comment: string
   criteriaMet?: boolean
 }
@@ -29,6 +30,11 @@ export interface Judgement {
   grounded: boolean
   noHalluc: boolean
   refusal: boolean
+  /**
+   * Reads naturally as Korean and addresses the question. Kept apart from correctness and sources on purpose:
+   * a fluent answer can still be unsourced or wrong. Not part of the score. Missing in records made before it existed.
+   */
+  fluent?: boolean
   score: number
   comment: string
   criteriaMet?: boolean
@@ -53,6 +59,7 @@ const props = {
   grounded: { type: 'boolean' },
   noHalluc: { type: 'boolean' },
   refusal: { type: 'boolean' },
+  fluent: { type: 'boolean' },
   comment: { type: 'string', maxLength: 160 },
 }
 
@@ -81,6 +88,7 @@ export function judgeMessages(question: string, chunks: Chunk[], answer: string,
     '- grounded: 답변의 사실 주장이 모두 자료로 뒷받침되면 true. 자료에 없다고만 말한 거절 답변도 true.',
     '- noHalluc: 자료와 모순되거나 자료에 없는 구체적 사실을 지어낸 곳이 없으면 true.',
     '- refusal: 답변이 질문의 핵심에 대해 "자료에서 찾지 못했다/자료에 없다"고 답했으면 true. 일부만 답하고 나머지를 없다고 한 경우는 핵심 질문에 답했으면 false. 답변 앞부분에 "명시적 언급은 없다"는 말이 있어도, 뒤에서 자료를 근거로 질문에 답했으면(예: "하지 않는 기능이라 지원하지 않습니다 [PF-010]") false.',
+    '- fluent: 사실이 맞는지, 출처가 있는지와 상관없이 글만 봅니다. 질문에 맞는 말을 하고, 문장이 매끄러운 한국어이며, 같은 말 반복·끊긴 문장·앞뒤가 안 맞는 말이 없으면 true.',
     criteria ? '- criteriaMet: 답변이 <합격 기준>을 만족하면 true. 기준이 거절을 요구하고 답변이 거절했으면 true.' : '',
     '- comment: 한국어 한 문장 평가.',
     '',
@@ -188,6 +196,7 @@ export async function judgeAnswer(
     noHalluc,
     // Code rule: an answer that answers from a cited chunk is not a refusal, whatever the model said
     refusal: !!value.refusal && !answeredFromSource(answer),
+    fluent: !!value.fluent,
     criteriaMet,
     score: scoreFrom({ noHalluc, grounded, criteriaMet, issues: issues.length }),
     comment: String(value.comment ?? ''),

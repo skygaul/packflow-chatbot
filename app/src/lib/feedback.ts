@@ -15,6 +15,8 @@ export interface FeedbackRecord {
   answer: string
   sources: { id: string; via: string[]; cosine?: number; bm25?: number; rerank?: number }[]
   cited: string[]
+  /** Content sentences with a source, counted in code (fluency is judge.fluent) */
+  coverage?: { sourced: number; total: number }
   weak: boolean
   status: string
   settings: Record<string, unknown>

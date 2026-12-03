@@ -5,7 +5,7 @@ import { loadStore, type VectorStore } from './lib/vectorStore.ts'
 import { buildBm25 } from './lib/bm25.ts'
 import { loadReranker, WEAK_RERANK } from './lib/rerank.ts'
 import { retrieve, DEFAULT_TOP_N, type Candidate } from './lib/pipeline.ts'
-import { buildMessages, citedIds, needsCitationRetry, retryMessages } from './lib/prompt.ts'
+import { buildMessages, citedIds, needsCitationRetry, retryMessages, sourceCoverage } from './lib/prompt.ts'
 import { checkConnection, streamChat, LlmError, type LlmConfig } from './lib/llm.ts'
 import { judgeAnswer, type Judgement } from './lib/judge.ts'
 import { agreement, exportFeedback, judgePass, loadFeedback, saveFeedback, upsert, type FeedbackRecord, type Vote } from './lib/feedback.ts'
@@ -130,6 +130,7 @@ export default function App() {
       answer: t.answer,
       sources: t.sources.map((s) => ({ id: s.chunk.id, via: s.via, cosine: s.cosine, bm25: s.bm25, rerank: s.rerank })),
       cited: t.cited,
+      coverage: sourceCoverage(t.answer, new Set(t.sources.map((s) => s.chunk.id))),
       weak: t.weak,
       status: t.status,
       settings: { ...t.settings, laps: t.laps },
@@ -608,6 +609,8 @@ function TurnView({
             </div>
           )}
 
+          {rateable && turn.answer && <Facts turn={turn} />}
+
           {(chips.length > 0 || turn.judgeState) && (
             <div className="folds" ref={foldsRef}>
               {chips.length > 0 && (
@@ -823,6 +826,45 @@ function Sheet({ c, cited, answer }: { c: Candidate; cited: boolean; answer: str
 }
 
 /** Automatic judgement and copying the judgement/input JSON. The same LLM does the judging, so it is for reference only. */
+/**
+ * "Has sources" and "reads fluently" shown as two separate facts (PRD §3).
+ * Sources are counted in code; fluency comes from the judge. A fluent answer is not a sourced or correct one.
+ */
+function Facts({ turn }: { turn: Turn }) {
+  const cov = sourceCoverage(turn.answer, new Set(turn.sources.map((s) => s.chunk.id)))
+  const missing = cov.total - cov.sourced
+  const fluent = turn.judgeState === 'done' ? turn.judge?.fluent : undefined
+  return (
+    <>
+      <ul className="answer-facts" aria-label="답변 확인">
+        <li className={missing > 0 ? 'low' : ''}>
+          <b>출처</b>
+          {cov.total === 0 ? '출처가 필요한 문장 없음' : `내용 문장 ${cov.total}개 중 ${cov.sourced}개에 출처`}
+          <small>코드로 확인</small>
+        </li>
+        <li className={fluent === false ? 'low' : ''}>
+          <b>유창함</b>
+          {turn.judgeState === 'running' ? (
+            <>
+              판정 중<Dots />
+            </>
+          ) : fluent === undefined ? (
+            '판정 없음'
+          ) : fluent ? (
+            '자연스러움'
+          ) : (
+            '어색함'
+          )}
+          <small>자동 판정</small>
+        </li>
+      </ul>
+      {fluent && missing > 0 && (
+        <p className="quiet">문장은 자연스럽지만 출처 없는 문장이 {missing}개 있어요. 매끄러운 답이 곧 근거 있는 답은 아닙니다.</p>
+      )}
+    </>
+  )
+}
+
 function JudgePanel({ turn }: { turn: Turn }) {
   const [copied, setCopied] = useState(false)
   if (!turn.judgeState) return null
@@ -853,6 +895,7 @@ function JudgePanel({ turn }: { turn: Turn }) {
     ['근거 있음', j.grounded],
     ['지어냄 없음', j.noHalluc],
     ['출처 인용', j.cited],
+    ...(j.fluent === undefined ? [] : ([['자연스러움', j.fluent]] as [string, boolean][])),
   ]
   return (
     <div className="verdict">
