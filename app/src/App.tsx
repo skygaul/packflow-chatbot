@@ -336,14 +336,17 @@ export default function App() {
           </ul>
         </section>
 
-        <section className="wrap ask-band" aria-labelledby="ask-title">
-          <div>
-            <h2 id="ask-title">PackFlow 문서에 물어보세요</h2>
-            <p>PackFlow의 공개 문서만 근거로 답하는 안내 챗봇입니다.</p>
-          </div>
-          <div className="actions">
-            <a className="btn btn--ink" href="#bench">챗봇으로 물어보기</a>
-            <a className="btn btn--quiet" href={REPO} target="_blank" rel="noopener noreferrer">저장소 보기</a>
+        {/* The band sits inside the page column so its rules stop where the text stops (design/mockups/ask-band.html) */}
+        <section className="wrap band-wrap" aria-labelledby="ask-title">
+          <div className="ask-band">
+            <div>
+              <h2 id="ask-title">PackFlow 문서에 물어보세요</h2>
+              <p>PackFlow의 공개 문서만 근거로 답하는 안내 챗봇입니다.</p>
+            </div>
+            <div className="actions">
+              <a className="btn btn--ink" href="#bench">챗봇으로 물어보기</a>
+              <a className="btn btn--quiet" href={REPO} target="_blank" rel="noopener noreferrer">저장소 보기</a>
+            </div>
           </div>
         </section>
 
