@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>연결 방식 전환 시안</title>
+<meta name="description" content="연결 팝업에서 Colab 서버(vLLM과 ngrok)와 Gemini API 키 두 방식을 한 번에 오가는 시안" />
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../../app/src/styles.css" />
+<style>
+/* Hallmark · v2.0.0 · mockup: 연결 방식 전환 · theme: coral (app tokens, app/src/styles.css) · genre modern-minimal · signature: 팝업 맨 위 두 칸짜리 선택지 하나로 Colab 서버와 Gemini 키를 오가고, 방식마다 입력한 값이 따로 남음 */
+/* critique: 방식 고르기가 팝업에서 가장 먼저 보여야 한다. 방식을 바꾸면 왼쪽 안내 단계와 오른쪽 입력 칸이 함께 바뀌고, Gemini는 키 한 칸만 남긴다. 주소와 모델은 보이되 접어 둔다. */
+
+/* proposed: the mode switch, a radio group drawn as two segments */
+.modes { grid-column: 1 / -1; margin: 0; padding: 0; border: 0; min-width: 0; }
+.modes legend { padding: 0; margin: 0 0 var(--space-sm); font: 600 var(--text-base)/1.3 var(--font-body); }
+.modes-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); }
+.mode { position: relative; display: block; cursor: pointer; }
+.mode input { position: absolute; opacity: 0; pointer-events: none; }
+.mode span { display: block; height: 100%; padding: var(--space-md); border-radius: var(--radius-input); background: var(--color-cotton); box-shadow: inset 0 0 0 1px var(--color-rule-2); transition: box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+.mode b { display: block; font: 600 var(--text-sm)/1.35 var(--font-body); color: var(--color-print); }
+.mode small { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); }
+.mode:hover span { box-shadow: inset 0 0 0 1px var(--color-ink-2); }
+.mode input:checked + span { background: var(--color-paper-2); box-shadow: inset 0 0 0 2px var(--color-print); }
+.mode input:focus-visible + span { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.mode input:disabled + span { opacity: 0.6; cursor: not-allowed; }
+
+/* Gemini: address and model are filled in, shown folded */
+.fixed { margin: 0; font-size: var(--text-sm); }
+.fixed summary { cursor: pointer; color: var(--color-ink-2); padding-block: var(--space-xs); }
+.fixed dl { margin: var(--space-sm) 0 0; display: grid; gap: var(--space-sm); }
+.fixed dt { font-size: var(--text-xs); color: var(--color-muted); }
+.fixed dd { margin: 0; font: 400 var(--text-xs)/1.5 var(--font-outlier); color: var(--color-ink-2); overflow-wrap: anywhere; }
+.pane[hidden] { display: none; }
+.pane { display: grid; gap: var(--space-md); align-content: start; }
+
+/* mockup only */
+.mock-note { max-width: 1280px; margin: var(--space-md) auto 0; padding: 0 var(--space-xl); font-size: var(--text-xs); color: var(--color-muted); }
+@media (max-width: 60rem) { .mock-note { padding: 0 var(--space-lg); } }
+@media (max-width: 30rem) { .modes-row { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <p class="brand">PackFlow</p>
+    <span class="spacer"></span>
+    <button class="conn-btn" id="conn-btn" type="button" data-state="idle" aria-haspopup="dialog" aria-controls="pop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0V7ZM12 17v4"/></svg>
+      <span class="lbl" id="conn-lbl">서버 연결 안 됨</span>
+    </button>
+  </div>
+</header>
+
+<p class="mock-note">시안 전용: 위 오른쪽 버튼으로 팝업을 다시 열 수 있어요. 연결 확인을 누르면 연결된 상태를 흉내 냅니다.</p>
+
+<main>
+  <div class="wrap bench" id="bench">
+    <section class="stock chat" aria-labelledby="chat-title">
+      <div class="chat-head">
+        <h2 id="chat-title">PackFlow 안내 챗봇</h2>
+        <small id="chat-model">Qwen3.5-4B-AWQ-4bit</small>
+      </div>
+      <div class="chat-log">
+        <div class="msg"><p>안녕하세요. PackFlow 안내 챗봇입니다.</p></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog class="pop" id="pop" aria-labelledby="pop-title">
+  <div class="pop-head">
+    <div>
+      <h2 id="pop-title">연결하고 물어보기</h2>
+      <p>답을 만들 모델을 고르고 연결하면 챗봇이 답합니다.</p>
+    </div>
+    <button class="x" type="button" data-close aria-label="닫기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="pop-body">
+    <fieldset class="modes">
+      <legend>연결 방식</legend>
+      <div class="modes-row">
+        <label class="mode">
+          <input type="radio" name="mode" value="colab" checked />
+          <span><b>Colab 서버</b><small>vLLM + ngrok 주소, Qwen3.5-4B</small></span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="gemini" />
+          <span><b>Gemini API 키</b><small>키만 넣으면 됨, gemini-3.5-flash-lite</small></span>
+        </label>
+      </div>
+    </fieldset>
+
+    <!-- left column: what to do -->
+    <div>
+      <details class="about">
+        <summary>이 챗봇이 답하는 방식</summary>
+        <dl class="notes">
+          <div><dt>근거 원칙</dt><dd>저장소 문서에서 뽑은 40조각에만 기대고 문장마다 출처를 붙입니다.</dd></div>
+          <div><dt>실행 구조</dt><dd>질문 임베딩과 재순위는 이 브라우저에서, 답변과 판정은 고른 모델이 만듭니다. 주소와 키는 이 브라우저에만 남습니다.</dd></div>
+        </dl>
+      </details>
+      <p class="state" id="state" role="status">연결 안 됨</p>
+      <ol class="steps" data-pane="colab">
+        <li>Colab 노트북에서 vLLM 서버를 실행합니다.</li>
+        <li>출력된 ngrok 주소를 복사합니다.</li>
+        <li>서버 주소 칸에 붙여넣고 연결을 확인합니다.</li>
+      </ol>
+      <ol class="steps" data-pane="gemini" hidden>
+        <li>Google AI Studio에서 API 키를 만듭니다.</li>
+        <li>API 키 칸에 붙여넣습니다.</li>
+        <li>연결을 확인합니다. 주소와 모델은 자동으로 채워집니다.</li>
+      </ol>
+    </div>
+
+    <!-- right column: the fields for the chosen mode -->
+    <div class="pop-form">
+      <div class="pane" data-pane="colab">
+        <div class="field">
+          <label for="c-url">서버 주소</label>
+          <input id="c-url" class="mono" type="url" placeholder="https://xxxx.ngrok-free.app" />
+          <small>OpenAI 호환 주소, 끝의 /v1은 자동으로 붙습니다.</small>
+        </div>
+        <div class="field">
+          <label for="c-key">API 키</label>
+          <input id="c-key" type="password" placeholder="없으면 비워 두세요" />
+          <small>탭을 닫으면 지워집니다.</small>
+        </div>
+        <div class="field">
+          <label for="c-model">모델 이름</label>
+          <input id="c-model" class="mono" type="text" value="cyankiwi/Qwen3.5-4B-AWQ-4bit" />
+        </div>
+      </div>
+
+      <div class="pane" data-pane="gemini" hidden>
+        <div class="field">
+          <label for="g-key">Gemini API 키</label>
+          <input id="g-key" type="password" placeholder="AI Studio에서 받은 키" />
+          <small>탭을 닫으면 지워지고, Google에만 보냅니다.</small>
+        </div>
+        <details class="fixed">
+          <summary>주소와 모델 보기</summary>
+          <dl>
+            <div><dt>주소</dt><dd>https://generativelanguage.googleapis.com/v1beta/openai</dd></div>
+            <div><dt>모델</dt><dd>gemini-3.5-flash-lite</dd></div>
+          </dl>
+        </details>
+      </div>
+
+      <button class="btn btn--quiet" type="button" id="test">연결 확인</button>
+      <details class="settings">
+        <summary>검색 설정(실험용)</summary>
+        <label><input type="checkbox" checked /> 하이브리드(BM25)</label>
+        <label><input type="checkbox" checked /> 재순위</label>
+        <label><input type="checkbox" checked /> 같은 섹션 조각 함께</label>
+      </details>
+    </div>
+  </div>
+
+  <div class="pop-foot">
+    <div class="models"><p>임베딩·재순위 모델 준비 완료, 조각 40개</p></div>
+    <button class="btn btn--ink" type="button" data-close>챗봇으로 돌아가기</button>
+  </div>
+</dialog>
+
+<script>
+const pop = document.getElementById('pop')
+const btn = document.getElementById('conn-btn')
+const lbl = document.getElementById('conn-lbl')
+const state = document.getElementById('state')
+const chatModel = document.getElementById('chat-model')
+const MODEL = { colab: 'Qwen3.5-4B-AWQ-4bit', gemini: 'gemini-3.5-flash-lite' }
+// each mode keeps its own connection result, so switching back does not lose it
+const conn = { colab: 'idle', gemini: 'idle' }
+let mode = 'colab'
+const open = () => pop.showModal()
+btn.addEventListener('click', open)
+document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => pop.close()))
+pop.addEventListener('click', (e) => { if (e.target === pop) pop.close() })
+function render() {
+  document.querySelectorAll('[data-pane]').forEach((el) => { el.hidden = el.dataset.pane !== mode })
+  const s = conn[mode]
+  btn.dataset.state = s === 'ok' ? 'ok' : 'idle'
+  lbl.textContent = s === 'ok' ? (mode === 'gemini' ? 'Gemini 연결됨' : '서버 연결됨') : '서버 연결 안 됨'
+  state.textContent = s === 'ok' ? '연결됨 · 모델 확인 완료' : s === 'checking' ? '확인 중' : '연결 안 됨'
+  state.className = 'state' + (s === 'ok' ? ' state--ok' : '')
+  chatModel.textContent = MODEL[mode]
+}
+document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => { mode = r.value; render() }))
+document.getElementById('test').addEventListener('click', () => {
+  const m = mode
+  conn[m] = 'checking'; render()
+  setTimeout(() => { conn[m] = 'ok'; render() }, 600)
+})
+render()
+open()
+</script>
+</body>
+</html>

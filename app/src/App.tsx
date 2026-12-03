@@ -7,7 +7,7 @@ import { WEAK_RERANK } from './lib/rerank.ts'
 import { loadRerankerInWorker, rerankCacheMiss, rerankInWorker } from './lib/rerankClient.ts'
 import { retrieve, DEFAULT_TOP_N, type Candidate } from './lib/pipeline.ts'
 import { buildMessages, citedIds, needsCitationRetry, retryMessages, sourceCoverage } from './lib/prompt.ts'
-import { checkConnection, streamChat, LlmError, type LlmConfig } from './lib/llm.ts'
+import { checkConnection, isGoogle, streamChat, LlmError, type LlmConfig } from './lib/llm.ts'
 import { judgeAnswer, type Judgement } from './lib/judge.ts'
 import { agreement, exportFeedback, judgePass, loadFeedback, saveFeedback, upsert, type FeedbackRecord, type Vote } from './lib/feedback.ts'
 
@@ -30,6 +30,15 @@ function nextExample(answered: string[]): string {
   return EXAMPLES.find((e) => !done.has(e)) ?? EXAMPLES[answered.length % EXAMPLES.length]
 }
 const DEFAULT_MODEL = 'cyankiwi/Qwen3.5-4B-AWQ-4bit'
+
+/**
+ * Two ways to connect (design/mockups/conn-modes.html): a Colab vLLM server behind ngrok, or Gemini with only an API key.
+ * Gemini's OpenAI-compatible address is public and the same for everyone, so it is filled in here; the key never is.
+ */
+type Mode = 'colab' | 'gemini'
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai'
+const GEMINI_MODEL = 'gemini-3.5-flash-lite'
+type Conn = { state: 'checking' | 'ok' | 'bad'; text: string } | null
 const REPO = 'https://github.com/eple-lab/pack-flow'
 
 type Stage = 'idle' | 'embed' | 'search' | 'generate' | 'retry' | 'judge'
@@ -51,6 +60,20 @@ function writeStore(k: string, v: string, session = false) {
   } catch {
     /* ignore environments where storage is unavailable */
   }
+}
+
+/**
+ * Before the two modes existed, Gemini was used by typing its address into the server fields.
+ * Move such saved values to the Gemini mode once, so the Colab fields start clean.
+ */
+function moveSavedGemini() {
+  if (!isGoogle(readStore('pf.baseUrl'))) return
+  const key = readStore('pf.apiKey', true)
+  if (key && !readStore('pf.geminiKey', true)) writeStore('pf.geminiKey', key, true)
+  writeStore('pf.baseUrl', '')
+  writeStore('pf.apiKey', '', true)
+  writeStore('pf.model', DEFAULT_MODEL)
+  writeStore('pf.mode', 'gemini')
 }
 
 interface Lap {
@@ -84,12 +107,24 @@ export default function App() {
   const [rrReady, setRrReady] = useState<boolean | string>(false)
   const [files, setFiles] = useState<Record<string, number>>({})
 
-  const [cfg, setCfg] = useState<LlmConfig>(() => ({
+  const [mode, setModeState] = useState<Mode>(() => {
+    moveSavedGemini() // runs before the Colab fields below are read
+    return readStore('pf.mode') === 'gemini' ? 'gemini' : 'colab'
+  })
+  // Each mode keeps its own values and connection result, so switching back and forth loses nothing.
+  const [colab, setColab] = useState<LlmConfig>(() => ({
     baseUrl: readStore('pf.baseUrl'),
     apiKey: readStore('pf.apiKey', true),
     model: readStore('pf.model') || DEFAULT_MODEL,
   }))
-  const [conn, setConn] = useState<{ state: 'checking' | 'ok' | 'bad'; text: string } | null>(null)
+  const [geminiKey, setGeminiKey] = useState(() => readStore('pf.geminiKey', true))
+  const cfgOf = (m: Mode): LlmConfig => (m === 'gemini' ? { baseUrl: GEMINI_URL, apiKey: geminiKey, model: GEMINI_MODEL } : colab)
+  const cfg = cfgOf(mode)
+  /** The chosen mode has what it needs to send a request (Colab: an address; Gemini: a key). */
+  const configured = mode === 'gemini' ? !!geminiKey.trim() : !!colab.baseUrl.trim()
+  const [conns, setConns] = useState<Record<Mode, Conn>>({ colab: null, gemini: null })
+  const conn = conns[mode]
+  const setConn = (m: Mode, c: Conn) => setConns((s) => ({ ...s, [m]: c }))
 
   const [q, setQ] = useState('')
   const [hybrid, setHybrid] = useState(true)
@@ -105,7 +140,7 @@ export default function App() {
   const popRef = useRef<HTMLDialogElement | null>(null)
   const openConn = () => popRef.current?.showModal()
   useEffect(() => {
-    if (!cfg.baseUrl.trim()) openConn()
+    if (!configured) openConn()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   // Only answered turns move the example on; a failed or stopped question keeps the same example for a retry
@@ -168,28 +203,42 @@ export default function App() {
       .catch((e) => setRrReady(String(e)))
   }, [])
 
-  function updateCfg(patch: Partial<LlmConfig>) {
-    const next = { ...cfg, ...patch }
-    setCfg(next)
+  function updateColab(patch: Partial<LlmConfig>) {
+    const next = { ...colab, ...patch }
+    setColab(next)
     writeStore('pf.baseUrl', next.baseUrl)
     writeStore('pf.model', next.model)
     writeStore('pf.apiKey', next.apiKey, true)
-    setConn(null)
+    setConn('colab', null)
+  }
+  function updateGeminiKey(key: string) {
+    setGeminiKey(key)
+    writeStore('pf.geminiKey', key, true)
+    setConn('gemini', null)
   }
 
-  async function testConnection() {
-    setConn({ state: 'checking', text: '연결 확인 중' })
+  async function testConnection(m: Mode = mode) {
+    setConn(m, { state: 'checking', text: '연결 확인 중' })
     try {
-      const models = await checkConnection(cfg)
-      setConn({ state: 'ok', text: `연결됨, 서버 모델 ${models.join(', ')}` })
+      const models = await checkConnection(cfgOf(m))
+      // Gemini lists dozens of models; name only the one in use.
+      setConn(m, { state: 'ok', text: m === 'gemini' ? `연결됨, 모델 ${GEMINI_MODEL}` : `연결됨, 서버 모델 ${models.join(', ')}` })
     } catch (e) {
-      setConn({ state: 'bad', text: e instanceof LlmError ? e.message : String(e) })
+      setConn(m, { state: 'bad', text: e instanceof LlmError ? e.message : String(e) })
     }
   }
 
-  // If a saved address exists, check the connection once when the page opens so the status shows right away.
+  function setMode(m: Mode) {
+    setModeState(m)
+    writeStore('pf.mode', m)
+    // First time on this mode in this visit: check it right away if it is already filled in.
+    const ok = m === 'gemini' ? !!geminiKey.trim() : !!colab.baseUrl.trim()
+    if (ok && !conns[m]) testConnection(m)
+  }
+
+  // If the chosen mode is already filled in, check the connection once when the page opens so the status shows right away.
   useEffect(() => {
-    if (cfg.baseUrl.trim()) testConnection()
+    if (configured) testConnection()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -292,24 +341,36 @@ export default function App() {
   /** No question asked yet: show the starter buttons instead of the input's example. */
   const fresh = turns.length === 0
   const modelsReady = embReady === true && rrReady === true && !!vs
-  const ready = !!vs && !!cfg.baseUrl.trim() && !!cfg.model.trim()
+  const ready = !!vs && configured && !!cfg.model.trim()
   // When a question can't be sent or will be delayed, show the reason under the input (the button's title only shows on hover).
-  const waitReason = !cfg.baseUrl.trim()
-    ? '오른쪽 위 서버 연결에서 서버 주소를 먼저 입력하세요.'
+  const waitReason = !configured
+    ? mode === 'gemini'
+      ? '오른쪽 위 서버 연결에서 Gemini API 키를 먼저 입력하세요.'
+      : '오른쪽 위 서버 연결에서 서버 주소를 먼저 입력하세요.'
     : !vs
       ? '근거 조각을 불러오는 중이에요.'
       : busy
         ? `이전 질문을 처리하는 중이에요(${STAGE_TEXT[stage]}). 끝나면 보낼 수 있어요.`
         : conn?.state === 'bad'
-          ? '모델 서버에 연결되지 않았어요. 오른쪽 위 서버 연결에서 주소를 확인하고 연결 확인을 눌러 주세요.'
+          ? mode === 'gemini'
+            ? 'Gemini에 연결되지 않았어요. 오른쪽 위 서버 연결에서 키를 확인하고 연결 확인을 눌러 주세요.'
+            : '모델 서버에 연결되지 않았어요. 오른쪽 위 서버 연결에서 주소를 확인하고 연결 확인을 눌러 주세요.'
           : !modelsReady
             ? '임베딩·재순위 모델을 준비하는 중이에요. 지금 보내면 준비가 끝난 뒤 시작합니다.'
             : null
   const toggle = (turn: number, id: string) => setOpen(open?.turn === turn && open.id === id ? null : { turn, id })
   const connState = conn?.state === 'ok' ? 'ok' : conn?.state === 'bad' ? 'bad' : 'idle'
   const connLabel =
-    conn?.state === 'ok' ? '서버 연결됨' : conn?.state === 'checking' ? '연결 확인 중' : cfg.baseUrl.trim() && !conn ? '연결 확인 전' : '서버 연결 안 됨'
-  const needConn = !cfg.baseUrl.trim() || conn?.state === 'bad'
+    conn?.state === 'ok'
+      ? mode === 'gemini'
+        ? 'Gemini 연결됨'
+        : '서버 연결됨'
+      : conn?.state === 'checking'
+        ? '연결 확인 중'
+        : configured && !conn
+          ? '연결 확인 전'
+          : '서버 연결 안 됨'
+  const needConn = !configured || conn?.state === 'bad'
 
   return (
     <>
@@ -371,7 +432,7 @@ export default function App() {
           <div className="pop-head">
             <div>
               <h2 id="pop-title">연결하고 물어보기</h2>
-              <p>모델 서버를 연결하면 챗봇이 답합니다.</p>
+              <p>답을 만들 모델을 고르고 연결하면 챗봇이 답합니다.</p>
             </div>
             <button className="x" type="button" aria-label="닫기" onClick={() => popRef.current?.close()}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -381,6 +442,26 @@ export default function App() {
           </div>
 
           <div className="pop-body">
+            <fieldset className="modes">
+              <legend>연결 방식</legend>
+              <div className="modes-row">
+                <label className="mode">
+                  <input type="radio" name="pf-mode" value="colab" checked={mode === 'colab'} disabled={busy} onChange={() => setMode('colab')} />
+                  <span>
+                    <b>Colab 서버</b>
+                    <small>vLLM + ngrok 주소, Qwen3.5-4B</small>
+                  </span>
+                </label>
+                <label className="mode">
+                  <input type="radio" name="pf-mode" value="gemini" checked={mode === 'gemini'} disabled={busy} onChange={() => setMode('gemini')} />
+                  <span>
+                    <b>Gemini API 키</b>
+                    <small>키만 넣으면 됨, {GEMINI_MODEL}</small>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
             <div>
               <details className="about">
                 <summary>이 챗봇이 답하는 방식</summary>
@@ -391,37 +472,69 @@ export default function App() {
                   </div>
                   <div>
                     <dt>실행 구조</dt>
-                    <dd>질문 임베딩과 재순위는 이 브라우저에서, 답변은 직접 연결한 모델 서버에서 만듭니다. 서버 주소와 키는 이 브라우저에만 남습니다.</dd>
+                    <dd>질문 임베딩과 재순위는 이 브라우저에서, 답변과 판정은 고른 모델이 만듭니다. 서버 주소와 키는 이 브라우저에만 남습니다.</dd>
                   </div>
                 </dl>
               </details>
-              <h3 id="conn-title">모델 서버 연결</h3>
               <p className={`state ${conn?.state === 'ok' ? 'state--ok' : conn?.state === 'bad' ? 'state--bad' : ''}`} role="status">
-                {conn ? conn.text : cfg.baseUrl ? '연결 확인 전' : '연결 안 됨'}
+                {conn ? conn.text : configured ? '연결 확인 전' : '연결 안 됨'}
               </p>
-              <ol className="steps">
-                <li>Colab 노트북에서 vLLM 서버를 실행합니다.</li>
-                <li>출력된 ngrok 주소를 복사합니다.</li>
-                <li>서버 주소 칸에 붙여넣고 연결을 확인합니다.</li>
-              </ol>
+              {mode === 'colab' ? (
+                <ol className="steps">
+                  <li>Colab 노트북에서 vLLM 서버를 실행합니다.</li>
+                  <li>출력된 ngrok 주소를 복사합니다.</li>
+                  <li>서버 주소 칸에 붙여넣고 연결을 확인합니다.</li>
+                </ol>
+              ) : (
+                <ol className="steps">
+                  <li>Google AI Studio에서 API 키를 만듭니다.</li>
+                  <li>API 키 칸에 붙여넣습니다.</li>
+                  <li>연결을 확인합니다. 주소와 모델은 자동으로 채워집니다.</li>
+                </ol>
+              )}
             </div>
 
             <div className="pop-form">
-              <div className="field">
-                <label htmlFor="pf-url">서버 주소</label>
-                <input id="pf-url" className="mono" type="url" placeholder="https://xxxx.ngrok-free.app" value={cfg.baseUrl} onChange={(e) => updateCfg({ baseUrl: e.target.value })} />
-                <small>OpenAI 호환 주소, 끝의 /v1은 자동으로 붙습니다.</small>
-              </div>
-              <div className="field">
-                <label htmlFor="pf-key">API 키</label>
-                <input id="pf-key" type="password" placeholder="없으면 비워 두세요" value={cfg.apiKey} onChange={(e) => updateCfg({ apiKey: e.target.value })} />
-                <small>탭을 닫으면 지워집니다.</small>
-              </div>
-              <div className="field">
-                <label htmlFor="pf-model">모델 이름</label>
-                <input id="pf-model" className="mono" type="text" value={cfg.model} onChange={(e) => updateCfg({ model: e.target.value })} />
-              </div>
-              <button className="btn btn--quiet" type="button" onClick={testConnection} disabled={!cfg.baseUrl.trim() || conn?.state === 'checking'}>
+              {mode === 'colab' ? (
+                <div className="pane">
+                  <div className="field">
+                    <label htmlFor="pf-url">서버 주소</label>
+                    <input id="pf-url" className="mono" type="url" placeholder="https://xxxx.ngrok-free.app" value={colab.baseUrl} onChange={(e) => updateColab({ baseUrl: e.target.value })} />
+                    <small>OpenAI 호환 주소, 끝의 /v1은 자동으로 붙습니다.</small>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="pf-key">API 키</label>
+                    <input id="pf-key" type="password" placeholder="없으면 비워 두세요" value={colab.apiKey} onChange={(e) => updateColab({ apiKey: e.target.value })} />
+                    <small>탭을 닫으면 지워집니다.</small>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="pf-model">모델 이름</label>
+                    <input id="pf-model" className="mono" type="text" value={colab.model} onChange={(e) => updateColab({ model: e.target.value })} />
+                  </div>
+                </div>
+              ) : (
+                <div className="pane">
+                  <div className="field">
+                    <label htmlFor="pf-gkey">Gemini API 키</label>
+                    <input id="pf-gkey" type="password" placeholder="AI Studio에서 받은 키" value={geminiKey} onChange={(e) => updateGeminiKey(e.target.value)} />
+                    <small>탭을 닫으면 지워지고, Google에만 보냅니다.</small>
+                  </div>
+                  <details className="fixed">
+                    <summary>주소와 모델 보기</summary>
+                    <dl>
+                      <div>
+                        <dt>주소</dt>
+                        <dd>{GEMINI_URL}</dd>
+                      </div>
+                      <div>
+                        <dt>모델</dt>
+                        <dd>{GEMINI_MODEL}</dd>
+                      </div>
+                    </dl>
+                  </details>
+                </div>
+              )}
+              <button className="btn btn--quiet" type="button" onClick={() => testConnection()} disabled={!configured || conn?.state === 'checking'}>
                 연결 확인
               </button>
 
