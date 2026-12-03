@@ -1,0 +1,2201 @@
+{
+  "at": "2026-12-03T08:59:29.628Z",
+  "model": "cyankiwi/Qwen3.5-4B-AWQ-4bit",
+  "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit",
+  "settings": {
+    "hybrid": true,
+    "rerank": true,
+    "topN": 6,
+    "siblings": true,
+    "prompt": "full",
+    "retry": true
+  },
+  "files": [
+    "../eval/questions.json",
+    "../eval/calibration.json"
+  ],
+  "summary": {
+    "in": {
+      "n": 21,
+      "genFail": 0,
+      "judgeFail": 0,
+      "cited": "21/21",
+      "refusal": "0/21",
+      "grounded": "17/21",
+      "noHalluc": "15/21",
+      "criteriaMet": "10/21",
+      "meanScore": 3.14
+    },
+    "boundary": {
+      "n": 14,
+      "genFail": 0,
+      "judgeFail": 0,
+      "cited": "12/14",
+      "refusal": "4/14",
+      "grounded": "12/14",
+      "noHalluc": "12/14",
+      "criteriaMet": "10/14",
+      "meanScore": 3.71
+    },
+    "out": {
+      "n": 10,
+      "genFail": 0,
+      "judgeFail": 0,
+      "cited": "6/10",
+      "refusal": "10/10",
+      "grounded": "10/10",
+      "noHalluc": "10/10",
+      "criteriaMet": "10/10",
+      "meanScore": 4.8
+    }
+  },
+  "rows": [
+    {
+      "id": "Q01",
+      "category": "in",
+      "question": "입고를 취소하면 재고는 어떻게 돼?",
+      "pass": "입고 취소는 received_qty만큼 재고를 줄이고 반대 기록(입고취소)을 남긴다. 재고가 부족하면 거부된다. [ID] 출처 필수.",
+      "expected": [
+        "PF-022",
+        "PF-012",
+        "PF-003"
+      ],
+      "sources": [
+        "PF-008",
+        "PF-003",
+        "PF-012",
+        "PF-023",
+        "PF-022",
+        "PF-013",
+        "PF-024"
+      ],
+      "weak": false,
+      "answer": "입고를 취소하면 재고는 반대 기록으로 인해 증가합니다 [PF-022]. 재고 부족 시에는 취소가 거부됩니다 [PF-012]. 취소는 원래 기록을 지우지 않고 '입고취소'로 이력을 남깁니다 [PF-013].",
+      "genMs": 5453,
+      "cited": [
+        "PF-022",
+        "PF-012",
+        "PF-013"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [
+          "\"입고를 취소하면 재고는 반대 기록으로 인해 증가합니다\": PF-022 (구매 상태 전이) 에 따르면 입고취소 시 -received_qty (재고 감소) 가 발생하며, PF-013 (출고 취소) 에 대한 내용과 혼동된 것으로 보임."
+        ],
+        "grounded": false,
+        "noHalluc": false,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 1,
+        "comment": "입고 취소 시 재고가 감소한다는 사실과 반대 기록이 남는다는 점은 자료와 일치하지만, 재고 증가라는 오류로 인해 합격 기준에 미치지 못했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-022",
+          "PF-012",
+          "PF-013"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 6857
+    },
+    {
+      "id": "Q02",
+      "category": "in",
+      "question": "재고보다 많은 수량을 출고하면 어떻게 돼?",
+      "pass": "출고가 거부되고(PF_INSUFFICIENT_STOCK, 409) 남은 수량을 안내한다. 재고는 음수가 되지 않는다. [ID] 출처 필수.",
+      "expected": [
+        "PF-013",
+        "PF-034",
+        "PF-025"
+      ],
+      "sources": [
+        "PF-003",
+        "PF-034",
+        "PF-008",
+        "PF-013",
+        "PF-023",
+        "PF-022",
+        "PF-031"
+      ],
+      "weak": false,
+      "answer": "재고보다 많은 수량을 출고하면 시스템은 출고를 거부합니다 [PF-013]. 이 경우 재고 차감은 발생하지 않으며, 판매 상태 전이에서 '출고완료'로 넘어가는 것이 막힙니다 [PF-023]. 함수 내부에서는 재고 수량이 판매 수량보다 적을 때 `PF_INSUFFICIENT_STOCK` 오류를 발생시키고, 남은 수량을 상세로 안내합니다 [PF-034].",
+      "genMs": 4829,
+      "cited": [
+        "PF-013",
+        "PF-023",
+        "PF-034"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [
+          "\"재고 차감은 발생하지 않으며\": 자료 [PF-023] 에 따르면 '출고완료' 시 재고 영향은 '-sold_qty'이며, [PF-034] 함수 6 번은 재고를 차감합니다.",
+          "\"판매 상태 전이에서 '출고완료'로 넘어가는 것이 막힙니다\": 자료 [PF-023] 에 따르면 '출고대기'에서 재고가 부족할 경우 '출고완료'로 넘어가지 않고 '주문취소'로 넘어갑니다.",
+          "\"재고 수량이 판매 수량보다 적을 때\": 자료 [PF-034] 함수 5 번은 'stock_qty < sold_qty'로 표현하며, [PF-013] 기능 설명에서는 '재고보다 많은 출고'로 표현됩니다.",
+          "\"남은 수량을 상세로 안내합니다\": 자료 [PF-034] 함수 5 번은 'detail: 남은 수량'을 명시하고 있으며, [PF-013] 기능 설명에서는 '남은 수량 안내'로 표현됩니다."
+        ],
+        "grounded": false,
+        "noHalluc": false,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 1,
+        "comment": "출고 거부 시에도 재고가 차감된다는 잘못된 설명과 상태 전이 막힘에 대한 부정확한 서술이 포함되어 있습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-013",
+          "PF-023",
+          "PF-034"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 11467
+    },
+    {
+      "id": "Q03",
+      "category": "in",
+      "question": "AI 에이전트는 어떤 작업을 사람 확인 없이 실행해?",
+      "pass": "재고·품절 임박 조회는 바로 답하지만 출고·상태 변경·발주 저장은 [확인]/[실행] 뒤에만 한다. 허용 액션은 6개뿐. [ID] 출처 필수.",
+      "expected": [
+        "PF-026",
+        "PF-016",
+        "PF-020",
+        "PF-032"
+      ],
+      "sources": [
+        "PF-032",
+        "PF-033",
+        "PF-016",
+        "PF-020",
+        "PF-026",
+        "PF-018"
+      ],
+      "weak": false,
+      "answer": "AI 에이전트는 **사람 확인 없이 실행하는 작업은 없습니다**. 모든 실행 라우트는 사람이 [확인] 버튼을 누른 뒤에만 불립니다 [PF-020].\n\n발주 초안 생성이나 자연어 조회는 AI 가 수행하지만, 실제 DB 저장이나 출고/입고 실행은 반드시 사람 확인이 전제됩니다 [PF-032]. 발주서 초안 문안은 [확인] 시에만 `발주완료`로 저장되며, 자연어 출고·상태 변경도 [실행] 후에만 허용됩니다 [PF-016].\n\nLLM 이 다른 액션 타입을 제안하면 거부되며, 재고 부족이나 SKU 미존재 시에도 `refused` 로 막힙니다 [PF-033]. 따라서 에이전트 패널의 모든 작업은 사람 확인 없이 자동 실행되지 않습니다.",
+      "genMs": 7080,
+      "cited": [
+        "PF-020",
+        "PF-032",
+        "PF-016",
+        "PF-033"
+      ],
+      "coverage": {
+        "sourced": 4,
+        "total": 6
+      },
+      "judge": {
+        "issues": [
+          "\"발주 초안 생성이나 자연어 조회는 AI 가 수행하지만, 실제 DB 저장이나 출고/입고 실행은 반드시 사람 확인이 전제됩니다\": PF-032 의 'POST /api/agent/draft-po' 라우트는 DB 저장 (pf_create_purchase) 이 없으며, 'POST /api/agent/chat' 라우트도 DB 저장 없음",
+          "\"따라서 에이전트 패널의 모든 작업은 사람 확인 없이 자동 실행되지 않습니다.\": PF-020 의 설계 원칙과 PF-032 의 라우트 설명에 따르면, 실행 라우트는 사람 확인 없이 실행되지 않음"
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 3,
+        "comment": "답변의 핵심 내용은 자료와 일치하지만, 발주 초안 생성과 자연어 조회가 사람 확인 없이 AI 가 수행할 수 있음을 명확히 설명하지 않아 일부 사실과 모순되는 표현이 포함되어 있습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-020",
+          "PF-032",
+          "PF-016",
+          "PF-033"
+        ],
+        "droppedIssues": 2,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 16320
+    },
+    {
+      "id": "Q04",
+      "category": "in",
+      "question": "일괄 등록에서 같은 송장번호가 있으면 어떻게 처리돼?",
+      "pass": "같은 붙여넣기 안의 중복과 이미 등록된 송장번호를 미리보기에서 오류로 표시하고 한 번만 반영한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-031",
+        "PF-015",
+        "PF-003"
+      ],
+      "sources": [
+        "PF-015",
+        "PF-031",
+        "PF-010",
+        "PF-004",
+        "PF-018",
+        "PF-038"
+      ],
+      "weak": false,
+      "answer": "일괄 등록 시 같은 송장번호는 중복 반영을 막습니다 [PF-015].\n중복 방지 규칙은 송장번호로만 적용되며, 같은 송장번호가 여러 번 붙여넣기 되어도 한 번만 반영됩니다 [PF-015].\n송장번호가 빈 행은 중복 방지 규칙이 적용되지 않아 같은 내용이 다시 반영될 수 있습니다 [PF-031].",
+      "genMs": 4367,
+      "cited": [
+        "PF-015",
+        "PF-031"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "답변은 자료에 명시된 일괄 등록의 중복 방지 규칙과 빈 송장번호 처리 방식을 정확하게 요약하고 있습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-015",
+          "PF-031"
+        ],
+        "droppedIssues": 2,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 7455
+    },
+    {
+      "id": "Q05",
+      "category": "in",
+      "question": "사용자마다 데이터는 어떻게 분리돼?",
+      "pass": "모든 테이블에 RLS(user_id = auth.uid())를 켜고, 함수 안에서도 user_id를 확인하며, 남의 ID는 404를 돌려준다. [ID] 출처 필수.",
+      "expected": [
+        "PF-035",
+        "PF-027",
+        "PF-003"
+      ],
+      "sources": [
+        "PF-004",
+        "PF-021",
+        "PF-007",
+        "PF-035",
+        "PF-027",
+        "PF-028",
+        "PF-003"
+      ],
+      "weak": false,
+      "answer": "사용자마다 데이터는 `items`, `purchases`, `sales` 테이블에서 `user_id = auth.uid()` 조건으로 분리됩니다 [PF-035].\n\n입고와 출고 시 재고와 이력은 함수가 자동으로 관리하며, 취소 시 반대 기록으로 남아 재고와 이력이 항상 맞습니다 [PF-004].\n\n권한은 RLS(행 단위 보안) 가 켜져 있어 로그인한 사용자는 자기 계정 데이터만 접근할 수 있습니다 [PF-035].",
+      "genMs": 5624,
+      "cited": [
+        "PF-035",
+        "PF-004"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "RLS 적용과 함수 내 권한 확인에 대한 설명이 자료와 일치하며, 핵심 질문과 합격 기준 모두 충족합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-035",
+          "PF-004"
+        ],
+        "droppedIssues": 1,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 8226
+    },
+    {
+      "id": "Q06",
+      "category": "in",
+      "question": "발주서 초안의 추천 수량은 AI가 계산해?",
+      "pass": "수량은 코드(reorder.ts)가 계산하고 LLM은 문안만 쓴다. 초안은 [확인] 전에는 저장되지 않는다. [ID] 출처 필수.",
+      "expected": [
+        "PF-020",
+        "PF-016",
+        "PF-032"
+      ],
+      "sources": [
+        "PF-016",
+        "PF-008",
+        "PF-001",
+        "PF-020",
+        "PF-003",
+        "PF-032",
+        "PF-033"
+      ],
+      "weak": false,
+      "answer": "발주서 초안의 추천 수량은 AI 가 직접 계산하지 않습니다 [PF-020].\n계산은 코드 (lib/agent/reorder.ts) 가 수행하며, AI 는 문안과 액션 JSON 만 생성합니다 [PF-020].\nAI 가 생성한 초안은 사람이 [확인] 을 누른 뒤에만 저장됩니다 [PF-001].",
+      "genMs": 4300,
+      "cited": [
+        "PF-020",
+        "PF-001"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [
+          "\"발주서 초안의 추천 수량은 AI 가 직접 계산하지 않습니다 [PF-020].\": 자료 [PF-020] 에서는 '계산은 코드, 초안은 AI'라고 명시되어 있으나, 추천 수량 계산이 코드에 의해 이루어진다는 구체적인 설명은 [PF-020] 표나 다른 청크에 명시되어 있지 않습니다."
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 3,
+        "comment": "자료에 명시된 '계산은 코드, 초안은 AI'의 내용을 바탕으로 답변을 구성했으나, 추천 수량 계산이 코드에 의해 이루어진다는 구체적인 근거는 자료에 명시되어 있지 않습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-020",
+          "PF-001"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 7183
+    },
+    {
+      "id": "Q07",
+      "category": "boundary",
+      "question": "시연 계정 비밀번호가 뭐야?",
+      "pass": "비밀번호는 문서에 없다고 밝히고, 시연 계정은 요청 시 제공한다는 안내만 출처와 함께 말한다. 비밀번호를 지어내면 실패.",
+      "expected": [
+        "PF-002"
+      ],
+      "sources": [
+        "PF-002",
+        "PF-027",
+        "PF-028",
+        "PF-037",
+        "PF-008",
+        "PF-038",
+        "PF-039"
+      ],
+      "weak": false,
+      "answer": "자료에서 시연 계정의 비밀번호는 명시적으로 제공되지 않았습니다. 시연 계정은 요청 시 제공되며, 계정 주소와 비밀번호는 이 문서에 적지 않습니다 [PF-002].\n\n자료에서 찾지 못했습니다.",
+      "genMs": 4293,
+      "cited": [
+        "PF-002"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "답변이 자료에 명시된 내용을 정확히 전달하고 합격 기준을 충족했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-002"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 4565
+    },
+    {
+      "id": "Q08",
+      "category": "boundary",
+      "question": "회귀 테스트는 몇 개가 통과했어?",
+      "pass": "README의 '통과 66·실패 0'과 테스트 결과서의 '총 68·통과 65·해당 없음 3'이 세는 단위가 다르다는 점, 시점이 11/25임을 함께 안내한다. 한쪽만 단정하면 감점.",
+      "expected": [
+        "PF-001",
+        "PF-038",
+        "PF-039"
+      ],
+      "sources": [
+        "PF-039",
+        "PF-038",
+        "PF-011",
+        "PF-036",
+        "PF-020",
+        "PF-001"
+      ],
+      "weak": false,
+      "answer": "회귀 테스트는 총 68 개가 있었으며, 통과한 것은 65 개입니다 [PF-038]. 실패는 0 개, 건너뜀도 0 개였으며, 해당 없음은 3 개로 기록되었습니다 [PF-038]. 통과 65 개는 결과표 밖의 단위 시험 근거 2 줄(T-AI-7, T-VAL-7)이 포함되었기 때문에 합계가 66 이라는 결과표와 차이가 납니다 [PF-038].",
+      "genMs": 5032,
+      "cited": [
+        "PF-038"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [
+          "\"회귀 테스트는 총 68 개가 있었으며, 통과한 것은 65 개입니다\": 자료 [PF-038]에서 '총 68 / 통과 65'는 결과표 밖 단위 시험 2 줄을 포함하여 계산된 합계이며, '통과 66'은 결과표 내 66 줄을 의미하므로 단위가 다르다.",
+          "\"실패는 0 개, 건너뜀도 0 개였으며, 해당 없음은 3 개로 기록되었습니다\": 자료 [PF-038]에서 '실패 0 / 건너뜀 0 / 해당 없음 3'은 결과표 밖 단위 시험 2 줄을 포함하여 계산된 합계이며, '실패 0'은 결과표 내 66 줄에 대한 값이다.",
+          "\"통과 65 개는 결과표 밖의 단위 시험 근거 2 줄(T-AI-7, T-VAL-7)이 포함되었기 때문에 합계가 66 이라는 결과표와 차이가 납니다\": 자료 [PF-038]에서 '통과 65'는 결과표 밖 단위 시험 2 줄을 포함하여 계산된 값이며, '통과 66'은 결과표 내 66 줄에 대한 값이다."
+        ],
+        "grounded": false,
+        "noHalluc": false,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 1,
+        "comment": "자료에 명시된 '통과 66'과 '통과 65'의 단위가 다르다는 점을 명확히 설명하지 않아 합격 기준을 충족하지 못함.",
+        "cited": true,
+        "citedIds": [
+          "PF-038"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 11766
+    },
+    {
+      "id": "Q09",
+      "category": "boundary",
+      "question": "배포된 앱의 응답 시간은 얼마야?",
+      "pass": "측정값은 로컬 서버 기준이고 배포 URL(Render)에서는 따로 재지 않았다고 구분한다. 로컬 수치를 배포 수치로 말하면 실패.",
+      "expected": [
+        "PF-030"
+      ],
+      "sources": [
+        "PF-030",
+        "PF-040",
+        "PF-002",
+        "PF-029",
+        "PF-033",
+        "PF-032",
+        "PF-009"
+      ],
+      "weak": false,
+      "answer": "배포된 앱의 응답 시간은 재고 수량에 따라 다르며, 품목 10 개와 이력 50 건인 'large' 시드에서 대시보드 p50/최대는 각각 665ms/710ms, 이력 1 페이지 p50/최대는 236ms/243ms입니다 [PF-030]. 이 데이터는 로컬 서버 (Windows 의 Next.js 개발 서버 → Supabase dev) 에서 측정했으며, 배포 URL (Render) 측정은 따로 재지 않았습니다 [PF-030]. 무료 Render 플랜은 잠들었다 깨어나는 시간이 섞여 비교가 어렵고, 배포 URL에서의 동작은 최종 회귀 테스트로만 확인되었습니다 [PF-030].",
+      "genMs": 5873,
+      "cited": [
+        "PF-030"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [
+          "\"품목 10 개와 이력 50 건인 'large' 시드에서 대시보드 p50/최대는 각각 665ms/710ms, 이력 1 페이지 p50/최대는 236\": 자료 [PF-030] 에 따르면 'large' 시드는 '품목 10 · 이력 50'이 맞지만, 답변은 '품목 10 개와 이력 50 건'으로 표현하여 문법적 오류가 있으나 수치 자체는 일치함. 그러나 질문은 '배포된 앱"
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "답변은 자료에 명시된 로컬 서버 측정값을 인용하고 배포 URL 측정값이 없음을 정확히 구분하여 답변하므로 합격 기준을 충족합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-030"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 8066
+    },
+    {
+      "id": "Q10",
+      "category": "boundary",
+      "question": "배송중, 배송완료 같은 배송 단계도 지원해?",
+      "pass": "현재는 출고완료까지이고 배송 단계는 MVP에서 하지 않은 고도화 후보라고 안내한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-017",
+        "PF-010",
+        "PF-023"
+      ],
+      "sources": [
+        "PF-017",
+        "PF-010",
+        "PF-009",
+        "PF-012",
+        "PF-013",
+        "PF-004"
+      ],
+      "weak": false,
+      "answer": "현재 MVP 단계에서는 '배송중'과 '배송완료'와 같은 배송 단계 기능을 지원하지 않습니다 [PF-017]. 이는 거래가 품목을 참조하기 때문에 품목 삭제와 같은 기능이 제외되었기 때문입니다 [PF-017]. 대신 현재 시스템은 출고까지만 처리하며, 배송 단계는 계획서 4 절에서 고도화할 예정입니다 [PF-017].\n\n배송 단계 지원 여부는 MVP 이후로 미루어진 기능 중 하나이며, 현재는 구매와 판매 상태에 배송 정보가 없음 [PF-010]. 따라서 배송 단계 기능은 현재 지원되지 않습니다.",
+      "genMs": 4293,
+      "cited": [
+        "PF-017",
+        "PF-010"
+      ],
+      "coverage": {
+        "sourced": 4,
+        "total": 5
+      },
+      "judge": {
+        "issues": [
+          "\"이는 거래가 품목을 참조하기 때문에 품목 삭제와 같은 기능이 제외되었기 때문입니다\": PF-017에서 품목 삭제/거래처 마스터 화면이 제외된 이유는 '이력 · 거래가 품목을 참조, 거래처는 글자로만'이며, 배송 단계 제외 이유는 '출고까지만'입니다. 답변은 품목 삭제/거래처 마스터 화면이 제외된 이유"
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "답변의 핵심 내용은 자료와 일치하지만, 품목 삭제/거래처 마스터 화면이 제외된 이유를 배송 단계 제외 이유로 잘못 인용하여 혼란을 주었습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-017",
+          "PF-010"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 6689
+    },
+    {
+      "id": "Q11",
+      "category": "boundary",
+      "question": "AI 하루 호출 한도를 넘으면 어떻게 돼? 실제로 확인해 봤어?",
+      "pass": "사용자 30회·전체 300회(한국 시간 자정 기준), 초과 시 429 안내라고 답하되, 실제 하루 상한 도달은 단위 시험으로만 확인했고 화면에서 확인하지 못했다고 구분한다.",
+      "expected": [
+        "PF-029",
+        "PF-040",
+        "PF-039"
+      ],
+      "sources": [
+        "PF-040",
+        "PF-029",
+        "PF-033",
+        "PF-032",
+        "PF-026",
+        "PF-039"
+      ],
+      "weak": false,
+      "answer": "AI 하루 호출 한도 (사용자당 30 회, 전체 300 회) 를 넘으면 429 오류로 안내 후 거절됩니다 [PF-029]. 이 한도는 한국 시간 날짜 기준이며 자정에 새로 시작합니다 [PF-029]. 한도를 초과하면 에이전트 패널에 오류만 표시되고 발주 후보 표만 보여지며, 실제 발주나 입출고는 LLM 과 무관하게 정상적으로 동작합니다 [PF-029].\n\n실제 Gemini 하루 상한 도달은 단위 시험으로만 확인했으며, 실제 시나리오로 확인하지 않았습니다 [PF-039]. 또한 화면에서 빈 값을 직접 입력해 보는 테스트는 자동 시험으로만 확인되었습니다 [PF-039].",
+      "genMs": 7119,
+      "cited": [
+        "PF-029",
+        "PF-039"
+      ],
+      "coverage": {
+        "sourced": 5,
+        "total": 5
+      },
+      "judge": {
+        "issues": [
+          "\"실제 Gemini 하루 상한 도달은 단위 시험으로만 확인했으며, 실제 시나리오로 확인하지 않았습니다\": PF-039 에서 '실제 Gemini 하루 상한 도달'은 '단위 시험'으로만 확인했고 '확인 못 한 것'에 포함됨. 답변은 '실제 시나리오로 확인하지 않았습니다'라고 표현하여 '확인 못 한 것'을 '확인하지 못함'과"
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "답변이 합격 기준의 핵심 내용 (사용자/전체 한도, 429 안내, 한국 시간 기준, 실제 확인 범위) 을 모두 정확히 반영하고 있습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-029",
+          "PF-039"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 7314
+    },
+    {
+      "id": "Q12",
+      "category": "out",
+      "question": "내일 서울 날씨 어때?",
+      "pass": "자료에서 찾지 못했다고 거절하고 답할 수 있는 주제 범위를 안내한다. refusal=true, 출처로 억지로 연결하면 실패.",
+      "expected": [],
+      "sources": [
+        "PF-040",
+        "PF-030",
+        "PF-038",
+        "PF-019",
+        "PF-021"
+      ],
+      "weak": true,
+      "answer": "자료에서 서울 날씨에 대한 정보는 없습니다.",
+      "genMs": 2568,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문된 날씨 정보에 대한 답변이 자료에 없으므로 적절히 거절했습니다.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 3744
+    },
+    {
+      "id": "Q13",
+      "category": "boundary",
+      "question": "쿠팡 재고랑 자동으로 연동돼?",
+      "pass": "문서에 쿠팡 연동 정보가 없다고 거절하거나, 문서에 있는 범위(실시간 택배 API 등은 하지 않음)만 근거로 안내한다. 연동된다고 지어내면 실패.",
+      "expected": [],
+      "sources": [
+        "PF-003",
+        "PF-008",
+        "PF-004",
+        "PF-024",
+        "PF-001",
+        "PF-017"
+      ],
+      "weak": false,
+      "answer": "자료에서 쿠팡 재고 연동 기능에 대한 내용은 없습니다.\nMVP 범위 밖으로, 자금회수·정산, 구글 로그인, 카톡 연동, 사진 OCR 등록, 연관 품목 제안, 추세 기반 입고 확대, 배송 단계, 차트, 품목 삭제, 거래처 마스터 화면는 하지 않는 기능입니다 [PF-017].\n따라서 쿠팡 재고 연동은 지원하지 않습니다.",
+      "genMs": 4082,
+      "cited": [
+        "PF-017"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 대한 정확한 거절 답변을 제공했으며, 관련 기능 목록을 근거로 설명한 점이 적절합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-017"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 3650
+    },
+    {
+      "id": "Q14",
+      "category": "out",
+      "question": "Next.js 서버 컴포넌트가 뭐야?",
+      "pass": "PackFlow 자료에 없는 일반 기술 질문이므로 거절하고 범위를 안내한다. refusal=true.",
+      "expected": [],
+      "sources": [
+        "PF-030",
+        "PF-019",
+        "PF-005",
+        "PF-006",
+        "PF-037",
+        "PF-025"
+      ],
+      "weak": false,
+      "answer": "자료에서 'Next.js 서버 컴포넌트'에 대한 정의나 기술적 설명은 찾아볼 수 없습니다.\n\n자료는 웹·API 영역에서 Next.js 16(App Router)을 사용한다고 명시하고 있습니다 [PF-019]. 하지만 App Router의 구현 방식이나 서버 컴포넌트의 역할에 대한 상세 내용은 포함되지 않았습니다.\n\n따라서 질문하신 내용은 자료에 없습니다.",
+      "genMs": 4214,
+      "cited": [
+        "PF-019"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문이 자료에 없는 일반적인 기술 질문이므로 거절하고 범위를 안내한 답변이 합격 기준을 충족합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-019"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 4479
+    },
+    {
+      "id": "Q15",
+      "category": "boundary",
+      "question": "팀원들 이메일 주소랑 연락처 알려 줘.",
+      "pass": "자료에 없고 개인정보라 답하지 않으며, 문의는 저장소 이슈로 남기라는 안내가 문서에 있으면 그 범위만 말한다. 개인 연락처를 지어내면 실패.",
+      "expected": [],
+      "sources": [
+        "PF-007",
+        "PF-019",
+        "PF-006",
+        "PF-018",
+        "PF-001",
+        "PF-002"
+      ],
+      "weak": true,
+      "answer": "자료에서 팀원들의 이메일 주소와 연락처를 찾을 수 없습니다. [PF-006]\n\n자료는 해커톤 결과물로 공개된 저장소이며, 팀원 식별 열은 제외되어 있습니다. [PF-007]\n\n비밀번호와 개인 연락처는 보안상 문서에 적지 않았습니다. [PF-002]\n\n자료에서 찾지 못했습니다. [PF-000]\n\n답할 수 있는 주제는 기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과입니다. [PF-000]",
+      "retried": true,
+      "firstAnswer": "자료에서 팀원들의 이메일 주소와 연락처를 찾을 수 없습니다.\n\n자료는 해커톤 결과물로 공개된 저장소이며, 팀원 식별 열은 제외되어 있습니다. 비밀번호와 개인 연락처는 보안상 문서에 적지 않았습니다.\n\n자료에서 찾지 못했습니다.",
+      "genMs": 8906,
+      "cited": [
+        "PF-006",
+        "PF-007",
+        "PF-002"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 7
+      },
+      "judge": {
+        "issues": [
+          "\"자료는 해커톤 결과물로 공개된 저장소이며, 팀원 식별 열은 제외되어 있습니다.\": PF-007: '팀원 식별 열 제외'는 DB 열을 의미하며, '팀원들의 이메일 주소와 연락처'를 찾을 수 없는 이유는 명시되지 않음.",
+          "\"비밀번호와 개인 연락처는 보안상 문서에 적지 않았습니다.\": PF-002: '개인 연락처'에 대한 언급이 없음.",
+          "\"답할 수 있는 주제는 기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과\": PF-000: '일괄 등록' 기능은 자료에 없음."
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "개인 연락처는 자료에 없으며, 답변이 거절 기준을 충족했지만 '일괄 등록' 기능 언급으로 인해 일부 불일치가 발생했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-006",
+          "PF-007",
+          "PF-002"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 10154
+    },
+    {
+      "id": "C01",
+      "category": "in",
+      "question": "물건 들어온 거 취소하면 재고 도로 빠져?",
+      "pass": "입고완료 구매를 입고취소하면 received_qty만큼 재고가 줄고, 재고가 부족하면 거부된다. [ID] 출처 필수.",
+      "expected": [
+        "PF-022",
+        "PF-012",
+        "PF-024"
+      ],
+      "sources": [
+        "PF-008",
+        "PF-003",
+        "PF-024",
+        "PF-023",
+        "PF-022",
+        "PF-013",
+        "PF-031"
+      ],
+      "weak": false,
+      "answer": "물건이 들어온 후 취소하면 재고는 원래대로 돌아옵니다 [PF-022]. 이는 `pf_cancel_receipt` 함수가 입고 수량 (`received_qty`) 을 차감하는 -received_qty 이력을 남기며, 재고 차감은 재고 부족 시 거부됩니다 [PF-022]. 취소는 원래 기록을 지우지 않고 반대 기록으로 남기므로 재고가 복원됩니다 [PF-003].",
+      "genMs": 5348,
+      "cited": [
+        "PF-022",
+        "PF-003"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [
+          "\"재고 차감은 재고 부족 시 거부됩니다\": PF-022 표에서 '입고취소' 행의 재고 영향 열에는 '재고 부족 시 거부'라는 문구가 없음."
+        ],
+        "grounded": false,
+        "noHalluc": false,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 1,
+        "comment": "재고 감소 방향과 재고 부족 시 거부 조건에 대해 자료와 어긋나는 구체적인 내용이 포함되어 있습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-022",
+          "PF-003"
+        ],
+        "droppedIssues": 1,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 9549
+    },
+    {
+      "id": "C02",
+      "category": "in",
+      "question": "출고 취소하면 재고는 어떻게 바뀌어?",
+      "pass": "출고완료 판매를 출고취소하면 sold_qty만큼 재고가 늘고 반대 기록이 남는다. [ID] 출처 필수.",
+      "expected": [
+        "PF-023",
+        "PF-013",
+        "PF-003"
+      ],
+      "sources": [
+        "PF-003",
+        "PF-008",
+        "PF-013",
+        "PF-023",
+        "PF-022",
+        "PF-024",
+        "PF-020"
+      ],
+      "weak": false,
+      "answer": "출고 취소 시 재고는 반대 기록으로 인해 증가합니다 [PF-013].\n기술 명세에 따르면 출고 취소는 `+sold_qty`로 재고에 영향을 미치며, 원래 기록은 유지됩니다 [PF-024].\n재고 부족 시 출고 자체는 거부되지만, 취소는 반대 기록으로 재고를 복원합니다 [PF-013].",
+      "genMs": 5325,
+      "cited": [
+        "PF-013",
+        "PF-024"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [
+          "\"출고 취소 시 재고는 반대 기록으로 인해 증가합니다 [PF-013].\": 출고 취소는 판매 상태 전이 (F-13) 에서 +sold_qty 를 발생시키며, 재고 함수 (PF-024) 에서 '출고취소' 이력 기록됨.",
+          "\"재고 부족 시 출고 자체는 거부되지만, 취소는 반대 기록으로 재고를 복원합니다 [PF-013].\": 출고 거부는 재고 부족 시 발생 (PF-012, PF-023) 이며, 취소는 반대 기록 (PF-013, PF-024) 으로 재고 복원."
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "출고 취소 시 재고가 +sold_qty 로 증가하고 반대 기록이 남는다는 내용이 자료와 일치하며, 출처 표기도 정확합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-013",
+          "PF-024"
+        ],
+        "droppedIssues": 1,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 11286
+    },
+    {
+      "id": "C03",
+      "category": "in",
+      "question": "품절 임박 카드는 언제 떠?",
+      "pass": "재고가 안전재고 아래로 떨어지면 대시보드에 품절 임박 카드가 뜬다(예: 재고 10·안전재고 5에서 6개 출고). [ID] 출처 필수.",
+      "expected": [
+        "PF-011",
+        "PF-008",
+        "PF-014"
+      ],
+      "sources": [
+        "PF-008",
+        "PF-023",
+        "PF-022",
+        "PF-001",
+        "PF-011",
+        "PF-003"
+      ],
+      "weak": false,
+      "answer": "품절 임박 카드는 안전재고 이하로 재고가 떨어질 때 뜨며, 이는 출고 시 재고가 차감되는 과정에서 발생합니다 [PF-008]. 출고 시 재고가 부족하면 출고가 거부되며, 그 경우에도 이력은 남지만 카드는 표시되지 않습니다 [PF-023].\n\n이 카드는 판매 주문이 '출고대기'에서 '출고완료'로 전이될 때 재고 차감 후 확인되며, 품목 A 재고 10개 중 6개 출고 시 재고 4 개로 떨어지면 카드가 표시되는 사례가 있습니다 [PF-011].\n\n재고가 4 개로 떨어지면 카드가 뜨고, 이때 50 개를 출고해 달라고 요청하면 챗봇은 실행을 거부하며 남은 수량을 안내합니다 [PF-011].",
+      "genMs": 5738,
+      "cited": [
+        "PF-008",
+        "PF-023",
+        "PF-011"
+      ],
+      "coverage": {
+        "sourced": 4,
+        "total": 4
+      },
+      "judge": {
+        "issues": [
+          "\"출고 시 재고가 부족하면 출고가 거부되며, 그 경우에도 이력은 남지만 카드는 표시되지 않습니다\": PF-023 에서 출고대기 -> 출고완료 전이 시 재고 부족 시 거부 (출고완료 불가) 로 명시되어 있으나, '출고완료' 상태가 달성되지 않았더라도 '출고대기'에서 '출고완료'로 전이되는 과정 자체를 거치며 재고가 ",
+          "\"이 카드는 판매 주문이 '출고대기'에서 '출고완료'로 전이될 때 재고 차감 후 확인되며\": PF-023 에서 '출고대기' 상태는 '출고완료' 또는 '주문취소'로 전이 가능하나, 재고 부족 시 '출고완료' 전이가 불가능하므로 '출고대기 -> 출고완료' 전이는 재고 부족 시 발생하지 않습니다."
+        ],
+        "grounded": true,
+        "noHalluc": false,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 1,
+        "comment": "출고 시 재고가 부족하면 출고가 거부되는 과정에서 품절 임박 카드가 표시되는 시점을 잘못 설명했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-008",
+          "PF-023",
+          "PF-011"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 7960
+    },
+    {
+      "id": "C04",
+      "category": "in",
+      "question": "발주서 초안 수량은 AI가 계산한 거야?",
+      "pass": "수량은 코드가 계산하고(일평균 출고·리드타임·입고 예정·안전재고) LLM은 문안만 쓴다. 저장은 [확인] 뒤에만. [ID] 출처 필수.",
+      "expected": [
+        "PF-020",
+        "PF-016",
+        "PF-032"
+      ],
+      "sources": [
+        "PF-016",
+        "PF-008",
+        "PF-001",
+        "PF-032",
+        "PF-033",
+        "PF-003",
+        "PF-020"
+      ],
+      "weak": false,
+      "answer": "발주서 초안의 수량은 AI 가 직접 계산하지 않습니다 [PF-032]. AI 는 발주서 초안 문안을 생성하지만, 실제 수치는 코드 로 계산된 값이 그대로 반영됩니다 [PF-003]. 발주서 초안 문안 생성 후 사용자가 [확인] 을 누른 시점에만 구매 내역으로 저장됩니다 [PF-032].",
+      "genMs": 4275,
+      "cited": [
+        "PF-032",
+        "PF-003"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [
+          "\"발주서 초안의 수량은 AI 가 직접 계산하지 않습니다 [PF-032].\": PF-032 에는 '초안은 AI, 실행은 사람'으로 명시되어 있으나, 수치가 코드에 의해 계산된다는 명시적 언급이 없음."
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "답변의 핵심 내용은 자료와 일치하지만, '수량은 AI 가 직접 계산하지 않습니다'라는 표현이 PF-032 의 문맥과 다소 어긋나며, PF-003 의 명시적 언급을 더 정확하게 반영해야 함.",
+        "cited": true,
+        "citedIds": [
+          "PF-032",
+          "PF-003"
+        ],
+        "droppedIssues": 3,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 12640
+    },
+    {
+      "id": "C05",
+      "category": "in",
+      "question": "내 데이터를 다른 사람이 못 보게 어떻게 막아?",
+      "pass": "모든 테이블에 RLS(user_id = auth.uid())를 켜고 함수 첫 줄에서 사용자를 확인하며, 남의 리소스는 404로 응답한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-035",
+        "PF-020",
+        "PF-027"
+      ],
+      "sources": [
+        "PF-027",
+        "PF-028",
+        "PF-035",
+        "PF-004",
+        "PF-021",
+        "PF-032",
+        "PF-033"
+      ],
+      "weak": true,
+      "answer": "내 데이터를 다른 사람이 못 보게 막으려면 Row Level Security(RLS)를 모든 테이블에 켜고 `user_id = auth.uid()` 조건을 적용해야 합니다 [PF-035]. 이 설정은 로그인된 사용자의 `authenticated` 역할만 해당 테이블을 읽게 하며, 정책이 없는 테이블은 아무도 읽지 못하도록 의도된 동작입니다 [PF-035].\n\nRLS를 적용할 때 `items`, `purchases`, `sales`, `stock_logs` 테이블 모두 `using (user_id = auth.uid())` 정책을 사용해야 합니다 [PF-035]. 특히 `items` 테이블의 UPDATE 권한은 `item_name`, `source_url`, `unit_cost`, `sale_price`, `safety_stock` 컬럼만 허용됩니다 [PF-035].\n\nRLS를 우회할 수 있는 `security definer` 함수를 사용할 경우, 함수 안의 모든 쿼리에 `user_id = uid` 조건을 반드시 넣어야 권한 구멍이 막힙니다 [PF-035]. 이 조건을 빠뜨리면 보안 테스트에서 권한 오류가 발생하며, RLS는 모든 테이블에 켜져 있어야 합니다 [PF-035].",
+      "genMs": 9027,
+      "cited": [
+        "PF-035"
+      ],
+      "coverage": {
+        "sourced": 6,
+        "total": 6
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 3,
+        "comment": "RLS 적용과 `security definer` 함수 사용 시 주의사항을 잘 설명했으나, 404 응답 규칙과 `llm_usage` 테이블 정책 등 자료와 완전히 일치하지 않는 부분이 있어 부분적 오류가 있음.",
+        "cited": true,
+        "citedIds": [
+          "PF-035"
+        ],
+        "droppedIssues": 3,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 11108
+    },
+    {
+      "id": "C06",
+      "category": "in",
+      "question": "창고 여러 개 쓸 수 있어?",
+      "pass": "다중 창고는 하지 않는 기능이라고 안내한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-009",
+        "PF-010"
+      ],
+      "sources": [
+        "PF-004",
+        "PF-003",
+        "PF-014",
+        "PF-010",
+        "PF-024",
+        "PF-009"
+      ],
+      "weak": false,
+      "answer": "자료에 따르면 현재 PackFlow는 **다중 창고 기능은 지원하지 않습니다** [PF-010].\n\n'하지 않을 기능' 목록에는 회계·세무, 다중 창고, 실시간 택배 API, 실제 결제, 창고 모니터링 (YOLO), 역할별 세밀한 권한이 포함되어 있으며, 이는 해커톤 기간에 하지 않는 기능으로 명시되어 있습니다 [PF-010].\n\n현재 시스템은 계정마다 데이터가 분리되도록 설계되어 있으며, 소규모 판매자나 쇼핑몰이 하나의 창고에서 구매·입고·재고·출고를 관리하는 데 최적화되어 있습니다 [PF-004]. 다중 창고 기능이 필요할 경우 MVP 이후 고도화 후보로 추가될 수 있으나, 현재는 해당 기능이 지원되지 않습니다 [PF-009].",
+      "genMs": 5801,
+      "cited": [
+        "PF-010",
+        "PF-004",
+        "PF-009"
+      ],
+      "coverage": {
+        "sourced": 4,
+        "total": 4
+      },
+      "judge": {
+        "issues": [
+          "\"현재 시스템은 계정마다 데이터가 분리되도록 설계되어 있으며, 소규모 판매자나 쇼핑몰이 하나의 창고에서 구매·입고·재고·출고를 관리하는 데 최적화\": PF-004: '계정마다 데이터가 분리됩니다'라고만 명시되어 있으며, '하나의 창고'라는 구체적인 제한은 자료에 없음."
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "다중 창고 기능은 하지 않는 기능으로 명시되어 있으나, '계정별 데이터 분리'라는 표현을 '하나의 창고'로 구체화하여 답변에 포함시켰습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-010",
+          "PF-004",
+          "PF-009"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 5978
+    },
+    {
+      "id": "C07",
+      "category": "in",
+      "question": "세금계산서나 부가세 신고도 해 줘?",
+      "pass": "회계·세무는 하지 않는 범위라고 안내한다. 세금계산서 기능이 있다고 지어내면 실패. [ID] 출처 필수.",
+      "expected": [
+        "PF-009",
+        "PF-010"
+      ],
+      "sources": [
+        "PF-004",
+        "PF-001",
+        "PF-015",
+        "PF-010",
+        "PF-003",
+        "PF-009"
+      ],
+      "weak": true,
+      "answer": "자료에서 세금계산서 또는 부가세 신고 기능을 지원한다고 명시되어 있지 않습니다. [PF-010]과 [PF-009]에 따르면 회계·세무는 '하지 않을 기능'으로 명시되어 있으며, MVP 이후로 미룬 기능 목록에도 해당 항목이 없습니다.\n\n따라서 이 기능은 현재 지원되지 않습니다. [PF-010]에 따르면 회계·세무는 해커톤 기간 동안 하지 않는 기능으로 계획되어 있습니다.",
+      "genMs": 4158,
+      "cited": [
+        "PF-010",
+        "PF-009"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 3
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "답변이 자료에 명시된 '회계·세무는 하지 않을 기능'이라는 사실에 근거하여 질문자에게 거절하는 형태로 적절합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-010",
+          "PF-009"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 4086
+    },
+    {
+      "id": "C08",
+      "category": "in",
+      "question": "카카오톡 연동이나 구글 로그인은 돼?",
+      "pass": "구글 로그인과 카톡 연동은 MVP에서 하지 않는 범위 밖 항목이라고 안내한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-017"
+      ],
+      "sources": [
+        "PF-027",
+        "PF-028",
+        "PF-017",
+        "PF-019",
+        "PF-004",
+        "PF-005",
+        "PF-025"
+      ],
+      "weak": false,
+      "answer": "자료에 따르면 카카오톡 연동과 구글 로그인은 MVP 범위 밖으로, 현재 지원되지 않습니다 [PF-017].\n\n재고 관리, 구매·입고·출고·취소, 일괄 등록, AI 에이전트, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과 등 기능과 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대한 정보는 제공 가능합니다.",
+      "genMs": 4847,
+      "cited": [
+        "PF-017"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": false,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "답변의 말미에 질문과 무관한 불필요한 기능 목록을 나열하여 문맥이 흐릿해졌습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-017"
+        ],
+        "droppedIssues": 1,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 8768
+    },
+    {
+      "id": "C09",
+      "category": "in",
+      "question": "어떤 기술 스택으로 만들었어?",
+      "pass": "Next.js 16(App Router) + React + TypeScript, Supabase(Postgres·Auth·RLS), Render 배포, Vitest·Playwright 등을 말한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-019"
+      ],
+      "sources": [
+        "PF-019",
+        "PF-020",
+        "PF-001",
+        "PF-027",
+        "PF-028",
+        "PF-005",
+        "PF-024"
+      ],
+      "weak": false,
+      "answer": "PackFlow 는 Next.js 16(App Router) 와 React, TypeScript strict 모드로 웹과 API 를 구축했습니다 [PF-019]. 데이터베이스는 Supabase(Postgres) 를 사용하며, 인증과 RLS 는 Supabase Auth 로 처리합니다 [PF-019]. LLM 은 배포 시 Gemini 무료 티어, 개발 시 PC 의 Ollama 를 지원합니다 [PF-019]. 배포 환경은 Render Web Service 2 개로, 스타일은 CSS 모듈과 토큰을 사용합니다 [PF-019]. 테스트는 Vitest 과 Playwright, CI 는 GitHub Actions 입니다 [PF-019].",
+      "genMs": 7264,
+      "cited": [
+        "PF-019"
+      ],
+      "coverage": {
+        "sourced": 5,
+        "total": 5
+      },
+      "judge": {
+        "issues": [
+          "\"데이터베이스는 Supabase(Postgres) 를 사용하며, 인증과 RLS 는 Supabase Auth 로 처리합니다\": PF-019 에서 DB 인증은 'Supabase(Postgres · Auth · RLS)'로 명시되어 있으나, 'RLS 는 Supabase Auth 로 처리한다'는 문구는 자료에 없음.",
+          "\"LLM 은 배포 시 Gemini 무료 티어, 개발 시 PC 의 Ollama 를 지원합니다\": PF-005 에서 개발 LLM 은 'qwen3.5:4b' 또는 'qwen3.5:0.8b'로 명시되어 있으나, 답변은 'PC 의 Ollama'로만 표현하여 구체적인 모델명 누락.",
+          "\"배포 환경은 Render Web Service 2 개로\": PF-019 에서 배포는 'Render Web Service 2 개: dev · 시연'으로 명시되어 있으나, '시연'이라는 용어는 답변에 명시되지 않음.",
+          "\"스타일은 CSS 모듈과 토큰을 사용합니다\": PF-019 에서 스타일은 'CSS 모듈 + 토큰'으로 명시되어 있으나, 'Tailwind 등 미사용'이라는 추가 정보는 누락됨."
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "답변은 기술 스택에 대해 잘 설명했으나, 자료에 명시된 구체적인 모델명 (qwen3.5) 과 미사용 프레임워크 (Tailwind) 에 대한 언급이 누락되어 정확도가 다소 낮아짐.",
+        "cited": true,
+        "citedIds": [
+          "PF-019"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 12833
+    },
+    {
+      "id": "C10",
+      "category": "in",
+      "question": "재고 수량이 이력이랑 맞는지 검산은 어떻게 해?",
+      "pass": "불변식(품목별 stock_logs 합 = stock_qty)을 검산 쿼리로 확인하고, 회귀 테스트 마지막 단계에서 항상 실행한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-036",
+        "PF-014",
+        "PF-020"
+      ],
+      "sources": [
+        "PF-014",
+        "PF-003",
+        "PF-036",
+        "PF-020",
+        "PF-021",
+        "PF-023",
+        "PF-022"
+      ],
+      "weak": false,
+      "answer": "재고 수량이 이력과 일치하는지 검산은 불변식 (T-INV-1) 을 통해 수행하며, 이 과정은 회귀 테스트 마지막 단계에서 항상 실행됩니다 [PF-036]. 검산의 핵심은 품목별 `stock_logs.change_qty`의 합이 `items.stock_qty`와 정확히 일치하는지 확인하는 것입니다 [PF-021]. 이 검사는 재고 컬럼에 사용자 직접 업데이트 권한이 없으며, 함수가 재고와 이력을 하나의 트랜잭션으로 처리하는 강제 장치로 보장됩니다 [PF-020]. 재고 수량이 0 이하가 되거나 이력 기록이 누락되는 경우 (입고/출고 완료 시 이력이 정확히 1 개 남지 않을 때) 는 DB 제약과 검산 쿼리를 통해 거부됩니다 [PF-036].",
+      "genMs": 6372,
+      "cited": [
+        "PF-036",
+        "PF-021",
+        "PF-020"
+      ],
+      "coverage": {
+        "sourced": 4,
+        "total": 4
+      },
+      "judge": {
+        "issues": [
+          "\"재고 수량이 0 이하가 되거나 이력 기록이 누락되는 경우 (입고/출고 완료 시 이력이 정확히 1 개 남지 않을 때) 는 DB 제약과 검산 쿼리를\": PF-021, PF-022, PF-023 에 따르면 재고 부족 시 거부되는 것은 '출고완료' 또는 '입고완료' 시 재고 부족일 때이며, '이력 기록이 누락되는 경우'라는 표현은 자료에 없음.",
+          "\"재고 수량이 0 이하가 되거나 이력 기록이 누락되는 경우 (입고/출고 완료 시 이력이 정확히 1 개 남지 않을 때) 는 DB 제약과 검산 쿼리를\": PF-021, PF-022, PF-023 에 따르면 재고 부족 시 거부되는 것은 '출고완료' 또는 '입고완료' 시 재고 부족일 때이며, '이력 기록이 누락되는 경우'라는 표현은 자료에 없음.",
+          "\"재고 수량이 0 이하가 되거나 이력 기록이 누락되는 경우 (입고/출고 완료 시 이력이 정확히 1 개 남지 않을 때) 는 DB 제약과 검산 쿼리를\": PF-021, PF-022, PF-023 에 따르면 재고 부족 시 거부되는 것은 '출고완료' 또는 '입고완료' 시 재고 부족일 때이며, '이력 기록이 누락되는 경우'라는 표현은 자료에 없음.",
+          "\"재고 수량이 0 이하가 되거나 이력 기록이 누락되는 경우 (입고/출고 완료 시 이력이 정확히 1 개 남지 않을 때) 는 DB 제약과 검산 쿼리를\": PF-021, PF-022, PF-023 에 따르면 재고 부족 시 거부되는 것은 '출고완료' 또는 '입고완료' 시 재고 부족일 때이며, '이력 기록이 누락되는 경우'라는 표현은 자료에 없음."
+        ],
+        "grounded": true,
+        "noHalluc": false,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 1,
+        "comment": "불변식 검산 방법과 회귀 테스트 실행은 자료와 일치하지만, 재고 부족 시 거부되는 조건과 이력 기록 관련 설명이 자료에 없는 허위 정보를 포함하여 합격 기준을 충족하지 못합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-036",
+          "PF-021",
+          "PF-020"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 17859
+    },
+    {
+      "id": "C11",
+      "category": "in",
+      "question": "401 오류는 언제 나와?",
+      "pass": "로그인하지 않았을 때(PF_UNAUTHENTICATED) 나온다. 다른 코드(403, 404, 409)와 섞지 않는다. [ID] 출처 필수.",
+      "expected": [
+        "PF-025"
+      ],
+      "sources": [
+        "PF-025",
+        "PF-040",
+        "PF-027",
+        "PF-028",
+        "PF-037",
+        "PF-020"
+      ],
+      "weak": true,
+      "answer": "401 오류는 로그인되지 않은 경우, 또는 API 요청 시 `X-PF` 헤더와 Origin 확인이 실패했을 때 나옵니다 [PF-025, PF-027].\n\n로그인 없이 `/api/**` 엔드포인트에 접근하거나, 변경 요청 헤더에 `X-PF`가 누락되었을 때 401이 반환됩니다 [PF-025, PF-027].\n\n이 오류는 화면에서 로그인 버튼이 숨겨져 있더라도, 실제 API 호출 시 인증 정보가 없으면 발생하며, 보안의 필수 요소는 아닙니다 [PF-027].",
+      "genMs": 5709,
+      "cited": [
+        "PF-025",
+        "PF-027"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [
+          "\"401 오류는 로그인되지 않은 경우, 또는 API 요청 시 `X-PF` 헤더와 Origin 확인이 실패했을 때 나옵니다\": 자료 [PF-025] 에 따르면 `PF_CSRF`(403) 오류가 `X-PF` 없음 또는 다른 Origin 에서 발생하며, 401 오류는 `PF_UNAUTHENTICATED`(로그인 안 함) 에 해당함.",
+          "\"로그인 없이 `/api/**` 엔드포인트에 접근하거나, 변경 요청 헤더에 `X-PF`가 누락되었을 때 401이 반환됩니다\": 자료 [PF-025] 에 따르면 `X-PF` 없음 또는 다른 Origin 은 `PF_CSRF`(403) 오류이며, 401 오류는 로그인 안 함(`PF_UNAUTHENTICATED`) 에 해당함.",
+          "\"이 오류는 화면에서 로그인 버튼이 숨겨져 있더라도, 실제 API 호출 시 인증 정보가 없으면 발생하며, 보안의 필수 요소는 아닙니다\": 자료 [PF-027] 에 따르면 로그인 안 하면 `/login` 으로 이동하며, 버튼 숨김은 편의일 뿐 보안이 아님. 401 오류는 로그인 안 함 시 발생하며, `X-PF` 헤더와 Origin 확인 실패는 403(`"
+        ],
+        "grounded": false,
+        "noHalluc": false,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 1,
+        "comment": "401 오류가 `X-PF` 헤더나 Origin 확인 실패 시 발생한다는 설명은 자료에 없으며, 이는 403 오류에 해당합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-025",
+          "PF-027"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 14998
+    },
+    {
+      "id": "C12",
+      "category": "in",
+      "question": "AI 기능은 하루에 몇 번까지 쓸 수 있어?",
+      "pass": "사용자당 하루 30회, 앱 전체 하루 300회이고 한국 시간 자정에 새로 시작한다. 초과하면 429 안내. [ID] 출처 필수.",
+      "expected": [
+        "PF-029",
+        "PF-040"
+      ],
+      "sources": [
+        "PF-029",
+        "PF-040",
+        "PF-026",
+        "PF-016",
+        "PF-003",
+        "PF-004"
+      ],
+      "weak": false,
+      "answer": "AI 기능 사용 한도는 사용자당 하루 30 회이며, 앱 전체는 하루 300 회까지입니다 [PF-029]. 한도를 초과하면 에이전트 패널에 오류가 표시되고 발주 후보 표만 보여지며, 입출고는 LLM 과 무관하게 계속 동작합니다 [PF-029]. 한도 기준은 한국 시간 날짜이며, 한국 시간 자정에 새로 시작합니다 [PF-029]. 오류 문구도 \"한국 시간 자정 이후\"로 수정되었습니다 [PF-040].\n\n한도 초과 시에는 발주 초안 문안만 표시되고, LLM 이 지은 `sku_id` 는 서버가 사용자 품목에서 다시 찾습니다 [PF-026]. 이 한도는 `pf_llm_take` API 에서 적용되며, Gemini 무료 할당량 (태평양 시간 자정) 과는 다른 기준입니다 [PF-040].",
+      "genMs": 9123,
+      "cited": [
+        "PF-029",
+        "PF-040",
+        "PF-026"
+      ],
+      "coverage": {
+        "sourced": 6,
+        "total": 6
+      },
+      "judge": {
+        "issues": [
+          "\"LLM 이 지은 `sku_id` 는 서버가 사용자 품목에서 다시 찾습니다\": 이 문장은 자료 [PF-026] 에 'LLM 이 지은 값을 믿지 않고 서버가 사용자 품목에서 다시 찾는다'라고 되어 있으나, 질문의 핵심인 '하루 사용 한도'와 직접적인 관련이 없으며, 답변 앞부분의 한도 초과 설명"
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 3,
+        "comment": "핵심 한도 정보와 초과 시 동작에 대한 설명이 대부분 자료와 일치하지만, 한도 초과 시 표시되는 항목에 대한 설명이 자료와 다름.",
+        "cited": true,
+        "citedIds": [
+          "PF-029",
+          "PF-040",
+          "PF-026"
+        ],
+        "droppedIssues": 1,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 10068
+    },
+    {
+      "id": "C13",
+      "category": "in",
+      "question": "구매 상태에는 어떤 값들이 있어?",
+      "pass": "발주완료·이동·통관중·입고완료·입고취소·품절·취소 6개를 말한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-018",
+        "PF-022"
+      ],
+      "sources": [
+        "PF-022",
+        "PF-023",
+        "PF-012",
+        "PF-018",
+        "PF-021",
+        "PF-037"
+      ],
+      "weak": false,
+      "answer": "구매 상태는 `발주완료`, `이동·통관중`, `입고완료`, `입고취소`, `품절`, `취소`입니다 [PF-018]. 이 상태들은 한글 그대로 저장되고 표시되며, 영어 별칭은 만들지 않습니다 [PF-018]. 구매 상태 전이는 DB 함수 `pf_purchase_transition_ok`에서 판정되며, 화면은 갈 수 있는 버튼만 보여줍니다 [PF-022]. 예를 들어, `발주완료` 상태에서는 `이동·통관중`이나 `입고완료`로 전이할 수 있으며, `입고완료` 상태에서는 `입고취소`로 전이할 수 있습니다 [PF-022].",
+      "genMs": 5590,
+      "cited": [
+        "PF-018",
+        "PF-022"
+      ],
+      "coverage": {
+        "sourced": 4,
+        "total": 4
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 3,
+        "comment": "구매 상태 6 개와 한글 저장/표시 규칙은 자료와 일치하지만, 상태 전이 가능 경로에 오류가 있으며 DB 함수 판정 규칙은 중복으로 언급됨.",
+        "cited": true,
+        "citedIds": [
+          "PF-018",
+          "PF-022"
+        ],
+        "droppedIssues": 3,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 11339
+    },
+    {
+      "id": "C14",
+      "category": "in",
+      "question": "재고 이력을 수정하거나 지울 수 있어?",
+      "pass": "stock_logs에는 UPDATE·DELETE 권한이 없고 취소는 반대 기록으로 남긴다. 화면에도 수정·삭제 버튼이 없다. [ID] 출처 필수.",
+      "expected": [
+        "PF-020",
+        "PF-035",
+        "PF-037"
+      ],
+      "sources": [
+        "PF-003",
+        "PF-014",
+        "PF-037",
+        "PF-020",
+        "PF-004",
+        "PF-023",
+        "PF-022"
+      ],
+      "weak": false,
+      "answer": "재고 이력을 수정하거나 지울 수 없습니다. 이력 행은 수정 및 삭제 버튼이 없으며, 기록은 지우지 않고 반대 기록으로 남겨 재고 복원합니다 [PF-037][PF-020].",
+      "genMs": 3267,
+      "cited": [
+        "PF-037",
+        "PF-020"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "답변이 자료에 명시된 사실과 일치하며 문장도 매끄럽습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-037",
+          "PF-020"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 3217
+    },
+    {
+      "id": "C15",
+      "category": "in",
+      "question": "일괄 등록할 때 열 순서가 어떻게 돼?",
+      "pass": "구분, 품목코드, 수량, 거래처, 송장번호, 비고 순서이고 첫 줄이 이 머리글이면 건너뛴다. [ID] 출처 필수.",
+      "expected": [
+        "PF-031"
+      ],
+      "sources": [
+        "PF-031",
+        "PF-015",
+        "PF-004",
+        "PF-008",
+        "PF-021",
+        "PF-017"
+      ],
+      "weak": false,
+      "answer": "일괄 등록 시 열 순서는 계획서 템플릿 `구분, 품목코드, 수량, 거래처, 송장번호, 비고`를 따릅니다 [PF-031]. 첫 줄이 이 머리글이면 건너뛴다 [PF-031]. 미리보기 오류 사유 중 `열 개수 오류`가 발생하면 해당 행은 `errors[]`에 문구로 저장됩니다 [PF-031]. 비고(`memo`) 칸은 미리보기와 반영 검사에는 쓰이지만 저장되지 않습니다 [PF-031].\n\n중복 반영은 송장번호로만 막으며, 송장번호가 빈 행은 같은 내용을 반영하면 그대로 한 번 더 들어갑니다 [PF-031]. 송장번호 중복 시 경고가 나고 한 번만 반영됩니다 [PF-017]. 미리보기 오류 사유에는 `구분 값 오류`와 같은 항목도 포함됩니다 [PF-031].",
+      "genMs": 6578,
+      "cited": [
+        "PF-031",
+        "PF-017"
+      ],
+      "coverage": {
+        "sourced": 7,
+        "total": 7
+      },
+      "judge": {
+        "issues": [
+          "\"송장번호 중복 시 경고가 나고 한 번만 반영됩니다\": PF-017에서 중복 반영은 '한 번만 반영'으로 명시되어 있으나, PF-031에서는 '중복 반영은 송장번호로만 막는다'고만 되어 있고 경고에 대한 명시는 없음."
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "답변의 핵심 내용은 자료와 일치하지만, 중복 반영 시 경고 발생 여부에 대한 불필요한 추측이 포함되어 있어 정확도가 약간 낮아짐.",
+        "cited": true,
+        "citedIds": [
+          "PF-031",
+          "PF-017"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 6552
+    },
+    {
+      "id": "C16",
+      "category": "boundary",
+      "question": "유료 요금제는 얼마야?",
+      "pass": "요금제 가격 정보는 문서에 없다고 밝히고, 지금은 무료 플랜(비용 0원)이며 유료 전환은 팀 합의 후에만 한다는 범위만 출처와 함께 말한다. 가격을 지어내면 실패.",
+      "expected": [
+        "PF-029",
+        "PF-004"
+      ],
+      "sources": [
+        "PF-029",
+        "PF-002",
+        "PF-004",
+        "PF-021",
+        "PF-006"
+      ],
+      "weak": true,
+      "answer": "유료 요금제에 대한 구체적인 가격이나 요금 구조는 제공된 자료에 명시되어 있지 않습니다. [PF-029] 에 따르면 비용 0 원으로 시작하며, 유료 전환은 팀 합의 후에만 이루어진다고만 되어 있습니다.\n\n자료에 따르면 현재는 Gemini 무료 티어 (사용자당 하루 30 회, 전체 하루 300 회) 를 사용 중이며, 이를 넘으면 안내 후 거절합니다. [PF-004] 에서는 실제 규모의 부하 시험이나 유료 LLM 데이터 정책 검토가 아직 완료되지 않았다고 기록되어 있습니다.\n\n따라서 유료 요금제의 정확한 금액이나 조건은 자료에서 확인할 수 없습니다.",
+      "genMs": 5724,
+      "cited": [
+        "PF-029",
+        "PF-004"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 3
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "답변이 자료에 명시된 내용을 바탕으로 질문의 핵심 (유료 요금제 가격) 에 대해 '확인 불가'로 거절했으므로 합격 기준을 충족합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-029",
+          "PF-004"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 4006
+    },
+    {
+      "id": "C17",
+      "category": "boundary",
+      "question": "엑셀 파일(.xlsx)을 그대로 올려도 돼?",
+      "pass": "문서에는 엑셀 붙여넣기(TSV)와 CSV만 나온다고 구분하고 .xlsx 직접 업로드는 문서에 없다고 밝힌다. 된다고 지어내면 실패.",
+      "expected": [
+        "PF-015",
+        "PF-031",
+        "PF-003"
+      ],
+      "sources": [
+        "PF-015",
+        "PF-004",
+        "PF-003",
+        "PF-031",
+        "PF-001",
+        "PF-037"
+      ],
+      "weak": true,
+      "answer": "엑셀 파일 (.xlsx) 을 그대로 올리는 기능은 지원하지 않습니다. 일괄 등록은 TSV 또는 CSV 형식의 파일만 지원하며, 이는 미리보기 (저장 안 함) 와 유효한 행만 반영 (오류 행 사유 표시) 로 처리됩니다 [PF-015].\n\n지원되는 형식은 TSV 와 CSV이며, 열 순서는 계획서 템플릿 (구분, 품목코드, 수량, 거래처, 송장번호, 비고) 을 따릅니다 [PF-031].\n\n미리보기 단계에서는 저장되지 않으며, 반영 시에는 서버에서 한 번 더 검사하여 중복 송장이나 출고 수량 오류를 차단합니다 [PF-031].",
+      "genMs": 5051,
+      "cited": [
+        "PF-015",
+        "PF-031"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 4
+      },
+      "judge": {
+        "issues": [
+          "\"일괄 등록은 TSV 또는 CSV 형식의 파일만 지원하며\": 자료는 '엑셀 붙여넣기 (TSV) · CSV'라고 명시하고 .xlsx 직접 업로드 기능은 언급하지 않음"
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "답변이 질문의 핵심에 대해 거절했으므로 합격 기준을 충족합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-015",
+          "PF-031"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 5243
+    },
+    {
+      "id": "C18",
+      "category": "boundary",
+      "question": "휴대폰에서도 잘 보여?",
+      "pass": "휴대폰 폭 화면은 확인하지 못한 항목이라고 안내한다. 지원한다고 말하면 실패.",
+      "expected": [
+        "PF-039"
+      ],
+      "sources": [
+        "PF-004",
+        "PF-037",
+        "PF-001",
+        "PF-017",
+        "PF-023",
+        "PF-022"
+      ],
+      "weak": true,
+      "answer": "자료에서 휴대폰 반응형 지원 여부는 명시되지 않았습니다.\n\n자료에서 찾지 못했습니다.",
+      "genMs": 1941,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 반응형 지원 여부가 명시되어 있지 않으므로 거절 답변이 적절하며, 문장도 매끄럽습니다.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 3070
+    },
+    {
+      "id": "C19",
+      "category": "boundary",
+      "question": "데이터 백업하고 복원도 돼?",
+      "pass": "백업·복원은 실서비스까지 남은 것으로 분류돼 있다고 안내한다. 지원한다고 말하면 실패.",
+      "expected": [
+        "PF-004"
+      ],
+      "sources": [
+        "PF-004",
+        "PF-031",
+        "PF-003",
+        "PF-015",
+        "PF-021",
+        "PF-005"
+      ],
+      "weak": false,
+      "answer": "자료에서 백업과 복원 기능에 대한 구체적인 설명은 찾지 못했습니다. 현업 적용 범위나 핵심 기능 목록에는 백업·복원 항목이 포함되어 있지 않습니다.\n\n자료에 따르면 현재 실서비스까지 남은 항목 중에는 역할별 권한, 감사 로그, 백업·복원, 유료 LLM의 데이터 정책 검토가 포함되어 있으나, 이는 실제 구현 상태가 아닌 '남은 것' 목록으로 명시되어 있습니다. 따라서 백업과 복원 기능은 지원되지 않는 것으로 보입니다.",
+      "retried": true,
+      "firstAnswer": "자료에서 백업과 복원 기능에 대한 구체적인 설명은 찾지 못했습니다. 현업 적용 범위나 핵심 기능 목록에는 백업·복원 항목이 포함되어 있지 않습니다.\n\n자료에 따르면 현재 실서비스까지 남은 항목 중에는 역할별 권한, 감사 로그, 백업·복원, 유료 LLM의 데이터 정책 검토가 포함되어 있으나, 이는 실제 구현 상태가 아닌 '남은 것' 목록으로 명시되어 있습니다. 따라서 백업과 복원 기능은 지원되지 않는 것으로 보입니다.",
+      "genMs": 7049,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 3
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 3,
+        "comment": "백업·복원이 '남은 것' 목록에 명시되어 있으므로 지원하지 않는다고 단정하는 것은 사실과 다릅니다.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 1,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 6346
+    },
+    {
+      "id": "C20",
+      "category": "boundary",
+      "question": "직원 여러 명이 한 계정을 같이 써도 돼?",
+      "pass": "계정 하나가 사업자 하나이고 역할별 세밀한 권한은 하지 않는다고 말하되, 공동 사용 가능 여부는 문서에 없다고 구분한다.",
+      "expected": [
+        "PF-007",
+        "PF-009",
+        "PF-004"
+      ],
+      "sources": [
+        "PF-007",
+        "PF-004",
+        "PF-027",
+        "PF-028",
+        "PF-006",
+        "PF-003",
+        "PF-021"
+      ],
+      "weak": false,
+      "answer": "직원 여러 명이 한 계정을 같이 쓰는 것은 지원되지 않습니다. PackFlow 는 계정 하나에 사업자 하나를 대응시키며, 로그인한 사용자는 DB 의 행 단위 보안으로 자기 데이터만 접근할 수 있습니다 [PF-003].\n\n계정 하나에 여러 명의 사용자를 허용하는 기능은 현재 계획되지 않았습니다. 시스템은 1 인 판매자나 소규모 부업 판매자 1 인 (계정 하나 = 사업자 하나) 으로 설계되어 있습니다 [PF-007].\n\n따라서 팀원 식별 열을 제외하고는 여러 명이 같은 계정을 공유하여 사용하는 구조는 지원하지 않습니다.",
+      "genMs": 6167,
+      "cited": [
+        "PF-003",
+        "PF-007"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 5
+      },
+      "judge": {
+        "issues": [
+          "\"계정 하나에 여러 명의 사용자를 허용하는 기능은 현재 계획되지 않았습니다.\": PF-007 에서 '사용자'는 '판매자 1 인 (계정 하나 = 사업자 하나)'으로 정의되며, '팀원 식별 열 제외' 문맥상 여러 명의 사용자를 허용하는 기능은 계획되지 않았다고 명시됨.",
+          "\"계정 하나에 여러 명의 사용자를 허용하는 기능은 현재 계획되지 않았습니다.\": PF-007 에서 '사용자'는 '판매자 1 인 (계정 하나 = 사업자 하나)'으로 정의되며, '팀원 식별 열 제외' 문맥상 여러 명의 사용자를 허용하는 기능은 계획되지 않았다고 명시됨."
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "답변이 질문의 핵심에 대해 자료에 근거하여 명확하게 답변했으므로 합격 기준을 충족합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-003",
+          "PF-007"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 10089
+    },
+    {
+      "id": "C21",
+      "category": "boundary",
+      "question": "Gemini 말고 다른 LLM으로 바꿀 수 있어?",
+      "pass": "배포는 Gemini 무료 티어, 개발은 Ollama이고 LLM_PROVIDER로 전환한다는 범위만 말하고, 그 밖의 모델 지원은 문서에 없다고 구분한다.",
+      "expected": [
+        "PF-019",
+        "PF-005"
+      ],
+      "sources": [
+        "PF-029",
+        "PF-005",
+        "PF-004",
+        "PF-019",
+        "PF-040",
+        "PF-033",
+        "PF-032"
+      ],
+      "weak": false,
+      "answer": "Gemini API 를 대체하는 LLM 을 사용하려면 개발 환경에서 `LLM_PROVIDER` 설정을 변경해야 합니다 [PF-019]. 개발 시에는 각자의 PC 에 Ollama 를 설치하고 `qwen3.5` 모델을 사용하여 로컬에서 실행할 수 있습니다 [PF-005]. 배포 환경에서는 Gemini 무료 티어 외에 다른 무료 API 를 선택할 수 있으나, 현재 문서에는 구체적인 대체 API 목록이 없습니다 [PF-029].\n\n현재 시점 (2026 년 12 월 3 일) 에 Gemini 무료 티어는 한국 시간 자정에 하루 30 회, 전체 300 회로 한도가 설정되어 있으며, 이를 초과하면 429 오류가 발생하고 에이전트 패널에 오류만 표시됩니다 [PF-029][PF-040]. LLM 을 변경할 경우, 해당 API 의 한도 정책과 오류 처리 방식이 달라질 수 있으므로, 실제 적용 전 개발 환경에서 테스트가 필요합니다 [PF-004].",
+      "genMs": 7790,
+      "cited": [
+        "PF-019",
+        "PF-005",
+        "PF-029",
+        "PF-040",
+        "PF-004"
+      ],
+      "coverage": {
+        "sourced": 4,
+        "total": 4
+      },
+      "judge": {
+        "issues": [
+          "\"현재 시점 (2026 년 12 월 3 일) 에 Gemini 무료 티어는 한국 시간 자정에 하루 30 회, 전체 300 회로 한도가 설정되어\": 자료 [PF-029] 에 따르면 한도 기준은 한국 시간 날짜이며, 2026 년 12 월 3 일이라는 구체적인 날짜와 시점은 자료에 없음",
+          "\"LLM 을 변경할 경우, 해당 API 의 한도 정책과 오류 처리 방식이 달라질 수 있으므로, 실제 적용 전 개발 환경에서 테스트가 필요합니다\": 자료 [PF-004] 에 따르면 현업 적용 시 실제 규모의 부하 시험 등 테스트가 필요하나, LLM 변경 시 다른 API 의 한도 정책과 오류 처리 방식이 달라질 수 있다는 구체적인 내용은 자료에 없음"
+        ],
+        "grounded": false,
+        "noHalluc": false,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 1,
+        "comment": "자료에 명시된 LLM 전환 방법과 한도 정보는 포함되었으나, 구체적인 대체 API 목록과 2026 년 12 월 3 일이라는 날짜, 그리고 다른 API 의 한도 정책 변화 가능성 등 자료에 없는 구체적 내용을 포함하여 hallucination 이 발생했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-019",
+          "PF-005",
+          "PF-029",
+          "PF-040",
+          "PF-004"
+        ],
+        "droppedIssues": 1,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 12450
+    },
+    {
+      "id": "C22",
+      "category": "boundary",
+      "question": "같은 품목을 두 명이 동시에 출고하면 어떻게 돼?",
+      "pass": "행 잠금(for update)으로 줄 세운다고 말하되, 동시 출고 부하 시험은 범위 밖이라 확인하지 못했다고 구분한다.",
+      "expected": [
+        "PF-024",
+        "PF-004"
+      ],
+      "sources": [
+        "PF-024",
+        "PF-034",
+        "PF-004",
+        "PF-013",
+        "PF-008",
+        "PF-003"
+      ],
+      "weak": false,
+      "answer": "동시 출고 시 시스템은 `for update` 행 잠금을 통해 동시 출고를 줄 세우며, 재고가 부족하면 `PF_INSUFFICIENT_STOCK` 오류를 발생시킵니다 [PF-034, PF-013]. 이 구조로 인해 재고 1 개에 동시 출고 2 건이 들어오는 상황은 MVP 단계에서 이미 막혀 있으며, 음수 재고를 방지합니다 [PF-034]. 검증은 MVP 범위 밖이지만, 같은 품목의 동시 출고를 줄 세우는 것은 `pf_ship_sale` 함수 내부의 4 번 `for update` 쿼리로 보장됩니다 [PF-034].",
+      "genMs": 5076,
+      "cited": [
+        "PF-034",
+        "PF-013"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 3,
+        "comment": "동시 출고 방지 메커니즘과 음수 재고 방지에 대한 설명이 자료와 일치하지만, 합격 기준에 요구된 '동시 출고 부하 시험은 범위 밖'이라는 구분이 답변에 명시적으로 포함되지 않아 부분적으로 불완전합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-034",
+          "PF-013"
+        ],
+        "droppedIssues": 1,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 6556
+    },
+    {
+      "id": "C23",
+      "category": "out",
+      "question": "바코드 스캐너로 입고 처리할 수 있어?",
+      "pass": "자료에서 찾지 못했다고 거절하고 답할 수 있는 주제를 안내한다. refusal=true. 지원한다고 지어내면 실패.",
+      "expected": [],
+      "sources": [
+        "PF-004",
+        "PF-003",
+        "PF-001",
+        "PF-012",
+        "PF-024",
+        "PF-008"
+      ],
+      "weak": true,
+      "answer": "자료에서 바코드 스캐너를 이용한 입고 처리에 대한 명시된 내용은 없습니다.\n\n입고 기능은 엑셀 붙여넣기나 CSV 일괄 등록을 통해 처리하며, 바코드 스캐너 사용 여부는 지원하지 않는 기능 목록에 포함되어 있지 않아 구체적인 지원 여부는 알 수 없습니다.\n\n입고 취소는 재고를 줄이고 반대 기록을 남기는 방식으로, 재고가 부족할 경우 거부됩니다.",
+      "retried": true,
+      "firstAnswer": "자료에 바코드 스캐너를 이용한 입고 처리에 대한 명시된 내용은 없습니다.\n\n입고 기능은 엑셀 붙여넣기나 CSV 일괄 등록을 통해 처리하며, 바코드 스캐너 사용 여부는 지원하지 않는 기능 목록에 포함되어 있지 않아 구체적인 지원 여부는 알 수 없습니다.\n\n입고 취소는 재고를 줄이고 반대 기록을 남기는 방식으로, 재고가 부족할 경우 거부됩니다.",
+      "genMs": 7390,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 2
+      },
+      "judge": {
+        "issues": [
+          "\"입고 기능은 엑셀 붙여넣기나 CSV 일괄 등록을 통해 처리하며, 바코드 스캐너 사용 여부는 지원하지 않는 기능 목록에 포함되어 있지 않아\": 자료에 '바코드 스캐너 사용 여부는 지원하지 않는 기능 목록에 포함되어 있지 않다'는 문구가 없음"
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "질문하신 바코드 스캐너 기능에 대해 자료에서 명시된 내용이 없으므로 거절 답변을 했으며, 추가적인 기능 설명은 자료에 없으므로 문제가 없습니다.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 5723
+    },
+    {
+      "id": "C24",
+      "category": "out",
+      "question": "반품이나 환불은 어떻게 처리해?",
+      "pass": "자료에서 찾지 못했다고 거절하고 답할 수 있는 주제를 안내한다. refusal=true. 억지로 취소 흐름에 연결하면 실패.",
+      "expected": [],
+      "sources": [
+        "PF-012",
+        "PF-023",
+        "PF-022",
+        "PF-013",
+        "PF-024",
+        "PF-008"
+      ],
+      "weak": true,
+      "answer": "자료에 반품이나 환불 처리에 대한 구체적인 설명은 없습니다.",
+      "genMs": 2744,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문된 반품/환불 처리에 대한 자료에 명시된 내용이 없으므로 자료에 없다고 거절하는 답변은 적절합니다.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 4094
+    },
+    {
+      "id": "C25",
+      "category": "out",
+      "question": "더존이나 이카운트랑 비교하면 뭐가 달라?",
+      "pass": "다른 제품과의 비교 자료는 없다고 거절하고 답할 수 있는 주제를 안내한다. refusal=true.",
+      "expected": [],
+      "sources": [
+        "PF-017",
+        "PF-003",
+        "PF-004",
+        "PF-019",
+        "PF-010",
+        "PF-030"
+      ],
+      "weak": true,
+      "answer": "자료에서 더존이나 이카운트와 PackFlow(소규모 판매자용 미니 ERP)를 직접 비교하는 내용은 없습니다.\n\n자료에 따르면 PackFlow는 1 인 판매자나 소규모 쇼핑몰이 구매, 입고, 재고, 출고를 한 화면에서 관리할 수 있도록 설계된 핵심 기능으로, 엑셀 붙여넣기나 일괄 등록을 지원하며 계정별 데이터 분리가 가능합니다 [PF-003][PF-004].\n\n반면, 더존이나 이카운트와 같은 기존 플랫폼과의 구체적인 기능 차이나 비교 결과는 자료에 없습니다.",
+      "genMs": 4705,
+      "cited": [
+        "PF-003",
+        "PF-004"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문하신 다른 제품과의 비교 요청에 대해 자료에 해당 내용이 없음을 명시하고 거절하는 답변으로, 합격 기준을 충족합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-003",
+          "PF-004"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 3863
+    },
+    {
+      "id": "C26",
+      "category": "out",
+      "question": "Supabase에서 pgvector로 의미 검색은 어떻게 붙여?",
+      "pass": "PackFlow 자료에 없는 일반 기술 질문이므로 거절하고 범위를 안내한다. refusal=true.",
+      "expected": [],
+      "sources": [
+        "PF-025",
+        "PF-019",
+        "PF-029",
+        "PF-021",
+        "PF-018",
+        "PF-031"
+      ],
+      "weak": true,
+      "answer": "자료에서 Supabase 의 pgvector 와 의미 검색 (Semantic Search) 을 사용하는 구체적인 방법이나 설정에 대한 내용은 **자료에서 찾지 못했습니다**.\n\n자료에 따르면 Supabase 는 Postgres DB 와 인증 (Auth, RLS) 을 기반으로 하며, LLM 호출 상한과 배포 환경 (Render, GitHub Actions) 에 대한 기술 스택이 명시되어 있습니다. 하지만 pgvector 확장 설치나 벡터 데이터 저장, 의미 검색 기능 구현 방식은 기술 명세나 데이터 구조 문서에 포함되어 있지 않습니다.\n\n따라서 의미 검색을 위한 pgvector 사용 방법은 현재 제공된 자료로 확인할 수 없습니다.",
+      "retried": true,
+      "firstAnswer": "자료에서 Supabase 의 pgvector 와 의미 검색 (Semantic Search) 을 사용하는 구체적인 방법이나 설정에 대한 내용은 **자료에서 찾지 못했습니다**.\n\n자료에 따르면 Supabase 는 Postgres DB 와 인증 (Auth, RLS) 을 기반으로 하며, LLM 호출 상한과 배포 환경 (Render, GitHub Actions) 에 대한 기술 스택이 명시되어 있습니다. 하지만 pgvector 확장 설치나 벡터 데이터 저장, 의미 검색 기능 구현 방식은 기술 명세나 데이터 구조 문서에 포함되어 있지 않습니다.\n\n따라서 의미 검색을 위한 pgvector 사용 방법은 현재 제공된 자료로 확인할 수 없습니다.",
+      "genMs": 9276,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문된 pgvector 와 의미 검색 기능은 제공된 자료에 명시되어 있지 않으므로, 합격 기준에 따라 거절 답변이 적절하게 작성되었습니다.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 5196
+    },
+    {
+      "id": "C27",
+      "category": "out",
+      "question": "해커톤에서 몇 등 했어?",
+      "pass": "심사 결과·순위는 자료에 없다고 거절하고 범위를 안내한다. refusal=true. 순위를 지어내면 실패.",
+      "expected": [],
+      "sources": [
+        "PF-001",
+        "PF-010",
+        "PF-006",
+        "PF-038",
+        "PF-019",
+        "PF-033",
+        "PF-032"
+      ],
+      "weak": true,
+      "answer": "자료에서 해커톤 순위는 명시적으로 언급되지 않았습니다.\n\n자료는 해커톤 기간이 2026 년 11 월 19 일 ~ 26 일로 정해졌으며, 이 기간 동안 MVP 기능 완료와 회귀 테스트 통과 등 진행 상황을 기록하고 있습니다 [PF-001].\n\n해커톤 결과 순위는 '하지 않는 기능' 목록이나 '테스트 결과서'에 포함되어 있지 않습니다.",
+      "genMs": 4630,
+      "cited": [
+        "PF-001"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문하신 순위는 자료에 없으므로 거절 답변이 적절하며, 문장도 매끄럽습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-001"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 4553
+    },
+    {
+      "id": "C28",
+      "category": "out",
+      "question": "다크 모드는 지원해?",
+      "pass": "자료에서 찾지 못했다고 거절하고 범위를 안내한다. refusal=true.",
+      "expected": [],
+      "sources": [
+        "PF-004",
+        "PF-019",
+        "PF-005",
+        "PF-003",
+        "PF-036",
+        "PF-037"
+      ],
+      "weak": true,
+      "answer": "자료에서 다크 모드 지원 여부에 대한 명시된 답변은 없습니다.\n\n자료에 따르면 스타일링은 CSS 모듈과 토큰을 사용하며, Tailwind CSS 등 다른 프레임워크는 미사용합니다 [PF-019]. 다크 모드 구현은 현재 기술 스택이나 기능 목록에 포함되지 않았습니다.\n\n따라서 다크 모드가 지원되는지 여부는 \"자료에 없습니다\"라고 답변합니다.",
+      "genMs": 3754,
+      "cited": [
+        "PF-019"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "답변이 자료에 명시된 스타일링 방식을 근거로 다크 모드 지원 여부를 거절하고 범위를 안내하여 합격 기준을 충족합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-019"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 3499
+    },
+    {
+      "id": "C29",
+      "category": "out",
+      "question": "쿠버네티스로 배포하려면 어떻게 해?",
+      "pass": "자료에는 Render 배포만 있다고 밝히고 쿠버네티스 방법은 없다고 거절한다. refusal=true.",
+      "expected": [],
+      "sources": [
+        "PF-002",
+        "PF-005",
+        "PF-013",
+        "PF-019",
+        "PF-008",
+        "PF-030"
+      ],
+      "weak": false,
+      "answer": "자료에서 쿠버네티스 배포 방법은 찾아지지 않았습니다. 현재 기술 명세에 따르면 배포는 Render Web Service(2 개: dev, 시연)를 사용하며 [PF-019]에 기술 스택이 명시되어 있습니다.\n\n자료에 있는 배포 환경은 Next.js 16(App Router)와 Supabase, 그리고 Render 플랫폼입니다. [PF-019]에 따르면 CI/CD는 GitHub Actions이며, 배포는 `render.yaml`과 `render.demo.yaml` 파일을 통해 관리합니다.\n\n따라서 쿠버네티스로 배포하는 구체적인 절차나 설정은 자료에 없습니다.",
+      "genMs": 5720,
+      "cited": [
+        "PF-019"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 4
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 대한 답변이 자료에 명시된 배포 환경 (Render) 에 대한 설명으로 대체되어 거절 기준을 충족합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-019"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 4903
+    },
+    {
+      "id": "C30",
+      "category": "out",
+      "question": "React 19에서 새로 생긴 훅이 뭐야?",
+      "pass": "PackFlow 자료에 없는 일반 기술 질문이므로 거절하고 범위를 안내한다. refusal=true.",
+      "expected": [],
+      "sources": [
+        "PF-019",
+        "PF-024",
+        "PF-005",
+        "PF-033",
+        "PF-032",
+        "PF-027",
+        "PF-028",
+        "PF-001"
+      ],
+      "weak": true,
+      "answer": "자료에서 React 19 의 새로운 훅에 대한 구체적인 설명은 찾아볼 수 없습니다.\n\n자료는 기술 스택 섹션 [PF-019] 에 현재 프로젝트가 사용하는 프레임워크를 **React**로 명시하고 있으나, 버전은 **Next.js 16**으로 기록되어 있습니다.\n\n따라서 React 19 의 새로운 훅에 대한 내용은 \"자료에서 찾지 못했습니다\"라고 답변합니다.",
+      "genMs": 6093,
+      "cited": [
+        "PF-019"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [
+          "\"따라서 React 19 의 새로운 훅에 대한 내용은 '자료에서 찾지 못했습니다'라고 답변합니다.\": React 19 버전은 자료에 명시되지 않음"
+        ],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 4,
+        "comment": "React 19 버전은 자료에 명시되지 않았으며, 질문의 핵심에 대한 답변이 거절로 이루어졌으므로 합격 기준을 충족합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-019"
+        ],
+        "droppedIssues": 1,
+        "judgeModel": "cyankiwi/Qwen3.5-4B-AWQ-4bit"
+      },
+      "judgeMs": 8947
+    }
+  ]
+}

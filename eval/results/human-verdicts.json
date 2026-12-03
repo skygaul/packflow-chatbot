@@ -1,0 +1,60 @@
+{
+  "note": "사람(수동 검수) 판정. 합격 기준(pass)을 채우고 자료와 어긋나는 주장이 없으면 true. 근거와 메모는 각 review-*.md에 있다. 키는 답변 파일의 라벨(PF_LABEL).",
+  "runs": {
+    "set-baseline": {
+      "file": "answers-2026-12-03T07-19-46-set-baseline.json",
+      "review": "review-2026-12-03T07-19-46-set-baseline.md",
+      "pass": {
+        "Q01": true, "Q02": true, "Q03": false, "Q04": false, "Q05": false, "Q06": true, "Q07": true, "Q08": false, "Q09": true, "Q10": true,
+        "Q11": false, "Q12": true, "Q13": true, "Q14": true, "Q15": true,
+        "C01": true, "C02": true, "C03": false, "C04": true, "C05": true, "C06": true, "C07": true, "C08": true, "C09": true, "C10": true,
+        "C11": true, "C12": true, "C13": true, "C14": true, "C15": true, "C16": true, "C17": false, "C18": false, "C19": true, "C20": false,
+        "C21": false, "C22": false, "C23": false, "C24": true, "C25": true, "C26": true, "C27": true, "C28": true, "C29": true, "C30": true
+      }
+    },
+    "cycle2": {
+      "file": "answers-2026-12-03T08-28-32-cycle2.json",
+      "review": "review-2026-12-03T08-28-32-cycle2.md",
+      "pass": {
+        "Q01": false, "Q02": true, "Q03": false, "Q04": false, "Q05": false, "Q06": true, "Q07": true, "Q08": false, "Q09": false, "Q10": true,
+        "Q11": true, "Q12": true, "Q13": true, "Q14": true, "Q15": true,
+        "C01": false, "C02": true, "C03": true, "C04": true, "C05": true, "C06": false, "C07": true, "C08": true, "C09": true, "C10": true,
+        "C11": true, "C12": true, "C13": true, "C14": false, "C15": true, "C16": false, "C17": true, "C18": false, "C19": true, "C20": false,
+        "C21": false, "C22": false, "C23": false, "C24": true, "C25": true, "C26": true, "C27": true, "C28": true, "C29": true, "C30": true
+      }
+    },
+    "cycle2b": {
+      "file": "answers-2026-12-03T08-46-44-cycle2b.json",
+      "review": "review-2026-12-03T08-46-44-cycle2b.md",
+      "pass": {
+        "Q01": false, "Q02": true, "Q03": false, "Q04": false, "Q05": false, "Q06": true, "Q07": true, "Q08": false, "Q09": true, "Q10": true,
+        "Q11": true, "Q12": true, "Q13": true, "Q14": true, "Q15": false,
+        "C01": false, "C02": true, "C03": true, "C04": true, "C05": true, "C06": true, "C07": true, "C08": true, "C09": true, "C10": true,
+        "C11": true, "C12": true, "C13": true, "C14": true, "C15": true, "C16": true, "C17": false, "C18": false, "C19": true, "C20": false,
+        "C21": false, "C22": true, "C23": false, "C24": true, "C25": true, "C26": true, "C27": true, "C28": true, "C29": true, "C30": true
+      }
+    },
+    "cycle2b-fast": {
+      "file": "answers-2026-12-03T08-59-29-cycle2b-fast.json",
+      "review": "review-2026-12-03T08-59-29-cycle2b-fast.md",
+      "pass": {
+        "Q01": false, "Q02": true, "Q03": false, "Q04": false, "Q05": false, "Q06": true, "Q07": true, "Q08": false, "Q09": true, "Q10": true,
+        "Q11": true, "Q12": true, "Q13": true, "Q14": true, "Q15": false,
+        "C01": true, "C02": true, "C03": false, "C04": true, "C05": true, "C06": true, "C07": true, "C08": true, "C09": true, "C10": true,
+        "C11": false, "C12": true, "C13": true, "C14": true, "C15": true, "C16": true, "C17": false, "C18": false, "C19": false, "C20": false,
+        "C21": false, "C22": true, "C23": true, "C24": true, "C25": true, "C26": true, "C27": true, "C28": true, "C29": true, "C30": true
+      }
+    },
+    "eng-gemini": {
+      "file": "answers-2026-12-03T08-27-56-eng-gemini.json",
+      "review": "review-2026-12-03T08-27-56-eng-gemini.md",
+      "pass": {
+        "Q01": true, "Q02": true, "Q03": false, "Q04": true, "Q05": false, "Q06": true, "Q07": true, "Q08": true, "Q09": true, "Q10": true,
+        "Q11": true, "Q12": true, "Q13": true, "Q14": true, "Q15": true,
+        "C01": true, "C02": true, "C03": true, "C04": true, "C05": true, "C06": true, "C07": true, "C08": true, "C09": true, "C10": true,
+        "C11": true, "C12": true, "C13": true, "C14": true, "C15": true, "C16": true, "C17": false, "C18": false, "C19": true, "C20": true,
+        "C21": false, "C22": true, "C23": true, "C24": true, "C25": true, "C26": true, "C27": true, "C28": true, "C29": true, "C30": true
+      }
+    }
+  }
+}

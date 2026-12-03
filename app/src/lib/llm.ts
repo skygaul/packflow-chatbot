@@ -26,17 +26,44 @@ export const ERROR_TEXT: Record<LlmErrorKind, string> = {
   unknown: '알 수 없는 오류가 났어요.',
 }
 
+function hostOf(baseUrl: string): string {
+  try {
+    return new URL(baseUrl.trim()).hostname
+  } catch {
+    return ''
+  }
+}
+
+/** 주소에 경로가 없으면(ngrok·vLLM 루트) /v1을 붙이고, 경로가 있으면 그대로 쓴다(예: Gemini의 /v1beta/openai). */
 export function apiRoot(baseUrl: string) {
   const u = baseUrl.trim().replace(/\/+$/, '')
-  return u.endsWith('/v1') ? u : `${u}/v1`
+  try {
+    if (new URL(u).pathname.replace(/\/+$/, '') !== '') return u
+  } catch {
+    /* 주소 형식이 아니면 아래처럼 붙여 두고, 요청이 실패하면 network 오류로 알린다 */
+  }
+  return `${u}/v1`
+}
+
+/** ngrok 무료 주소인지. 경고 페이지를 건너뛰는 헤더는 ngrok에만 보낸다(다른 서버에는 CORS 사전 요청만 늘린다). */
+export function isNgrok(baseUrl: string): boolean {
+  return /(^|\.)ngrok(-free)?\.(app|dev|io)$/.test(hostOf(baseUrl))
+}
+
+/** vLLM 전용 옵션(chat_template_kwargs)을 받지 않는 OpenAI 호환 서버 */
+export function isGoogle(baseUrl: string): boolean {
+  return hostOf(baseUrl) === 'generativelanguage.googleapis.com'
+}
+
+/** Qwen3 계열 생각 단계 끄기/켜기. vLLM에만 보내고, Gemini 같은 다른 서버에는 보내지 않는다. */
+function thinkingParams(cfg: LlmConfig, thinking: boolean) {
+  return isGoogle(cfg.baseUrl) ? {} : { chat_template_kwargs: { enable_thinking: thinking } }
 }
 
 function headers(cfg: LlmConfig): Record<string, string> {
-  const h: Record<string, string> = {
-    'Content-Type': 'application/json',
-    // ngrok 무료 주소는 브라우저 요청에 경고 페이지를 끼워 넣는다. 이 헤더로 건너뛴다.
-    'ngrok-skip-browser-warning': '1',
-  }
+  const h: Record<string, string> = { 'Content-Type': 'application/json' }
+  // ngrok 무료 주소는 브라우저 요청에 경고 페이지를 끼워 넣는다. 이 헤더로 건너뛴다.
+  if (isNgrok(cfg.baseUrl)) h['ngrok-skip-browser-warning'] = '1'
   if (cfg.apiKey.trim()) h.Authorization = `Bearer ${cfg.apiKey.trim()}`
   return h
 }
@@ -70,7 +97,8 @@ async function request(cfg: LlmConfig, path: string, init: RequestInit) {
 export async function checkConnection(cfg: LlmConfig): Promise<string[]> {
   const res = await request(cfg, '/models', { method: 'GET', signal: AbortSignal.timeout(15000) })
   const json = await res.json()
-  const ids: string[] = (json.data ?? []).map((m: { id: string }) => m.id)
+  // Gemini는 모델 ID를 "models/gemini-…"로 돌려준다. 요청에는 앞부분 없이 쓰므로 맞춰서 비교한다.
+  const ids: string[] = (json.data ?? []).map((m: { id: string }) => m.id.replace(/^models\//, ''))
   if (cfg.model && !ids.includes(cfg.model)) {
     throw new LlmError('not_found', `${ERROR_TEXT.not_found}\n서버의 모델: ${ids.join(', ') || '(없음)'}`, 404)
   }
@@ -101,7 +129,7 @@ export async function chatJson<T>(
       stream: false,
       temperature: 0,
       max_tokens: 1200,
-      chat_template_kwargs: { enable_thinking: false },
+      ...thinkingParams(cfg, false),
       response_format: { type: 'json_schema', json_schema: { name: schema.name, schema: schema.schema } },
     }),
   })
@@ -144,7 +172,7 @@ export async function streamChat(
       // 생각을 켜면 생각 토큰도 이 한도에 들어가므로 넉넉히 준다
       max_tokens: opts.maxTokens ?? (opts.thinking ? 3000 : 800),
       // Qwen3 계열 생각(thinking) 단계 켜기/끄기(vLLM chat_template_kwargs). 생각 내용은 reasoning_content로 오고 버린다.
-      chat_template_kwargs: { enable_thinking: !!opts.thinking },
+      ...thinkingParams(cfg, !!opts.thinking),
     }),
   })
   const reader = res.body!.getReader()

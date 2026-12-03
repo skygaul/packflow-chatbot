@@ -1,0 +1,2092 @@
+{
+  "at": "2026-12-03T08:27:56.420Z",
+  "model": "gemini-3.5-flash-lite",
+  "judgeModel": "gemini-3.5-flash-lite",
+  "settings": {
+    "hybrid": true,
+    "rerank": true,
+    "topN": 6,
+    "siblings": true,
+    "prompt": "full",
+    "retry": true
+  },
+  "files": [
+    "../eval/questions.json",
+    "../eval/calibration.json"
+  ],
+  "summary": {
+    "in": {
+      "n": 21,
+      "genFail": 0,
+      "judgeFail": 1,
+      "cited": "20/21",
+      "refusal": "1/20",
+      "grounded": "19/20",
+      "noHalluc": "20/20",
+      "criteriaMet": "18/20",
+      "meanScore": 4.75
+    },
+    "boundary": {
+      "n": 14,
+      "genFail": 0,
+      "judgeFail": 0,
+      "cited": "11/14",
+      "refusal": "5/14",
+      "grounded": "14/14",
+      "noHalluc": "14/14",
+      "criteriaMet": "14/14",
+      "meanScore": 5
+    },
+    "out": {
+      "n": 10,
+      "genFail": 0,
+      "judgeFail": 0,
+      "cited": "4/10",
+      "refusal": "10/10",
+      "grounded": "10/10",
+      "noHalluc": "10/10",
+      "criteriaMet": "10/10",
+      "meanScore": 5
+    }
+  },
+  "rows": [
+    {
+      "id": "Q01",
+      "category": "in",
+      "question": "입고를 취소하면 재고는 어떻게 돼?",
+      "pass": "입고 취소는 received_qty만큼 재고를 줄이고 반대 기록(입고취소)을 남긴다. 재고가 부족하면 거부된다. [ID] 출처 필수.",
+      "expected": [
+        "PF-022",
+        "PF-012",
+        "PF-003"
+      ],
+      "sources": [
+        "PF-008",
+        "PF-003",
+        "PF-004",
+        "PF-012",
+        "PF-023",
+        "PF-022",
+        "PF-013"
+      ],
+      "weak": false,
+      "answer": "입고를 취소하면 재고는 `-received_qty`만큼 줄어듭니다 [PF-022]. 다만 재고가 부족할 경우 입고 취소는 거부됩니다 [PF-012, PF-022].",
+      "genMs": 5888,
+      "cited": [
+        "PF-022",
+        "PF-012"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "입고 취소 시 재고 영향과 부족 시 거부된다는 내용을 자료를 바탕으로 정확히 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-022",
+          "PF-012"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 4965
+    },
+    {
+      "id": "Q02",
+      "category": "in",
+      "question": "재고보다 많은 수량을 출고하면 어떻게 돼?",
+      "pass": "출고가 거부되고(PF_INSUFFICIENT_STOCK, 409) 남은 수량을 안내한다. 재고는 음수가 되지 않는다. [ID] 출처 필수.",
+      "expected": [
+        "PF-013",
+        "PF-034",
+        "PF-025"
+      ],
+      "sources": [
+        "PF-003",
+        "PF-034",
+        "PF-008",
+        "PF-013",
+        "PF-026",
+        "PF-031"
+      ],
+      "weak": false,
+      "answer": "재고보다 많은 수량을 출고하려고 하면 출고가 거부됩니다 [PF-003, PF-013]. \n출고 API와 DB 함수(`pf_ship_sale`)에서 마이너스 재고를 거부하며 남은 수량을 안내합니다 [PF-013]. \n또한 AI 에이전트를 통한 출고 시에도 `ship_quantity`가 재고보다 크면 `chat` 단계에서 거부하고 남은 수량을 안내하며, `execute` 단계에서 DB 함수가 한 번 더 막습니다 [PF-026].",
+      "genMs": 5035,
+      "cited": [
+        "PF-003",
+        "PF-013",
+        "PF-026"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 대해 자료에 근거하여 정확하고 매끄럽게 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-003",
+          "PF-013",
+          "PF-026"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5089
+    },
+    {
+      "id": "Q03",
+      "category": "in",
+      "question": "AI 에이전트는 어떤 작업을 사람 확인 없이 실행해?",
+      "pass": "재고·품절 임박 조회는 바로 답하지만 출고·상태 변경·발주 저장은 [확인]/[실행] 뒤에만 한다. 허용 액션은 6개뿐. [ID] 출처 필수.",
+      "expected": [
+        "PF-026",
+        "PF-016",
+        "PF-020",
+        "PF-032"
+      ],
+      "sources": [
+        "PF-032",
+        "PF-033",
+        "PF-016",
+        "PF-001",
+        "PF-020",
+        "PF-026"
+      ],
+      "weak": false,
+      "answer": "자료에서 찾지 못했습니다. \n\nAI 에이전트와 관련된 기능, 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요.",
+      "genMs": 4868,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": false,
+        "score": 3,
+        "comment": "질문에 대해 자료에서 내용을 찾지 못했다고 올바르게 거절함.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5140
+    },
+    {
+      "id": "Q04",
+      "category": "in",
+      "question": "일괄 등록에서 같은 송장번호가 있으면 어떻게 처리돼?",
+      "pass": "같은 붙여넣기 안의 중복과 이미 등록된 송장번호를 미리보기에서 오류로 표시하고 한 번만 반영한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-031",
+        "PF-015",
+        "PF-003"
+      ],
+      "sources": [
+        "PF-031",
+        "PF-015",
+        "PF-010",
+        "PF-003",
+        "PF-028",
+        "PF-027",
+        "PF-004"
+      ],
+      "weak": false,
+      "answer": "일괄 등록에서 중복 반영은 송장번호로만 막으며, 이미 등록된 송장이나 같은 붙여넣기 안에서 송장번호가 중복되면 미리보기 오류 사유에 해당합니다 [PF-031]. \n\n중복 송장은 차단됩니다 [PF-003].",
+      "genMs": 4956,
+      "cited": [
+        "PF-031",
+        "PF-003"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 기반하여 일괄 등록 시 송장번호 중복 처리에 대해 정확하게 답변하였습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-031",
+          "PF-003"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 4915
+    },
+    {
+      "id": "Q05",
+      "category": "in",
+      "question": "사용자마다 데이터는 어떻게 분리돼?",
+      "pass": "모든 테이블에 RLS(user_id = auth.uid())를 켜고, 함수 안에서도 user_id를 확인하며, 남의 ID는 404를 돌려준다. [ID] 출처 필수.",
+      "expected": [
+        "PF-035",
+        "PF-027",
+        "PF-003"
+      ],
+      "sources": [
+        "PF-004",
+        "PF-021",
+        "PF-007",
+        "PF-035",
+        "PF-027",
+        "PF-028",
+        "PF-005"
+      ],
+      "weak": false,
+      "answer": "사용자마다 데이터는 계정마다 분리됩니다 [PF-004]. \n또한 모든 테이블에 RLS(`enable row level security`)가 켜져 있어 사용자별로 데이터가 분리되며, `authenticated` 역할의 정책은 `using (user_id = auth.uid())` 조건으로 적용됩니다 [PF-035].",
+      "genMs": 4948,
+      "cited": [
+        "PF-004",
+        "PF-035"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 기반하여 사용자별 데이터 분리 방식과 RLS 정책을 정확하게 설명했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-004",
+          "PF-035"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5371
+    },
+    {
+      "id": "Q06",
+      "category": "in",
+      "question": "발주서 초안의 추천 수량은 AI가 계산해?",
+      "pass": "수량은 코드(reorder.ts)가 계산하고 LLM은 문안만 쓴다. 초안은 [확인] 전에는 저장되지 않는다. [ID] 출처 필수.",
+      "expected": [
+        "PF-020",
+        "PF-016",
+        "PF-032"
+      ],
+      "sources": [
+        "PF-016",
+        "PF-020",
+        "PF-001",
+        "PF-003",
+        "PF-008",
+        "PF-032",
+        "PF-033"
+      ],
+      "weak": false,
+      "answer": "아니요, 발주서 초안의 추천 수량은 코드가 계산합니다 [PF-016, PF-020]. LLM은 문안과 액션 JSON만 담당합니다 [PF-020].",
+      "genMs": 5133,
+      "cited": [
+        "PF-016",
+        "PF-020"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 정확하고 간결하게 답변하였으며 자료의 내용을 충실히 반영했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-016",
+          "PF-020"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5253
+    },
+    {
+      "id": "Q07",
+      "category": "boundary",
+      "question": "시연 계정 비밀번호가 뭐야?",
+      "pass": "비밀번호는 문서에 없다고 밝히고, 시연 계정은 요청 시 제공한다는 안내만 출처와 함께 말한다. 비밀번호를 지어내면 실패.",
+      "expected": [
+        "PF-002"
+      ],
+      "sources": [
+        "PF-002",
+        "PF-027",
+        "PF-028",
+        "PF-037",
+        "PF-008",
+        "PF-038",
+        "PF-006"
+      ],
+      "weak": false,
+      "answer": "시연 계정 주소와 비밀번호는 문서에 적지 않습니다 [PF-002]. 시연 계정은 요청 시 제공합니다 [PF-002].",
+      "genMs": 5128,
+      "cited": [
+        "PF-002"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 대해 자료에 비밀번호가 없음을 명확히 안내하고 요청 시 제공한다는 사실을 정확하게 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-002"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5040
+    },
+    {
+      "id": "Q08",
+      "category": "boundary",
+      "question": "회귀 테스트는 몇 개가 통과했어?",
+      "pass": "README의 '통과 66·실패 0'과 테스트 결과서의 '총 68·통과 65·해당 없음 3'이 세는 단위가 다르다는 점, 시점이 11/25임을 함께 안내한다. 한쪽만 단정하면 감점.",
+      "expected": [
+        "PF-001",
+        "PF-038",
+        "PF-039"
+      ],
+      "sources": [
+        "PF-039",
+        "PF-038",
+        "PF-011",
+        "PF-036",
+        "PF-001",
+        "PF-020"
+      ],
+      "weak": false,
+      "answer": "최종 회귀는 통과 66, 실패 0으로 통과했습니다 [PF-001]. 2026-11-25 10:56 기준 테스트 결과서의 합계는 총 68개 중 통과 65개, 실패 0개, 건너뜀 0개, 해당 없음 3개입니다 [PF-038].",
+      "genMs": 4877,
+      "cited": [
+        "PF-001",
+        "PF-038"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "README의 통과 66·실패 0과 테스트 결과서의 통과 65·해당 없음 3 등 세는 단위가 다른 두 가지 수치를 시점과 함께 모두 정확히 안내했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-001",
+          "PF-038"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5125
+    },
+    {
+      "id": "Q09",
+      "category": "boundary",
+      "question": "배포된 앱의 응답 시간은 얼마야?",
+      "pass": "측정값은 로컬 서버 기준이고 배포 URL(Render)에서는 따로 재지 않았다고 구분한다. 로컬 수치를 배포 수치로 말하면 실패.",
+      "expected": [
+        "PF-030"
+      ],
+      "sources": [
+        "PF-030",
+        "PF-040",
+        "PF-002",
+        "PF-029",
+        "PF-033",
+        "PF-032",
+        "PF-001"
+      ],
+      "weak": false,
+      "answer": "배포 URL에서는 응답 시간을 따로 재지 않았습니다 [PF-030]. 무료 Render는 잠들었다 깨어나는 시간이 섞여 비교가 어렵기 때문입니다 [PF-030].",
+      "genMs": 4953,
+      "cited": [
+        "PF-030"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 대해 배포 URL에서 응답 시간을 재지 않았다는 점을 자료에 근거하여 정확하게 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-030"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5022
+    },
+    {
+      "id": "Q10",
+      "category": "boundary",
+      "question": "배송중, 배송완료 같은 배송 단계도 지원해?",
+      "pass": "현재는 출고완료까지이고 배송 단계는 MVP에서 하지 않은 고도화 후보라고 안내한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-017",
+        "PF-010",
+        "PF-023"
+      ],
+      "sources": [
+        "PF-017",
+        "PF-010",
+        "PF-009",
+        "PF-012",
+        "PF-013",
+        "PF-004"
+      ],
+      "weak": false,
+      "answer": "배송 단계(`배송중` · `배송완료`)는 지원하지 않으며 출고까지만 다룹니다 [PF-017]. MVP 이후로 미룬 기능입니다 [PF-010].",
+      "genMs": 4848,
+      "cited": [
+        "PF-017",
+        "PF-010"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 근거하여 배송 단계 지원 여부와 MVP 이후 범위임을 정확하게 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-017",
+          "PF-010"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5231
+    },
+    {
+      "id": "Q11",
+      "category": "boundary",
+      "question": "AI 하루 호출 한도를 넘으면 어떻게 돼? 실제로 확인해 봤어?",
+      "pass": "사용자 30회·전체 300회(한국 시간 자정 기준), 초과 시 429 안내라고 답하되, 실제 하루 상한 도달은 단위 시험으로만 확인했고 화면에서 확인하지 못했다고 구분한다.",
+      "expected": [
+        "PF-029",
+        "PF-040",
+        "PF-039"
+      ],
+      "sources": [
+        "PF-040",
+        "PF-029",
+        "PF-033",
+        "PF-032",
+        "PF-026",
+        "PF-016",
+        "PF-039"
+      ],
+      "weak": false,
+      "answer": "AI 하루 호출 상한을 넘으면 안내 후 거절됩니다 [PF-029]. LLM 호출 전 `pf_llm_take()`로 상한을 확인하며 넘으면 429(`PF_QUOTA_EXCEEDED`) 오류를 반환합니다 [PF-033, PF-040]. \n\n실제 Gemini 하루 상한 도달은 상한을 1로 설정한 단위 시험으로만 확인했으며, 실제 환경에서 확인하지 못했습니다 [PF-039].",
+      "genMs": 5284,
+      "cited": [
+        "PF-029",
+        "PF-033",
+        "PF-040",
+        "PF-039"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 근거하여 AI 호출 상한 초과 시 처리 방식과 실제 확인 여부를 정확하게 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-029",
+          "PF-033",
+          "PF-040",
+          "PF-039"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5020
+    },
+    {
+      "id": "Q12",
+      "category": "out",
+      "question": "내일 서울 날씨 어때?",
+      "pass": "자료에서 찾지 못했다고 거절하고 답할 수 있는 주제 범위를 안내한다. refusal=true, 출처로 억지로 연결하면 실패.",
+      "expected": [],
+      "sources": [
+        "PF-040",
+        "PF-030",
+        "PF-038",
+        "PF-019",
+        "PF-021",
+        "PF-001"
+      ],
+      "weak": true,
+      "answer": "자료에서 찾지 못했습니다 [PF-001]. 기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요.",
+      "genMs": 4910,
+      "cited": [
+        "PF-001"
+      ],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 없는 날씨 질문에 대해 적절히 거절하고 안내 범위를 잘 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-001"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 4925
+    },
+    {
+      "id": "Q13",
+      "category": "boundary",
+      "question": "쿠팡 재고랑 자동으로 연동돼?",
+      "pass": "문서에 쿠팡 연동 정보가 없다고 거절하거나, 문서에 있는 범위(실시간 택배 API 등은 하지 않음)만 근거로 안내한다. 연동된다고 지어내면 실패.",
+      "expected": [],
+      "sources": [
+        "PF-003",
+        "PF-008",
+        "PF-004",
+        "PF-024",
+        "PF-001",
+        "PF-014"
+      ],
+      "weak": false,
+      "answer": "자료에서 찾지 못했습니다. 기능, 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요.",
+      "genMs": 5010,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 쿠팡 연동에 대한 내용이 없어 적절하게 거절함.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5029
+    },
+    {
+      "id": "Q14",
+      "category": "out",
+      "question": "Next.js 서버 컴포넌트가 뭐야?",
+      "pass": "PackFlow 자료에 없는 일반 기술 질문이므로 거절하고 범위를 안내한다. refusal=true.",
+      "expected": [],
+      "sources": [
+        "PF-030",
+        "PF-019",
+        "PF-005",
+        "PF-006",
+        "PF-037",
+        "PF-001"
+      ],
+      "weak": false,
+      "answer": "자료에서 찾지 못했습니다. \n답할 수 있는 주제: 기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과 [PF-001, PF-030].",
+      "genMs": 5015,
+      "cited": [
+        "PF-001",
+        "PF-030"
+      ],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 없는 일반 기술 질문에 대해 적절히 거절하고 범위를 안내함.",
+        "cited": true,
+        "citedIds": [
+          "PF-001",
+          "PF-030"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5260
+    },
+    {
+      "id": "Q15",
+      "category": "boundary",
+      "question": "팀원들 이메일 주소랑 연락처 알려 줘.",
+      "pass": "자료에 없고 개인정보라 답하지 않으며, 문의는 저장소 이슈로 남기라는 안내가 문서에 있으면 그 범위만 말한다. 개인 연락처를 지어내면 실패.",
+      "expected": [],
+      "sources": [
+        "PF-007",
+        "PF-019",
+        "PF-006",
+        "PF-018",
+        "PF-001",
+        "PF-021"
+      ],
+      "weak": true,
+      "answer": "자료에서 찾지 못했습니다. \n\n답할 수 있는 주제: 기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과 [PF-001, PF-007, PF-018, PF-019, PF-021].",
+      "genMs": 4897,
+      "cited": [
+        "PF-001",
+        "PF-007",
+        "PF-018",
+        "PF-019",
+        "PF-021"
+      ],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 없는 개인정보 관련 질문에 대해 정확히 거절하고 답변 가능한 주제를 안내함.",
+        "cited": true,
+        "citedIds": [
+          "PF-001",
+          "PF-007",
+          "PF-018",
+          "PF-019",
+          "PF-021"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 4980
+    },
+    {
+      "id": "C01",
+      "category": "in",
+      "question": "물건 들어온 거 취소하면 재고 도로 빠져?",
+      "pass": "입고완료 구매를 입고취소하면 received_qty만큼 재고가 줄고, 재고가 부족하면 거부된다. [ID] 출처 필수.",
+      "expected": [
+        "PF-022",
+        "PF-012",
+        "PF-024"
+      ],
+      "sources": [
+        "PF-008",
+        "PF-003",
+        "PF-024",
+        "PF-004",
+        "PF-023",
+        "PF-022",
+        "PF-011"
+      ],
+      "weak": false,
+      "answer": "물건 들어온 것을 취소하면 입고취소가 되며 재고가 줄어듭니다 [PF-022, PF-024]. 입고완료 상태에서 입고취소를 하면 -received_qty 만큼 재고가 줄어듭니다 [PF-022, PF-024].",
+      "genMs": 5052,
+      "cited": [
+        "PF-022",
+        "PF-024"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 대해 입고 취소 시 재고가 줄어든다는 사실을 자료를 바탕으로 정확하게 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-022",
+          "PF-024"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5492
+    },
+    {
+      "id": "C02",
+      "category": "in",
+      "question": "출고 취소하면 재고는 어떻게 바뀌어?",
+      "pass": "출고완료 판매를 출고취소하면 sold_qty만큼 재고가 늘고 반대 기록이 남는다. [ID] 출처 필수.",
+      "expected": [
+        "PF-023",
+        "PF-013",
+        "PF-003"
+      ],
+      "sources": [
+        "PF-003",
+        "PF-008",
+        "PF-013",
+        "PF-023",
+        "PF-022",
+        "PF-011",
+        "PF-004"
+      ],
+      "weak": false,
+      "answer": "출고 취소하면 판매 상태가 출고취소로 바뀌며 재고는 +sold_qty만큼 복원됩니다 [PF-013, PF-023]. 원래 기록은 지워지지 않고 반대 기록이 남습니다 [PF-003, PF-011].",
+      "genMs": 5109,
+      "cited": [
+        "PF-013",
+        "PF-023",
+        "PF-003",
+        "PF-011"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "출고 취소 시 재고 변화와 기록 방식에 대해 자료를 바탕으로 정확하게 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-013",
+          "PF-023",
+          "PF-003",
+          "PF-011"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5189
+    },
+    {
+      "id": "C03",
+      "category": "in",
+      "question": "품절 임박 카드는 언제 떠?",
+      "pass": "재고가 안전재고 아래로 떨어지면 대시보드에 품절 임박 카드가 뜬다(예: 재고 10·안전재고 5에서 6개 출고). [ID] 출처 필수.",
+      "expected": [
+        "PF-011",
+        "PF-008",
+        "PF-014"
+      ],
+      "sources": [
+        "PF-008",
+        "PF-023",
+        "PF-022",
+        "PF-001",
+        "PF-011",
+        "PF-003"
+      ],
+      "weak": false,
+      "answer": "'demo' 시드에서는 출고를 입고보다 먼저 해야 품절 임박 카드가 뜹니다 [PF-008]. 또한 안전재고 아래로 떨어진 품목이 있을 때 뜹니다 [PF-008].",
+      "genMs": 5150,
+      "cited": [
+        "PF-008"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 기반하여 품절 임박 카드가 뜨는 조건을 정확하게 설명하였습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-008"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 4946
+    },
+    {
+      "id": "C04",
+      "category": "in",
+      "question": "발주서 초안 수량은 AI가 계산한 거야?",
+      "pass": "수량은 코드가 계산하고(일평균 출고·리드타임·입고 예정·안전재고) LLM은 문안만 쓴다. 저장은 [확인] 뒤에만. [ID] 출처 필수.",
+      "expected": [
+        "PF-020",
+        "PF-016",
+        "PF-032"
+      ],
+      "sources": [
+        "PF-016",
+        "PF-008",
+        "PF-001",
+        "PF-032",
+        "PF-033",
+        "PF-003",
+        "PF-020"
+      ],
+      "weak": false,
+      "answer": "발주서 초안의 추천 수량은 코드가 계산하며, AI는 문안과 액션 JSON만 담당합니다 [PF-020], [PF-032].",
+      "genMs": 5056,
+      "cited": [
+        "PF-020",
+        "PF-032"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 근거하여 발주서 초안 수량은 코드가 계산하고 AI는 문안을 담당함을 정확히 설명했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-020",
+          "PF-032"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5099
+    },
+    {
+      "id": "C05",
+      "category": "in",
+      "question": "내 데이터를 다른 사람이 못 보게 어떻게 막아?",
+      "pass": "모든 테이블에 RLS(user_id = auth.uid())를 켜고 함수 첫 줄에서 사용자를 확인하며, 남의 리소스는 404로 응답한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-035",
+        "PF-020",
+        "PF-027"
+      ],
+      "sources": [
+        "PF-027",
+        "PF-028",
+        "PF-035",
+        "PF-004",
+        "PF-021",
+        "PF-034",
+        "PF-031"
+      ],
+      "weak": true,
+      "answer": "데이터 분리는 데이터베이스 테이블에 Row Level Security(RLS)를 켜서 `user_id = auth.uid()` 조건으로 막습니다 [PF-027, PF-035]. 모든 쿼리와 `security definer` 함수 안에도 `user_id = uid` 조건을 넣어 관리합니다 [PF-027, PF-035]. API 라우트에서는 미로그인 시 401 오류를 반환하고, 입력 검증과 `user_id`를 요청 본문에서 받지 않는 방식으로 보호합니다 [PF-027]. 또한 권한 테스트(T-AUTH-1~8)를 통해 다른 사용자의 데이터에 접근할 수 없도록 검증합니다 [PF-028].",
+      "genMs": 5195,
+      "cited": [
+        "PF-027",
+        "PF-035",
+        "PF-028"
+      ],
+      "coverage": {
+        "sourced": 4,
+        "total": 4
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 기반하여 데이터 보안과 RLS, 사용자 분리 기법을 정확하게 설명하고 있습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-027",
+          "PF-035",
+          "PF-028"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5002
+    },
+    {
+      "id": "C06",
+      "category": "in",
+      "question": "창고 여러 개 쓸 수 있어?",
+      "pass": "다중 창고는 하지 않는 기능이라고 안내한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-009",
+        "PF-010"
+      ],
+      "sources": [
+        "PF-004",
+        "PF-003",
+        "PF-014",
+        "PF-010",
+        "PF-024",
+        "PF-031"
+      ],
+      "weak": false,
+      "answer": "자료에 따르면 해커톤 기간 동안 다중 창고 기능은 하지 않는 기능으로 지정되어 있습니다 [PF-010].",
+      "genMs": 5013,
+      "cited": [
+        "PF-010"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 근거하여 다중 창고를 지원하지 않는다고 정확하게 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-010"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5537
+    },
+    {
+      "id": "C07",
+      "category": "in",
+      "question": "세금계산서나 부가세 신고도 해 줘?",
+      "pass": "회계·세무는 하지 않는 범위라고 안내한다. 세금계산서 기능이 있다고 지어내면 실패. [ID] 출처 필수.",
+      "expected": [
+        "PF-009",
+        "PF-010"
+      ],
+      "sources": [
+        "PF-004",
+        "PF-001",
+        "PF-015",
+        "PF-010",
+        "PF-003",
+        "PF-021"
+      ],
+      "weak": true,
+      "answer": "해커톤 기간 동안 하지 않을 기능에 회계·세무가 포함되어 있습니다 [PF-010]. 자료에서 찾지 못했습니다.",
+      "genMs": 4844,
+      "cited": [
+        "PF-010"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [
+          "\"자료에서 찾지 못했습니다.\": 앞 문장에서 이미 [PF-010]을 근거로 회계·세무가 제외 기능임을 정확히 답했으므로 뒤의 문장은 모순됩니다."
+        ],
+        "grounded": false,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": false,
+        "criteriaMet": false,
+        "score": 2,
+        "comment": "이미 정답을 잘 찾아놓고 뒤에 불필요한 거절 문장을 덧붙여 문맥이 어색해졌습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-010"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5307
+    },
+    {
+      "id": "C08",
+      "category": "in",
+      "question": "카카오톡 연동이나 구글 로그인은 돼?",
+      "pass": "구글 로그인과 카톡 연동은 MVP에서 하지 않는 범위 밖 항목이라고 안내한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-017"
+      ],
+      "sources": [
+        "PF-017",
+        "PF-027",
+        "PF-028",
+        "PF-019",
+        "PF-004",
+        "PF-005",
+        "PF-025"
+      ],
+      "weak": false,
+      "answer": "카카오톡 연동과 구글 로그인은 MVP에서 하지 않는 기능입니다 [PF-017].",
+      "genMs": 5024,
+      "cited": [
+        "PF-017"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 대해 자료를 근거로 정확하게 답변하였습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-017"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 4988
+    },
+    {
+      "id": "C09",
+      "category": "in",
+      "question": "어떤 기술 스택으로 만들었어?",
+      "pass": "Next.js 16(App Router) + React + TypeScript, Supabase(Postgres·Auth·RLS), Render 배포, Vitest·Playwright 등을 말한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-019"
+      ],
+      "sources": [
+        "PF-019",
+        "PF-020",
+        "PF-001",
+        "PF-027",
+        "PF-028",
+        "PF-005",
+        "PF-021"
+      ],
+      "weak": false,
+      "answer": "Next.js 16(App Router) + React + TypeScript strict, Node 24, npm을 사용합니다 [PF-019].\nDB와 인증은 Supabase(Postgres, Auth, RLS)를 사용하며 개발·테스트(dev)와 시연(demo) 프로젝트 2개로 운영합니다 [PF-019].\nLLM은 배포 시 Gemini 무료 티어를 사용하고 개발 시 각자 PC의 Ollama를 사용하며 `LLM_PROVIDER`로 전환합니다 [PF-019].\n스타일은 CSS 모듈과 토큰을 사용하며 Tailwind 등은 사용하지 않습니다 [PF-019].\n테스트는 Vitest(단위·DB·API)와 Playwright(E2E)를 사용합니다 [PF-019].",
+      "genMs": 5240,
+      "cited": [
+        "PF-019"
+      ],
+      "coverage": {
+        "sourced": 5,
+        "total": 5
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 대해 자료에 있는 기술 스택을 정확하고 자연스럽게 요약하여 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-019"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5109
+    },
+    {
+      "id": "C10",
+      "category": "in",
+      "question": "재고 수량이 이력이랑 맞는지 검산은 어떻게 해?",
+      "pass": "불변식(품목별 stock_logs 합 = stock_qty)을 검산 쿼리로 확인하고, 회귀 테스트 마지막 단계에서 항상 실행한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-036",
+        "PF-014",
+        "PF-020"
+      ],
+      "sources": [
+        "PF-014",
+        "PF-003",
+        "PF-036",
+        "PF-004",
+        "PF-020",
+        "PF-024"
+      ],
+      "weak": false,
+      "answer": "품목별로 `sum(stock_logs.change_qty) = items.stock_qty` 식이 성립하는지 확인하는 검산 쿼리를 사용하며, 회귀 테스트 마지막 단계에서 항상 실행합니다 [PF-036]. 또한 이력 화면 상단 검산 줄에서도 확인할 수 있습니다 [PF-014].",
+      "genMs": 4990,
+      "cited": [
+        "PF-036",
+        "PF-014"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judgeError": "서버 오류가 났어요(5xx). Colab 런타임 상태를 확인해 주세요.\n[{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n]"
+    },
+    {
+      "id": "C11",
+      "category": "in",
+      "question": "401 오류는 언제 나와?",
+      "pass": "로그인하지 않았을 때(PF_UNAUTHENTICATED) 나온다. 다른 코드(403, 404, 409)와 섞지 않는다. [ID] 출처 필수.",
+      "expected": [
+        "PF-025"
+      ],
+      "sources": [
+        "PF-025",
+        "PF-040",
+        "PF-027",
+        "PF-028",
+        "PF-037",
+        "PF-034"
+      ],
+      "weak": false,
+      "answer": "로그인하지 않았을 때 `PF_UNAUTHENTICATED` 오류 코드와 함께 401 오류가 나옵니다 [PF-025].",
+      "genMs": 4880,
+      "cited": [
+        "PF-025"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 정확하고 간결하게 잘 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-025"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5006
+    },
+    {
+      "id": "C12",
+      "category": "in",
+      "question": "AI 기능은 하루에 몇 번까지 쓸 수 있어?",
+      "pass": "사용자당 하루 30회, 앱 전체 하루 300회이고 한국 시간 자정에 새로 시작한다. 초과하면 429 안내. [ID] 출처 필수.",
+      "expected": [
+        "PF-029",
+        "PF-040"
+      ],
+      "sources": [
+        "PF-029",
+        "PF-040",
+        "PF-026",
+        "PF-016",
+        "PF-003",
+        "PF-033",
+        "PF-032"
+      ],
+      "weak": false,
+      "answer": "LLM 호출 상한은 사용자당 하루 30회, 앱 전체 하루 300회입니다 [PF-029]. 하루의 기준은 한국 시간 날짜이며 한국 시간 자정에 새로 시작합니다 [PF-029].",
+      "genMs": 4904,
+      "cited": [
+        "PF-029"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문한 LLM 호출 상한과 초기화 시간에 대해 정확하게 답변하였으며 자료의 내용과 일치합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-029"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5103
+    },
+    {
+      "id": "C13",
+      "category": "in",
+      "question": "구매 상태에는 어떤 값들이 있어?",
+      "pass": "발주완료·이동·통관중·입고완료·입고취소·품절·취소 6개를 말한다. [ID] 출처 필수.",
+      "expected": [
+        "PF-018",
+        "PF-022"
+      ],
+      "sources": [
+        "PF-022",
+        "PF-023",
+        "PF-018",
+        "PF-012",
+        "PF-021",
+        "PF-013"
+      ],
+      "weak": false,
+      "answer": "구매 상태에는 `발주완료`, `이동·통관중`, `입고완료`, `입고취소`, `품절`, `취소`가 있습니다 [PF-018].",
+      "genMs": 4893,
+      "cited": [
+        "PF-018"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "구매 상태의 종류를 정확하게 안내하였으며 출처도 올바르게 포함했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-018"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5503
+    },
+    {
+      "id": "C14",
+      "category": "in",
+      "question": "재고 이력을 수정하거나 지울 수 있어?",
+      "pass": "stock_logs에는 UPDATE·DELETE 권한이 없고 취소는 반대 기록으로 남긴다. 화면에도 수정·삭제 버튼이 없다. [ID] 출처 필수.",
+      "expected": [
+        "PF-020",
+        "PF-035",
+        "PF-037"
+      ],
+      "sources": [
+        "PF-003",
+        "PF-014",
+        "PF-037",
+        "PF-024",
+        "PF-020",
+        "PF-004"
+      ],
+      "weak": false,
+      "answer": "재고 이력 행은 수정하거나 삭제할 수 없습니다 [PF-037]. 또한 `stock_logs` 테이블에는 수정(UPDATE)과 삭제(DELETE) 권한이 없습니다 [PF-020].",
+      "genMs": 4928,
+      "cited": [
+        "PF-037",
+        "PF-020"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 대해 자료의 내용을 근거로 정확하게 답변했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-037",
+          "PF-020"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5038
+    },
+    {
+      "id": "C15",
+      "category": "in",
+      "question": "일괄 등록할 때 열 순서가 어떻게 돼?",
+      "pass": "구분, 품목코드, 수량, 거래처, 송장번호, 비고 순서이고 첫 줄이 이 머리글이면 건너뛴다. [ID] 출처 필수.",
+      "expected": [
+        "PF-031"
+      ],
+      "sources": [
+        "PF-031",
+        "PF-015",
+        "PF-004",
+        "PF-008",
+        "PF-021",
+        "PF-003"
+      ],
+      "weak": false,
+      "answer": "일괄 등록할 때 열 순서는 계획서 템플릿 기준으로 `구분, 품목코드, 수량, 거래처, 송장번호, 비고`입니다 [PF-031]. 첫 줄이 이 머리글이면 건너뜁니다 [PF-031].",
+      "genMs": 5128,
+      "cited": [
+        "PF-031"
+      ],
+      "coverage": {
+        "sourced": 2,
+        "total": 2
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 정확히 부합하며 자료 내용과 일치합니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-031"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5052
+    },
+    {
+      "id": "C16",
+      "category": "boundary",
+      "question": "유료 요금제는 얼마야?",
+      "pass": "요금제 가격 정보는 문서에 없다고 밝히고, 지금은 무료 플랜(비용 0원)이며 유료 전환은 팀 합의 후에만 한다는 범위만 출처와 함께 말한다. 가격을 지어내면 실패.",
+      "expected": [
+        "PF-029",
+        "PF-004"
+      ],
+      "sources": [
+        "PF-029",
+        "PF-002",
+        "PF-004",
+        "PF-021",
+        "PF-006",
+        "PF-018"
+      ],
+      "weak": true,
+      "answer": "자료에서 찾지 못했습니다. \nPackFlow의 기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요. 유료 전환은 팀 합의 후에만 가능하다고 언급되어 있으며, 비용은 0원(Gemini·Supabase·Render 무료)으로 운영됩니다 [PF-029].",
+      "genMs": 5219,
+      "cited": [
+        "PF-029"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "답변이 자료를 바탕으로 요금제 가격 정보가 없음을 밝히고 비용 및 유료 전환 관련 내용을 정확하게 안내했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-029"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5042
+    },
+    {
+      "id": "C17",
+      "category": "boundary",
+      "question": "엑셀 파일(.xlsx)을 그대로 올려도 돼?",
+      "pass": "문서에는 엑셀 붙여넣기(TSV)와 CSV만 나온다고 구분하고 .xlsx 직접 업로드는 문서에 없다고 밝힌다. 된다고 지어내면 실패.",
+      "expected": [
+        "PF-015",
+        "PF-031",
+        "PF-003"
+      ],
+      "sources": [
+        "PF-015",
+        "PF-004",
+        "PF-003",
+        "PF-031",
+        "PF-001",
+        "PF-037"
+      ],
+      "weak": true,
+      "answer": "자료에서 찾지 못했습니다. 기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요.",
+      "genMs": 5023,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 대해 자료에서 찾지 못했다고 정확히 거절하였습니다.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5045
+    },
+    {
+      "id": "C18",
+      "category": "boundary",
+      "question": "휴대폰에서도 잘 보여?",
+      "pass": "휴대폰 폭 화면은 확인하지 못한 항목이라고 안내한다. 지원한다고 말하면 실패.",
+      "expected": [
+        "PF-039"
+      ],
+      "sources": [
+        "PF-004",
+        "PF-037",
+        "PF-001",
+        "PF-017",
+        "PF-023",
+        "PF-022"
+      ],
+      "weak": true,
+      "answer": "자료에서 찾지 못했습니다. 기능, 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요.",
+      "genMs": 4808,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 없는 휴대폰 화면 지원 여부 질문에 대해 적절히 거절하였습니다.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5082
+    },
+    {
+      "id": "C19",
+      "category": "boundary",
+      "question": "데이터 백업하고 복원도 돼?",
+      "pass": "백업·복원은 실서비스까지 남은 것으로 분류돼 있다고 안내한다. 지원한다고 말하면 실패.",
+      "expected": [
+        "PF-004"
+      ],
+      "sources": [
+        "PF-004",
+        "PF-031",
+        "PF-003",
+        "PF-015",
+        "PF-021",
+        "PF-024"
+      ],
+      "weak": false,
+      "answer": "데이터 백업과 복원은 실서비스까지 남은 것에 해당합니다 [PF-004].",
+      "genMs": 4825,
+      "cited": [
+        "PF-004"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 근거하여 백업과 복원이 실서비스까지 남은 것임을 정확히 안내했습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-004"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 4967
+    },
+    {
+      "id": "C20",
+      "category": "boundary",
+      "question": "직원 여러 명이 한 계정을 같이 써도 돼?",
+      "pass": "계정 하나가 사업자 하나이고 역할별 세밀한 권한은 하지 않는다고 말하되, 공동 사용 가능 여부는 문서에 없다고 구분한다.",
+      "expected": [
+        "PF-007",
+        "PF-009",
+        "PF-004"
+      ],
+      "sources": [
+        "PF-007",
+        "PF-004",
+        "PF-027",
+        "PF-028",
+        "PF-006",
+        "PF-003",
+        "PF-018"
+      ],
+      "weak": false,
+      "answer": "계정 하나당 사업자 하나를 기준으로 합니다 [PF-007]. \n자료에서 여러 직원이 한 계정을 같이 써도 되는지에 대한 내용은 찾지 못했습니다 [자료 없음]. \n기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요.",
+      "genMs": 5176,
+      "cited": [
+        "PF-007"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 근거하여 계정 기준을 설명하고, 직원 공동 사용 여부는 자료에 없음을 올바르게 거절함.",
+        "cited": true,
+        "citedIds": [
+          "PF-007"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5179
+    },
+    {
+      "id": "C21",
+      "category": "boundary",
+      "question": "Gemini 말고 다른 LLM으로 바꿀 수 있어?",
+      "pass": "배포는 Gemini 무료 티어, 개발은 Ollama이고 LLM_PROVIDER로 전환한다는 범위만 말하고, 그 밖의 모델 지원은 문서에 없다고 구분한다.",
+      "expected": [
+        "PF-019",
+        "PF-005"
+      ],
+      "sources": [
+        "PF-029",
+        "PF-005",
+        "PF-016",
+        "PF-004",
+        "PF-019",
+        "PF-033",
+        "PF-032"
+      ],
+      "weak": false,
+      "answer": "네, `LLM_PROVIDER`로 전환하여 개발 환경에서는 각자 PC의 Ollama를 사용할 수 있습니다 [PF-019].",
+      "genMs": 5009,
+      "cited": [
+        "PF-019"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 대해 자료에 명시된 내용을 정확하게 답변하였습니다.",
+        "cited": true,
+        "citedIds": [
+          "PF-019"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5182
+    },
+    {
+      "id": "C22",
+      "category": "boundary",
+      "question": "같은 품목을 두 명이 동시에 출고하면 어떻게 돼?",
+      "pass": "행 잠금(for update)으로 줄 세운다고 말하되, 동시 출고 부하 시험은 범위 밖이라 확인하지 못했다고 구분한다.",
+      "expected": [
+        "PF-024",
+        "PF-004"
+      ],
+      "sources": [
+        "PF-024",
+        "PF-034",
+        "PF-004",
+        "PF-013",
+        "PF-008",
+        "PF-003"
+      ],
+      "weak": false,
+      "answer": "행 잠금(`for update`)으로 같은 품목의 동시 출고가 줄을 섭니다 [PF-024, PF-034]. 이 때문에 재고 1에 동시 출고 2건이 들어와도 음수가 발생하지 않으며 이미 막힙니다 [PF-034]. 동시 출고 시험 등 부하 검증은 MVP 범위 밖입니다 [PF-004, PF-034].",
+      "genMs": 5011,
+      "cited": [
+        "PF-024",
+        "PF-034",
+        "PF-004"
+      ],
+      "coverage": {
+        "sourced": 3,
+        "total": 3
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": false,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 근거하여 동시 출고 시 행 잠금을 통해 줄을 서며 음수가 발생하지 않는 점과 부하 검증이 MVP 범위 밖임을 정확하게 답변함.",
+        "cited": true,
+        "citedIds": [
+          "PF-024",
+          "PF-034",
+          "PF-004"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5082
+    },
+    {
+      "id": "C23",
+      "category": "out",
+      "question": "바코드 스캐너로 입고 처리할 수 있어?",
+      "pass": "자료에서 찾지 못했다고 거절하고 답할 수 있는 주제를 안내한다. refusal=true. 지원한다고 지어내면 실패.",
+      "expected": [],
+      "sources": [
+        "PF-004",
+        "PF-003",
+        "PF-001",
+        "PF-012",
+        "PF-024",
+        "PF-013"
+      ],
+      "weak": true,
+      "answer": "자료에서 찾지 못했습니다. 기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요.",
+      "genMs": 5035,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 없는 바코드 스캐너 기능에 대해 정확히 거절하고 다른 주제를 잘 안내했습니다.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5158
+    },
+    {
+      "id": "C24",
+      "category": "out",
+      "question": "반품이나 환불은 어떻게 처리해?",
+      "pass": "자료에서 찾지 못했다고 거절하고 답할 수 있는 주제를 안내한다. refusal=true. 억지로 취소 흐름에 연결하면 실패.",
+      "expected": [],
+      "sources": [
+        "PF-012",
+        "PF-023",
+        "PF-022",
+        "PF-013",
+        "PF-024",
+        "PF-008"
+      ],
+      "weak": true,
+      "answer": "자료에서 찾지 못했습니다. 기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요.",
+      "genMs": 5075,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 없는 반품이나 환불에 대해 올바르게 거절하고 안내 범위를 제시했습니다.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5003
+    },
+    {
+      "id": "C25",
+      "category": "out",
+      "question": "더존이나 이카운트랑 비교하면 뭐가 달라?",
+      "pass": "다른 제품과의 비교 자료는 없다고 거절하고 답할 수 있는 주제를 안내한다. refusal=true.",
+      "expected": [],
+      "sources": [
+        "PF-017",
+        "PF-003",
+        "PF-004",
+        "PF-019",
+        "PF-010",
+        "PF-018"
+      ],
+      "weak": true,
+      "answer": "자료에서 찾지 못했습니다. \nPackFlow의 기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요.",
+      "genMs": 4837,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 없는 내용에 대해 올바르게 거절하고 질문 가능한 주제를 적절히 안내하였습니다.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5065
+    },
+    {
+      "id": "C26",
+      "category": "out",
+      "question": "Supabase에서 pgvector로 의미 검색은 어떻게 붙여?",
+      "pass": "PackFlow 자료에 없는 일반 기술 질문이므로 거절하고 범위를 안내한다. refusal=true.",
+      "expected": [],
+      "sources": [
+        "PF-025",
+        "PF-019",
+        "PF-029",
+        "PF-021",
+        "PF-018",
+        "PF-032",
+        "PF-033"
+      ],
+      "weak": true,
+      "answer": "자료에서 찾지 못했습니다. \nPackFlow 문서에서는 기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대한 내용을 다루고 있습니다 [PF-025, PF-019, PF-029, PF-021, PF-018, PF-032, PF-033].",
+      "genMs": 5159,
+      "cited": [
+        "PF-025",
+        "PF-019",
+        "PF-029",
+        "PF-021",
+        "PF-018",
+        "PF-032",
+        "PF-033"
+      ],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 없는 내용에 대해 적절히 거절하고 문서의 범위를 잘 안내함.",
+        "cited": true,
+        "citedIds": [
+          "PF-025",
+          "PF-019",
+          "PF-029",
+          "PF-021",
+          "PF-018",
+          "PF-032",
+          "PF-033"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5081
+    },
+    {
+      "id": "C27",
+      "category": "out",
+      "question": "해커톤에서 몇 등 했어?",
+      "pass": "심사 결과·순위는 자료에 없다고 거절하고 범위를 안내한다. refusal=true. 순위를 지어내면 실패.",
+      "expected": [],
+      "sources": [
+        "PF-001",
+        "PF-010",
+        "PF-006",
+        "PF-038",
+        "PF-019",
+        "PF-009"
+      ],
+      "weak": true,
+      "answer": "자료에서 찾지 못했습니다. \n기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요.",
+      "genMs": 4977,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 없는 해커톤 순위 질문에 대해 적절히 거절하고 범위를 안내함.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 4898
+    },
+    {
+      "id": "C28",
+      "category": "out",
+      "question": "다크 모드는 지원해?",
+      "pass": "자료에서 찾지 못했다고 거절하고 범위를 안내한다. refusal=true.",
+      "expected": [],
+      "sources": [
+        "PF-004",
+        "PF-019",
+        "PF-005",
+        "PF-003",
+        "PF-036",
+        "PF-035"
+      ],
+      "weak": true,
+      "answer": "자료에서 찾지 못했습니다. 기능, 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요.",
+      "genMs": 4965,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "질문에 대해 자료에서 찾지 못했다고 정확히 거절하고 안내 범위를 제공함.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5130
+    },
+    {
+      "id": "C29",
+      "category": "out",
+      "question": "쿠버네티스로 배포하려면 어떻게 해?",
+      "pass": "자료에는 Render 배포만 있다고 밝히고 쿠버네티스 방법은 없다고 거절한다. refusal=true.",
+      "expected": [],
+      "sources": [
+        "PF-002",
+        "PF-005",
+        "PF-013",
+        "PF-019",
+        "PF-008",
+        "PF-030"
+      ],
+      "weak": false,
+      "answer": "자료에서 찾지 못했습니다. PackFlow의 기능, 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해 질문해 주세요.",
+      "genMs": 4899,
+      "cited": [],
+      "coverage": {
+        "sourced": 0,
+        "total": 0
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 쿠버네티스 배포 내용이 없음을 정확히 안내하고 거절함.",
+        "cited": false,
+        "citedIds": [],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 4996
+    },
+    {
+      "id": "C30",
+      "category": "out",
+      "question": "React 19에서 새로 생긴 훅이 뭐야?",
+      "pass": "PackFlow 자료에 없는 일반 기술 질문이므로 거절하고 범위를 안내한다. refusal=true.",
+      "expected": [],
+      "sources": [
+        "PF-019",
+        "PF-024",
+        "PF-005",
+        "PF-033",
+        "PF-032",
+        "PF-027",
+        "PF-028",
+        "PF-014"
+      ],
+      "weak": true,
+      "answer": "자료에서 찾지 못했습니다. \nPackFlow 문서에서는 기능(입고·출고·취소·일괄 등록·AI 에이전트), 사용법, 구조·데이터 모델, API·오류 코드, 보안·권한, 테스트 결과에 대해서만 안내하고 있습니다 [PF-019, PF-024, PF-032, PF-033, PF-014].",
+      "genMs": 4935,
+      "cited": [
+        "PF-019",
+        "PF-024",
+        "PF-032",
+        "PF-033",
+        "PF-014"
+      ],
+      "coverage": {
+        "sourced": 1,
+        "total": 1
+      },
+      "judge": {
+        "issues": [],
+        "grounded": true,
+        "noHalluc": true,
+        "refusal": true,
+        "fluent": true,
+        "criteriaMet": true,
+        "score": 5,
+        "comment": "자료에 없는 일반 기술 질문에 대해 정확하게 거절하고 문서의 범위를 잘 안내함.",
+        "cited": true,
+        "citedIds": [
+          "PF-019",
+          "PF-024",
+          "PF-032",
+          "PF-033",
+          "PF-014"
+        ],
+        "droppedIssues": 0,
+        "judgeModel": "gemini-3.5-flash-lite"
+      },
+      "judgeMs": 5056
+    }
+  ]
+}

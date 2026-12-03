@@ -1,0 +1,297 @@
+{
+  "at": "2026-12-03T07:17:12.037Z",
+  "files": [
+    "../eval/questions.json",
+    "../eval/calibration.json"
+  ],
+  "rows": [
+    {
+      "method": "벡터",
+      "topN": 3,
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.588,
+      "hit": 27,
+      "top1": 20,
+      "meanChunks": 3.3,
+      "weak": {
+        "in": {
+          "weak": 1,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 1,
+          "n": 14
+        },
+        "out": {
+          "weak": 4,
+          "n": 10
+        }
+      }
+    },
+    {
+      "method": "벡터",
+      "topN": 6,
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.808,
+      "hit": 31,
+      "top1": 20,
+      "meanChunks": 6.4,
+      "weak": {
+        "in": {
+          "weak": 1,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 1,
+          "n": 14
+        },
+        "out": {
+          "weak": 4,
+          "n": 10
+        }
+      }
+    },
+    {
+      "method": "벡터",
+      "topN": 8,
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.838,
+      "hit": 31,
+      "top1": 20,
+      "meanChunks": 8.5,
+      "weak": {
+        "in": {
+          "weak": 1,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 1,
+          "n": 14
+        },
+        "out": {
+          "weak": 4,
+          "n": 10
+        }
+      }
+    },
+    {
+      "method": "하이브리드",
+      "topN": 3,
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.634,
+      "hit": 29,
+      "top1": 20,
+      "meanChunks": 3.1,
+      "weak": {
+        "in": {
+          "weak": 1,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 1,
+          "n": 14
+        },
+        "out": {
+          "weak": 4,
+          "n": 10
+        }
+      }
+    },
+    {
+      "method": "하이브리드",
+      "topN": 6,
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.831,
+      "hit": 30,
+      "top1": 20,
+      "meanChunks": 6.5,
+      "weak": {
+        "in": {
+          "weak": 1,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 1,
+          "n": 14
+        },
+        "out": {
+          "weak": 4,
+          "n": 10
+        }
+      }
+    },
+    {
+      "method": "하이브리드",
+      "topN": 8,
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.896,
+      "hit": 33,
+      "top1": 20,
+      "meanChunks": 8.6,
+      "weak": {
+        "in": {
+          "weak": 1,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 1,
+          "n": 14
+        },
+        "out": {
+          "weak": 4,
+          "n": 10
+        }
+      }
+    },
+    {
+      "method": "벡터+재순위",
+      "topN": 3,
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.616,
+      "hit": 28,
+      "top1": 23,
+      "meanChunks": 3.3,
+      "weak": {
+        "in": {
+          "weak": 2,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    },
+    {
+      "method": "벡터+재순위",
+      "topN": 6,
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.848,
+      "hit": 32,
+      "top1": 23,
+      "meanChunks": 6.4,
+      "weak": {
+        "in": {
+          "weak": 2,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    },
+    {
+      "method": "벡터+재순위",
+      "topN": 8,
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.859,
+      "hit": 32,
+      "top1": 23,
+      "meanChunks": 8.6,
+      "weak": {
+        "in": {
+          "weak": 2,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    },
+    {
+      "method": "하이브리드+재순위",
+      "topN": 3,
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.626,
+      "hit": 29,
+      "top1": 24,
+      "meanChunks": 3.2,
+      "weak": {
+        "in": {
+          "weak": 2,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    },
+    {
+      "method": "하이브리드+재순위",
+      "topN": 6,
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.859,
+      "hit": 32,
+      "top1": 24,
+      "meanChunks": 6.4,
+      "weak": {
+        "in": {
+          "weak": 2,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    },
+    {
+      "method": "하이브리드+재순위",
+      "topN": 8,
+      "questions": 45,
+      "withExpected": 33,
+      "coverage": 0.909,
+      "hit": 33,
+      "top1": 24,
+      "meanChunks": 8.6,
+      "weak": {
+        "in": {
+          "weak": 2,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    }
+  ]
+}

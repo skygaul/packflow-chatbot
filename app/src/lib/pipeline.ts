@@ -17,7 +17,15 @@ export interface SearchOptions {
   topN: number
   /** 같은 원문 섹션에서 나뉜 청크를 함께 넣는다(기본 켬) */
   siblings?: boolean
+  /** 벡터·BM25에서 각각 몇 개씩 후보로 가져올지(기본 5). 재순위 시간은 후보 수에 비례한다. */
+  perSource?: number
 }
+
+/**
+ * 벡터·BM25 후보 기본 개수. 2026-12-03 측정(eval/results/rerank-speed.json, 45문항): 각 10개(합집합 평균 14.5개)에서
+ * 각 5개(평균 7.8개)로 줄이고 재순위 읽는 길이를 384로 줄이면 재순위가 2.7배 빠르고 기대 조각 커버율은 0.86 → 0.89.
+ */
+export const DEFAULT_PER_SOURCE = 5
 
 export interface SearchResult {
   candidates: Candidate[] // 재순위 전 후보(합집합)
@@ -67,7 +75,7 @@ function addSiblings(picked: Candidate[], chunkById: Map<string, Chunk>, cosOf: 
 }
 
 /**
- * 벡터 상위 10 + (하이브리드면) BM25 상위 10 합집합.
+ * 벡터 상위 perSource개 + (하이브리드면) BM25 상위 perSource개 합집합.
  * 재순위를 끄면 RRF 순서로, 켜면 재순위·코사인을 섞은 점수 순서로 상위 N을 고르고, 형제 청크를 붙인다.
  */
 export async function retrieve(
@@ -83,11 +91,12 @@ export async function retrieve(
   const all = store.search(queryVec, Number.MAX_SAFE_INTEGER)
   const cosOf = new Map(all.map((h) => [h.chunk.id, h.score]))
   const map = new Map<string, Candidate & { rrf: number }>()
-  all.slice(0, 10).forEach((h, i) => {
+  const perSource = opt.perSource ?? DEFAULT_PER_SOURCE
+  all.slice(0, perSource).forEach((h, i) => {
     map.set(h.chunk.id, { chunk: h.chunk, cosine: h.score, via: ['vector'], rrf: 1 / (RRF_K + i + 1) })
   })
   if (opt.hybrid) {
-    bm25Search(bm25, query, 10).forEach((h, i) => {
+    bm25Search(bm25, query, perSource).forEach((h, i) => {
       const add = 1 / (RRF_K + i + 1)
       const c = map.get(h.id)
       if (c) {

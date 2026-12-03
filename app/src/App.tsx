@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { embedQuery, loadEmbedder, type Progress } from './lib/embed.ts'
 import { hadCacheMiss } from './lib/modelCache.ts'
 import { loadStore, type VectorStore } from './lib/vectorStore.ts'
@@ -97,20 +97,16 @@ export default function App() {
   const [turns, setTurns] = useState<Turn[]>([])
   const [open, setOpen] = useState<{ turn: number; id: string } | null>(null)
   const abortRef = useRef<AbortController | null>(null)
-  // Before the first question both boxes stretch to the same height. Keep that height as the connection box's floor,
-  // so once the conversation starts only the chat grows.
-  const connRef = useRef<HTMLElement | null>(null)
-  const [connH, setConnH] = useState<number | null>(null)
-  const fresh = turns.length === 0
+  // The connection settings live in a popup opened from the top bar (design/mockups/conn-popup.html).
+  // On a first visit (no saved address) it opens by itself.
+  const popRef = useRef<HTMLDialogElement | null>(null)
+  const openConn = () => popRef.current?.showModal()
+  useEffect(() => {
+    if (!cfg.baseUrl.trim()) openConn()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   // Only answered turns move the example on; a failed or stopped question keeps the same example for a retry
   const example = useMemo(() => nextExample(turns.filter((t) => t.status === 'done').map((t) => t.question)), [turns])
-  useEffect(() => {
-    const el = connRef.current
-    if (!fresh || !el) return
-    const ro = new ResizeObserver(() => setConnH(el.offsetHeight))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [fresh])
   const [feedback, setFeedback] = useState<FeedbackRecord[]>(loadFeedback)
   const [fbSaveFailed, setFbSaveFailed] = useState(false)
 
@@ -290,17 +286,21 @@ export default function App() {
   const ready = !!vs && !!cfg.baseUrl.trim() && !!cfg.model.trim()
   // When a question can't be sent or will be delayed, show the reason under the input (the button's title only shows on hover).
   const waitReason = !cfg.baseUrl.trim()
-    ? '왼쪽에서 모델 서버 주소를 먼저 입력하세요.'
+    ? '오른쪽 위 서버 연결에서 서버 주소를 먼저 입력하세요.'
     : !vs
       ? '근거 조각을 불러오는 중이에요.'
       : busy
         ? `이전 질문을 처리하는 중이에요(${STAGE_TEXT[stage]}). 끝나면 보낼 수 있어요.`
         : conn?.state === 'bad'
-          ? '모델 서버에 연결되지 않았어요. 왼쪽에서 주소를 확인하고 연결 확인을 눌러 주세요.'
+          ? '모델 서버에 연결되지 않았어요. 오른쪽 위 서버 연결에서 주소를 확인하고 연결 확인을 눌러 주세요.'
           : !modelsReady
             ? '임베딩·재순위 모델을 준비하는 중이에요. 지금 보내면 준비가 끝난 뒤 시작합니다.'
             : null
   const toggle = (turn: number, id: string) => setOpen(open?.turn === turn && open.id === id ? null : { turn, id })
+  const connState = conn?.state === 'ok' ? 'ok' : conn?.state === 'bad' ? 'bad' : 'idle'
+  const connLabel =
+    conn?.state === 'ok' ? '서버 연결됨' : conn?.state === 'checking' ? '연결 확인 중' : cfg.baseUrl.trim() && !conn ? '연결 확인 전' : '서버 연결 안 됨'
+  const needConn = !cfg.baseUrl.trim() || conn?.state === 'bad'
 
   return (
     <>
@@ -313,6 +313,12 @@ export default function App() {
             <a href="#bench">챗봇</a>
             <a href={REPO} target="_blank" rel="noopener noreferrer">저장소</a>
           </nav>
+          <button className="conn-btn" type="button" data-state={connState} aria-haspopup="dialog" aria-controls="conn-pop" onClick={openConn}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0V7ZM12 17v4" />
+            </svg>
+            <span className="lbl">{connLabel}</span>
+          </button>
         </div>
       </header>
 
@@ -341,29 +347,39 @@ export default function App() {
           </div>
         </section>
 
-        <section className="wrap" id="bench" aria-labelledby="bench-title">
-          <div className="bench-head">
-            <h2 id="bench-title">연결하고 물어보기</h2>
-            <p>왼쪽에서 모델 서버를 연결하면 오른쪽 챗봇이 답합니다.</p>
+        <dialog
+          ref={popRef}
+          className="pop"
+          id="conn-pop"
+          aria-labelledby="pop-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) e.currentTarget.close()
+          }}
+        >
+          <div className="pop-head">
+            <div>
+              <h2 id="pop-title">연결하고 물어보기</h2>
+              <p>모델 서버를 연결하면 챗봇이 답합니다.</p>
+            </div>
+            <button className="x" type="button" aria-label="닫기" onClick={() => popRef.current?.close()}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
           </div>
-          <dl className="notes">
-            <div>
-              <dt>근거 원칙</dt>
-              <dd>저장소 문서에서 뽑은 {vs?.size ?? 40}조각에만 기대고 문장마다 출처를 붙입니다. 문서에 없으면 없다고 답하고, 출처를 누르면 원문 조각이 열립니다.</dd>
-            </div>
-            <div>
-              <dt>실행 구조</dt>
-              <dd>질문 임베딩과 재순위는 이 브라우저에서, 답변은 직접 연결한 모델 서버에서 만듭니다. 서버 주소와 키는 이 브라우저에만 남습니다.</dd>
-            </div>
-          </dl>
 
-          <div className={fresh ? 'bench' : 'bench bench--live'}>
-            <aside
-              ref={connRef}
-              className="stock conn"
-              aria-labelledby="conn-title"
-              style={!fresh && connH ? ({ '--conn-h': `${connH}px` } as CSSProperties) : undefined}
-            >
+          <div className="pop-body">
+            <div>
+              <dl className="notes">
+                <div>
+                  <dt>근거 원칙</dt>
+                  <dd>저장소 문서에서 뽑은 {vs?.size ?? 40}조각에만 기대고 문장마다 출처를 붙입니다. 문서에 없으면 없다고 답하고, 출처를 누르면 원문 조각이 열립니다.</dd>
+                </div>
+                <div>
+                  <dt>실행 구조</dt>
+                  <dd>질문 임베딩과 재순위는 이 브라우저에서, 답변은 직접 연결한 모델 서버에서 만듭니다. 서버 주소와 키는 이 브라우저에만 남습니다.</dd>
+                </div>
+              </dl>
               <h3 id="conn-title">모델 서버 연결</h3>
               <p className={`state ${conn?.state === 'ok' ? 'state--ok' : conn?.state === 'bad' ? 'state--bad' : ''}`} role="status">
                 {conn ? conn.text : cfg.baseUrl ? '연결 확인 전' : '연결 안 됨'}
@@ -371,8 +387,11 @@ export default function App() {
               <ol className="steps">
                 <li>Colab 노트북에서 vLLM 서버를 실행합니다.</li>
                 <li>출력된 ngrok 주소를 복사합니다.</li>
-                <li>아래에 붙여넣고 연결을 확인합니다.</li>
+                <li>서버 주소 칸에 붙여넣고 연결을 확인합니다.</li>
               </ol>
+            </div>
+
+            <div className="pop-form">
               <div className="field">
                 <label htmlFor="pf-url">서버 주소</label>
                 <input id="pf-url" className="mono" type="url" placeholder="https://xxxx.ngrok-free.app" value={cfg.baseUrl} onChange={(e) => updateCfg({ baseUrl: e.target.value })} />
@@ -406,94 +425,109 @@ export default function App() {
                   조각
                 </label>
               </details>
-
-              <div className="models" aria-live="polite">
-                {modelsReady ? (
-                  <p>임베딩·재순위 모델 준비 완료, 조각 {vs!.size}개</p>
-                ) : typeof embReady === 'string' || typeof rrReady === 'string' ? (
-                  <p>모델을 불러오지 못했습니다: {typeof embReady === 'string' ? embReady : rrReady}</p>
-                ) : (
-                  <p>
-                    {hadCacheMiss() || rerankCacheMiss()
-                      ? '임베딩·재순위 모델(약 600MB)을 내려받는 중입니다. 받은 모델은 이 브라우저에 저장해 다음부터는 바로 불러옵니다.'
-                      : '이 브라우저에 저장된 임베딩·재순위 모델을 불러오는 중입니다.'}
-                  </p>
-                )}
-                {downloading.map(([f, p]) => (
-                  <div key={f}>
-                    <progress value={p} max={100} aria-label={f} />
-                  </div>
-                ))}
-              </div>
-            </aside>
-
-            <section className="stock chat" aria-labelledby="chat-title">
-              <div className="chat-head">
-                <h3 id="chat-title">PackFlow 안내 챗봇</h3>
-                <small>{cfg.model.split('/').pop()}</small>
-              </div>
-
-              <div className="chat-log" aria-live="polite">
-                <div className="msg">
-                  <p>안녕하세요. PackFlow 안내 챗봇입니다.</p>
-                  <p>PackFlow의 기능, 사용법, 데이터 구조, 테스트 결과까지 무엇이든 물어보세요. 답은 공개 문서에서 찾은 근거로만 드리고, 문장마다 출처를 붙입니다.</p>
-                </div>
-                {turns.map((t, i) => (
-                  <TurnView
-                    key={t.id}
-                    turn={t}
-                    feedback={feedback.find((r) => r.id === t.id)}
-                    onRate={(patch) => rate(t, patch)}
-                    live={i === turns.length - 1 ? stage : 'idle'}
-                    openId={open?.turn === i ? open.id : null}
-                    onToggle={(id) => toggle(i, id)}
-                    onRetry={() => ask(t.question)}
-                  />
-                ))}
-              </div>
-
-              <form
-                className="ask"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  ask()
-                }}
-              >
-                <input
-                  aria-label="질문"
-                  aria-describedby="ask-hint"
-                  placeholder={`예: ${example}`}
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  onKeyDown={(e) => {
-                    // Pressing Tab in an empty input fills in the example. If there is text, Tab moves focus as usual.
-                    if (e.key === 'Tab' && !e.shiftKey && !e.nativeEvent.isComposing && q === '') {
-                      e.preventDefault()
-                      setQ(example)
-                    }
-                  }}
-                />
-                {stage === 'generate' || stage === 'judge' ? (
-                  <button className="btn btn--quiet" type="button" onClick={() => abortRef.current?.abort()}>
-                    중지
-                  </button>
-                ) : (
-                  <button className="btn btn--ink" type="submit" disabled={busy || !ready || !q.trim()} title={ready ? '' : '모델 서버 주소를 먼저 입력하세요'}>
-                    {busy ? `${STAGE_TEXT[stage]} 중` : '질문'}
-                  </button>
-                )}
-              </form>
-              <p className="hint" id="ask-hint" role="status">
-                {waitReason ?? (
-                  <>
-                    빈 입력창에서 <kbd>Tab</kbd>을 누르면 예시 질문이 채워져요.
-                  </>
-                )}
-              </p>
-              <Ledger list={feedback} saveFailed={fbSaveFailed} onClear={clearFeedback} />
-            </section>
+            </div>
           </div>
-        </section>
+
+          <div className="pop-foot">
+            <div className="models" aria-live="polite">
+              {modelsReady ? (
+                <p>임베딩·재순위 모델 준비 완료, 조각 {vs!.size}개</p>
+              ) : typeof embReady === 'string' || typeof rrReady === 'string' ? (
+                <p>모델을 불러오지 못했습니다: {typeof embReady === 'string' ? embReady : rrReady}</p>
+              ) : (
+                <p>
+                  {hadCacheMiss() || rerankCacheMiss()
+                    ? '임베딩·재순위 모델(약 600MB)을 내려받는 중입니다. 받은 모델은 이 브라우저에 저장해 다음부터는 바로 불러옵니다.'
+                    : '이 브라우저에 저장된 임베딩·재순위 모델을 불러오는 중입니다.'}
+                </p>
+              )}
+              {downloading.map(([f, p]) => (
+                <div key={f}>
+                  <progress value={p} max={100} aria-label={f} />
+                </div>
+              ))}
+            </div>
+            <button className="btn btn--ink" type="button" onClick={() => popRef.current?.close()}>
+              챗봇으로 돌아가기
+            </button>
+          </div>
+        </dialog>
+
+        <div className="wrap bench" id="bench">
+          <section className="stock chat" aria-labelledby="chat-title">
+            <div className="chat-head">
+              <h2 id="chat-title">PackFlow 안내 챗봇</h2>
+              <small>{cfg.model.split('/').pop()}</small>
+            </div>
+
+            <div className="chat-log" aria-live="polite">
+              <div className="msg">
+                <p>안녕하세요. PackFlow 안내 챗봇입니다.</p>
+                <p>PackFlow의 기능, 사용법, 데이터 구조, 테스트 결과까지 무엇이든 물어보세요. 답은 공개 문서에서 찾은 근거로만 드리고, 문장마다 출처를 붙입니다.</p>
+              </div>
+              {needConn && (
+                <div className={`banner need-conn${conn?.state === 'bad' ? ' banner--bad' : ''}`}>
+                  <p>{conn?.state === 'bad' ? '모델 서버에 연결되지 않았어요.' : '모델 서버를 연결하면 챗봇이 답합니다.'}</p>
+                  <button className="btn btn--ink btn--small" type="button" onClick={openConn}>
+                    서버 연결하기
+                  </button>
+                </div>
+              )}
+              {turns.map((t, i) => (
+                <TurnView
+                  key={t.id}
+                  turn={t}
+                  feedback={feedback.find((r) => r.id === t.id)}
+                  onRate={(patch) => rate(t, patch)}
+                  live={i === turns.length - 1 ? stage : 'idle'}
+                  openId={open?.turn === i ? open.id : null}
+                  onToggle={(id) => toggle(i, id)}
+                  onRetry={() => ask(t.question)}
+                />
+              ))}
+            </div>
+
+            <form
+              className="ask"
+              onSubmit={(e) => {
+                e.preventDefault()
+                ask()
+              }}
+            >
+              <input
+                aria-label="질문"
+                aria-describedby="ask-hint"
+                placeholder={`예: ${example}`}
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => {
+                  // Pressing Tab in an empty input fills in the example. If there is text, Tab moves focus as usual.
+                  if (e.key === 'Tab' && !e.shiftKey && !e.nativeEvent.isComposing && q === '') {
+                    e.preventDefault()
+                    setQ(example)
+                  }
+                }}
+              />
+              {stage === 'generate' || stage === 'judge' ? (
+                <button className="btn btn--quiet" type="button" onClick={() => abortRef.current?.abort()}>
+                  중지
+                </button>
+              ) : (
+                <button className="btn btn--ink" type="submit" disabled={busy || !ready || !q.trim()} title={ready ? '' : '모델 서버 주소를 먼저 입력하세요'}>
+                  {busy ? `${STAGE_TEXT[stage]} 중` : '질문'}
+                </button>
+              )}
+            </form>
+            <p className="hint" id="ask-hint" role="status">
+              {waitReason ?? (
+                <span className="kbd-hint">
+                  빈 입력창에서 <kbd>Tab</kbd>을 누르면 예시 질문이 채워져요.
+                </span>
+              )}
+            </p>
+            <Ledger list={feedback} saveFailed={fbSaveFailed} onClear={clearFeedback} />
+          </section>
+        </div>
       </main>
 
       <footer>

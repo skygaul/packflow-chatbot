@@ -1,0 +1,253 @@
+{
+  "at": "2026-12-03T08:41:20.695Z",
+  "files": [
+    "../eval/questions.json",
+    "../eval/calibration.json"
+  ],
+  "note": "Node(onnxruntime-node) 시간. 브라우저와 절대값이 다르므로 비율로 본다.",
+  "rows": [
+    {
+      "perSource": 10,
+      "maxLength": 512,
+      "meanCandidates": 14.5,
+      "medianMs": 2388,
+      "speedup": 1,
+      "coverage": 0.859,
+      "hit": 32,
+      "top1": 24,
+      "withExpected": 33,
+      "sameAsBaseline": 45,
+      "questions": 45,
+      "weak": {
+        "in": {
+          "weak": 2,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    },
+    {
+      "perSource": 10,
+      "maxLength": 384,
+      "meanCandidates": 14.5,
+      "medianMs": 1746,
+      "speedup": 1.37,
+      "coverage": 0.848,
+      "hit": 32,
+      "top1": 24,
+      "withExpected": 33,
+      "sameAsBaseline": 41,
+      "questions": 45,
+      "weak": {
+        "in": {
+          "weak": 3,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    },
+    {
+      "perSource": 10,
+      "maxLength": 256,
+      "meanCandidates": 14.5,
+      "medianMs": 1180,
+      "speedup": 2.02,
+      "coverage": 0.828,
+      "hit": 32,
+      "top1": 24,
+      "withExpected": 33,
+      "sameAsBaseline": 38,
+      "questions": 45,
+      "weak": {
+        "in": {
+          "weak": 3,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 9,
+          "n": 10
+        }
+      }
+    },
+    {
+      "perSource": 7,
+      "maxLength": 512,
+      "meanCandidates": 10.8,
+      "medianMs": 1811,
+      "speedup": 1.32,
+      "coverage": 0.859,
+      "hit": 32,
+      "top1": 24,
+      "withExpected": 33,
+      "sameAsBaseline": 39,
+      "questions": 45,
+      "weak": {
+        "in": {
+          "weak": 2,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    },
+    {
+      "perSource": 7,
+      "maxLength": 384,
+      "meanCandidates": 10.8,
+      "medianMs": 1205,
+      "speedup": 1.98,
+      "coverage": 0.848,
+      "hit": 32,
+      "top1": 24,
+      "withExpected": 33,
+      "sameAsBaseline": 36,
+      "questions": 45,
+      "weak": {
+        "in": {
+          "weak": 3,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    },
+    {
+      "perSource": 7,
+      "maxLength": 256,
+      "meanCandidates": 10.8,
+      "medianMs": 736,
+      "speedup": 3.24,
+      "coverage": 0.818,
+      "hit": 32,
+      "top1": 24,
+      "withExpected": 33,
+      "sameAsBaseline": 35,
+      "questions": 45,
+      "weak": {
+        "in": {
+          "weak": 3,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 9,
+          "n": 10
+        }
+      }
+    },
+    {
+      "perSource": 5,
+      "maxLength": 512,
+      "meanCandidates": 7.8,
+      "medianMs": 1205,
+      "speedup": 1.98,
+      "coverage": 0.889,
+      "hit": 32,
+      "top1": 23,
+      "withExpected": 33,
+      "sameAsBaseline": 11,
+      "questions": 45,
+      "weak": {
+        "in": {
+          "weak": 2,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    },
+    {
+      "perSource": 5,
+      "maxLength": 384,
+      "meanCandidates": 7.8,
+      "medianMs": 887,
+      "speedup": 2.69,
+      "coverage": 0.889,
+      "hit": 32,
+      "top1": 23,
+      "withExpected": 33,
+      "sameAsBaseline": 11,
+      "questions": 45,
+      "weak": {
+        "in": {
+          "weak": 3,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 8,
+          "n": 10
+        }
+      }
+    },
+    {
+      "perSource": 5,
+      "maxLength": 256,
+      "meanCandidates": 7.8,
+      "medianMs": 551,
+      "speedup": 4.34,
+      "coverage": 0.889,
+      "hit": 32,
+      "top1": 23,
+      "withExpected": 33,
+      "sameAsBaseline": 11,
+      "questions": 45,
+      "weak": {
+        "in": {
+          "weak": 3,
+          "n": 21
+        },
+        "boundary": {
+          "weak": 4,
+          "n": 14
+        },
+        "out": {
+          "weak": 9,
+          "n": 10
+        }
+      }
+    }
+  ]
+}

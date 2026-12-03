@@ -36,14 +36,20 @@ export function loadReranker(onProgress?: (p: RerankProgress) => void) {
 
 const sigmoid = (x: number) => 1 / (1 + Math.exp(-x))
 
+/**
+ * 질문+조각을 몇 토큰까지 읽을지. 계산량은 이 길이보다 빠르게 늘어난다.
+ * 512 → 384: 같은 후보에서 1.4배 빠르고 커버율 0.86 → 0.85(eval/results/rerank-speed.json).
+ */
+export const RERANK_MAX_LENGTH = 384
+
 /** 질문-청크 쌍 점수(0~1). 입력 순서대로 반환한다. */
-export async function rerankScores(query: string, chunks: Chunk[]): Promise<number[]> {
+export async function rerankScores(query: string, chunks: Chunk[], maxLength = RERANK_MAX_LENGTH): Promise<number[]> {
   const { tok, model } = await loadReranker()
   const inputs = tok(Array(chunks.length).fill(query), {
     text_pair: chunks.map((c) => `${c.section}\n${c.text}`.slice(0, 1500)),
     padding: true,
     truncation: true,
-    max_length: 512,
+    max_length: maxLength,
   })
   const { logits } = await model(inputs)
   return Array.from(logits.data as Float32Array, sigmoid)

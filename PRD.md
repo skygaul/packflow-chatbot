@@ -1,7 +1,7 @@
-# PackFlow 안내 챗봇 PRD (초안 v0.1)
+# PackFlow 안내 챗봇 PRD (v0.2)
 
-작성일: 2026-12-03 · 상태: **초안 — 검토 대기**
-미정 항목은 `[결정 필요]`로 표시합니다.
+작성일: 2026-12-03 · 상태: **구현·배포 완료, 실험 진행 중** (https://skygaul.github.io/packflow-chatbot/)
+미정 항목은 `[결정 필요]`로 표시합니다. v0.1(초안)에서 바뀐 내용은 각 절에 "2026-12-03 변경"으로 적었습니다.
 
 ## 1. 문제 정의
 
@@ -32,15 +32,19 @@ PackFlow(소규모 판매자용 미니 ERP)의 문서는 README, PRD, 기능 목
 - PackFlow 앱의 실제 데이터 조회나 실행(재고 조회, 출고 등)을 하지 않는다. 문서 설명만 한다.
 - 서버 수집·저장을 하지 않는다. 질문과 피드백은 브라우저 안에서만 처리한다.
 - 다국어 지원과 모바일 최적화를 이번 범위에 포함하지 않는다. 한국어, 데스크톱 우선이다.
+  2026-12-03: 375px 폭에서 가로 넘침이 없고 질문·답변·출처 원문이 보이는 것까지만 확인했다. 터치 화면에서는 Tab 안내를 숨기고 누르는 영역을 키웠다.
 
 ## 4. 핵심 기능 (MVP)
 
-1. **하이브리드 검색**: 벡터(코사인) 상위 10개와 BM25 후보를 합친다.
+1. **하이브리드 검색**: 벡터(코사인) 상위 N개와 BM25 상위 N개를 합친다. 2026-12-03 변경: N을 10 → 5로, 재순위가 읽는 길이를 512 → 384토큰으로 줄였다. 재순위 2.7배 빠름, 기대 조각 커버율 0.86 → 0.89([rerank-speed.json](eval/results/rerank-speed.json)).
 2. **재순위**: 브라우저 cross-encoder로 후보를 재정렬해 상위 N개(기본 6)를 고른다. 순서는 재순위 0.5 + 코사인 0.5. 한 원문 섹션을 나눈 청크(예: PF-022·PF-023 상태 전이)는 하나가 뽑히면 나머지도 함께 넣는다(질문 45개 기준 근거 커버율 0.80 → 0.86).
+   2026-12-03 변경: 재순위가 화면을 20초 넘게 멈추게 해서 Web Worker로 옮겼다. 재순위 시간 자체(13~29초)는 그대로다.
 3. **프롬프트 조립**: `[ID | section] 본문` 형식, 시각(KST) 규칙, 인용 규칙(`[ID]`), 근거가 약할 때의 안내 문구.
+   **출처 재시도**(2026-12-03 추가): 내용 문장이 있는데 인용이 하나도 없으면 같은 근거로 한 번 더 생성한다.
 4. **스트리밍 답변**: OpenAI 호환 API(Colab vLLM + ngrok), 중지 버튼. 중지·오류 시 부분 답변과 출처를 유지한다.
 5. **출처 칩**: 청크 ID, 섹션, 검색 방식, 점수, 원문 보기 링크.
 6. **자동 판정 배지**: grounded, noHalluc, cited, refusal, score, comment. 판정에 실패해도 답변은 남는다.
+   2026-12-03 추가: **유창함**(fluent, 점수에 넣지 않음)과 **출처 문장 비율**(코드로 셈)을 따로 보여 준다. 매끄러운 답이 곧 근거 있는 답은 아니라는 점을 화면에서 구분하기 위해서다.
 7. **사람 피드백**: 좋아요/싫어요와 한 줄 메모를 브라우저에 저장하고, 판정 결과 옆에서 읽는다. JSON으로 내보낼 수 있다.
 8. **연결 상태·오류 처리**: 연결 실패, 401, 404(모델 없음), 429, 5xx를 구분한 배너와 재시도 버튼.
 9. **진행 표시**: 임베딩/재순위 모델 다운로드 진행률, 캐시 여부, 임베딩→검색→재순위→생성 단계.
@@ -53,6 +57,7 @@ PackFlow(소규모 판매자용 미니 ERP)의 문서는 README, PRD, 기능 목
 - **청크 규칙**: 한 청크에 한 주제, 최소 120자, 단독으로 읽어도 주어가 분명할 것. 가능하면 섹션 앵커까지 URL에 붙인다.
 - **스키마**: `id`(`PF-001`…, 한 번 정하면 바꾸지 않음), `text`, `url`, `section`, `vector`(검색용). 기준일(시점 정보)은 `text`에 함께 적는다.
 - **분량**: 15~25개로 시작한다. 원본이 둘(`docs/`, `DevelopDoc/`)이면 `docs/`를 우선한다.
+  2026-12-03 결과: 문서 18개에서 40조각([app/public/chunks.json](app/public/chunks.json)). 조각 본문은 원문 그대로 두고 손으로 고쳐 쓰지 않는다.
 - **갱신 책임**: `[결정 필요]` 원문이 바뀔 때 청크와 임베딩을 다시 점검할 사람과 주기.
 
 ## 6. 기술 구성
@@ -60,10 +65,12 @@ PackFlow(소규모 판매자용 미니 ERP)의 문서는 README, PRD, 기능 목
 | 영역 | 선택 |
 |---|---|
 | 앱 | Vite + React + TypeScript, GitHub Pages 정적 배포 |
+| 배포 | `main`에 올리면 GitHub Actions가 빌드·배포(`skygaul/packflow-chatbot`, base `/packflow-chatbot/`). Actions는 커밋 해시로 고정. 배포 페이지에 CSP 메타 태그 |
 | 임베딩(기본) | `onnx-community/embeddinggemma-300m-ONNX`, 브라우저 WASM, 768차원, L2 정규화 |
-| 임베딩(비교) | Ollama `embeddinggemma`. 별도 벡터 파일. 질문도 같은 엔진으로 임베딩 |
+| 임베딩(비교) | Ollama `embeddinggemma`. 별도 벡터 파일. 질문도 같은 엔진으로 임베딩. **아직 실행하지 않음** |
 | 재순위 | 브라우저 cross-encoder `Horizon-Labs/multilingual-reranker-small`(Transformers.js, q8, 약 270MB). 2026-12-03 선정: jina-reranker-v2는 Transformers.js 미지원이라 제외 |
 | 생성·판정 | Colab vLLM + ngrok, OpenAI 호환 API (`cyankiwi/Qwen3.5-4B-AWQ-4bit`) |
+| 생성·판정(비교) | Gemini `gemini-3.5-flash-lite`(OpenAI 호환 엔드포인트). PackFlow 앱이 배포에 쓰는 모델과 같다. `gemini-2.5-flash-lite`는 새 사용자에게 막혀 있어 쓰지 못했다. 키는 저장소 밖 파일에서 환경 변수로만 읽는다 |
 | 키 관리 | 주소·키·모델명은 앱 첫 화면에서 입력. 코드·저장소·번들에 넣지 않는다. 주소·모델명은 localStorage, 키는 sessionStorage(탭을 닫으면 삭제) |
 | 서버 연결 메모 | vLLM 0.34(`--port 8010 --allowed-origins * --reasoning-parser qwen3`, API 키 없음) + ngrok 무료 주소. 브라우저 요청에 `ngrok-skip-browser-warning` 헤더를 붙인다. 요청마다 `chat_template_kwargs.enable_thinking=false`로 생각 단계를 끈다 |
 
@@ -103,18 +110,21 @@ PackFlow(소규모 판매자용 미니 ERP)의 문서는 README, PRD, 기능 목
 ## 10. 실험 계획 (요약)
 
 고정 질문 15개를 같은 순서로 보내고, 한 번에 변수 하나만 바꾼다.
+2026-12-03 변경: 질문을 45개(수용 기준 15 + 보정 30)로 늘렸고, 근거 개수는 기본값 6에 맞춰 3 / 6 / 8로 비교했다. 결과는 [eval/results/settings-comparison.md](eval/results/settings-comparison.md).
 
-| 변수 | 비교 |
-|---|---|
-| 임베딩 엔진 | ONNX vs Ollama |
-| 검색 방식 | 벡터만 / 하이브리드 |
-| 재순위 | 없음 / cross-encoder |
-| 근거 개수 | 3 / 5 / 8 |
-| 프롬프트 | 약한 근거 안내, 답변 길이, `[ID]` 규칙 |
+| 변수 | 비교 | 상태 |
+|---|---|---|
+| 임베딩 엔진 | ONNX vs Ollama | 미실행 |
+| 검색 방식 | 벡터만 / 하이브리드 | 완료 |
+| 재순위 | 없음 / cross-encoder | 완료 |
+| 근거 개수 | 3 / 6 / 8 | 완료 |
+| 프롬프트 | 규칙 없는 기본 프롬프트 / 지금 규칙 / 사이클 2 규칙 | 진행 중 |
+| 생성·판정 엔진 | Qwen(Colab) / Gemini | 진행 중 |
 
 자동 판정 집계(`cited`, `refusal`, `score`)와 직접 만든 루브릭 점수(정확성, 근거성, 불필요한 거절)를 함께 기록한다.
 실패 답변은 단계별 원인(자료·청크·검색·재순위·프롬프트·생성·판정)으로 분류한다.
 판정 모델이나 프롬프트를 바꿔 자동 판정과 사람 평가의 일치도를 비교한다.
+실패 분석 기록: [review-2026-12-03T07-19-46-set-baseline.md](eval/results/review-2026-12-03T07-19-46-set-baseline.md) (사이클 1: 출처 재시도, 사이클 2: 경계 질문 규칙).
 
 ## 11. 결정 필요 목록
 
@@ -122,4 +132,5 @@ PackFlow(소규모 판매자용 미니 ERP)의 문서는 README, PRD, 기능 목
 - [x] 재순위 모델 선정 (2026-12-03, Horizon-Labs/multilingual-reranker-small)
 - [ ] 합격 기준 숫자
 - [ ] 자료 갱신 담당과 주기
-- [ ] 저장소 이름, 배포 base 경로
+- [x] 저장소 이름, 배포 base 경로 (2026-12-03, `skygaul/packflow-chatbot`, `/packflow-chatbot/`)
+- [x] 비교용 Gemini 모델 (2026-12-03, `gemini-3.5-flash-lite`)

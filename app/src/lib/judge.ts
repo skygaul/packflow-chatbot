@@ -54,6 +54,8 @@ const issueSchema = {
   required: ['quote', 'note'],
   additionalProperties: false,
 }
+// Shorter limits (3 issues, 50/60/80 chars) were tried: about 0.7s faster on average but agreed with human review
+// less (28/45 vs 31/45), cut notes mid-sentence and broke one JSON reply (answers-2026-12-03T09-13-31-judge-short.json)
 const props = {
   issues: { type: 'array', items: issueSchema, maxItems: 4 },
   grounded: { type: 'boolean' },

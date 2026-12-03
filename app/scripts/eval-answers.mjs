@@ -6,8 +6,8 @@ import { pipeline } from '@huggingface/transformers'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { buildBm25 } from '../src/lib/bm25.ts'
 import { retrieve, DEFAULT_TOP_N } from '../src/lib/pipeline.ts'
-import { buildMessages, citedIds, needsCitationRetry, retryMessages, sourceCoverage } from '../src/lib/prompt.ts'
-import { streamChat } from '../src/lib/llm.ts'
+import { BASIC_SYSTEM_PROMPT, buildMessages, citedIds, needsCitationRetry, retryMessages, sourceCoverage } from '../src/lib/prompt.ts'
+import { streamChat, LlmError, isGoogle } from '../src/lib/llm.ts'
 import { judgeAnswer } from '../src/lib/judge.ts'
 
 const cfg = {
@@ -16,8 +16,43 @@ const cfg = {
   model: process.env.PF_LLM_MODEL ?? 'cyankiwi/Qwen3.5-4B-AWQ-4bit',
 }
 if (!cfg.baseUrl) throw new Error('PF_LLM_URL 환경 변수가 필요합니다')
+// The judge can run on a different server (engine comparison). Unset means the same server as the answers.
+const judgeCfg = {
+  baseUrl: process.env.PF_JUDGE_URL ?? cfg.baseUrl,
+  apiKey: process.env.PF_JUDGE_KEY ?? (process.env.PF_JUDGE_URL ? '' : cfg.apiKey),
+  model: process.env.PF_JUDGE_MODEL ?? cfg.model,
+}
+// A Gemini key (PF_GEMINI_KEY, e.g. from node --env-file) goes only to Google's endpoint, never to the ngrok server.
+for (const c of [cfg, judgeCfg]) if (!c.apiKey && isGoogle(c.baseUrl)) c.apiKey = process.env.PF_GEMINI_KEY ?? ''
+// Free API tiers limit requests per minute: wait PF_PACE_MS between calls, and on 429 back off and try again.
+const PACE_MS = Number(process.env.PF_PACE_MS ?? 0)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+async function call(fn) {
+  for (let attempt = 0; ; attempt++) {
+    if (PACE_MS) await sleep(PACE_MS)
+    try {
+      return await fn()
+    } catch (e) {
+      if (!(e instanceof LlmError && e.kind === 'rate_limit') || attempt >= 4) throw e
+      const wait = 15000 * 2 ** attempt
+      console.log(`  429, ${wait / 1000}초 뒤 다시`)
+      await sleep(wait)
+    }
+  }
+}
 const files = process.argv.slice(2).length ? process.argv.slice(2) : ['../eval/questions.json', '../eval/calibration.json']
-const settings = { hybrid: true, rerank: true, topN: DEFAULT_TOP_N, siblings: true }
+// Settings for comparison runs. Defaults match the app. One variable at a time:
+//   PF_HYBRID=0 (vector only)  PF_RERANK=0  PF_TOPN=3  PF_PROMPT=basic (no rules)  PF_RETRY=0 (no citation retry)
+const flag = (name, dflt) => (process.env[name] === undefined ? dflt : process.env[name] !== '0')
+const settings = {
+  hybrid: flag('PF_HYBRID', true),
+  rerank: flag('PF_RERANK', true),
+  topN: Number(process.env.PF_TOPN ?? DEFAULT_TOP_N),
+  siblings: true,
+  prompt: process.env.PF_PROMPT === 'basic' ? 'basic' : 'full',
+  retry: flag('PF_RETRY', true),
+}
+console.log('설정', settings)
 
 const vf = JSON.parse(readFileSync('public/vectors.onnx.json', 'utf8'))
 const chunks = JSON.parse(readFileSync('public/chunks.json', 'utf8'))
@@ -44,12 +79,13 @@ for (const file of files) {
       const t0 = Date.now()
       const allowed = new Set(ids)
       const messages = buildMessages(q.question, ctx, r.weak)
-      row.answer = await streamChat(cfg, messages, () => {})
+      if (settings.prompt === 'basic') messages[0].content = BASIC_SYSTEM_PROMPT
+      row.answer = await call(() => streamChat(cfg, messages, () => {}))
       // Same as the app: one more try when the answer has content but no citation
-      if (needsCitationRetry(row.answer, allowed)) {
+      if (settings.retry && needsCitationRetry(row.answer, allowed)) {
         row.retried = true
         row.firstAnswer = row.answer
-        row.answer = await streamChat(cfg, retryMessages(messages, row.firstAnswer), () => {})
+        row.answer = await call(() => streamChat(cfg, retryMessages(messages, row.firstAnswer), () => {}))
       }
       row.genMs = Date.now() - t0
       row.cited = citedIds(row.answer, allowed)
@@ -60,7 +96,7 @@ for (const file of files) {
     if (row.answer !== undefined) {
       try {
         const t0 = Date.now()
-        row.judge = await judgeAnswer(cfg, q.question, ctx, row.answer, row.cited, { criteria: q.pass })
+        row.judge = await call(() => judgeAnswer(judgeCfg, q.question, ctx, row.answer, row.cited, { criteria: q.pass }))
         row.judgeMs = Date.now() - t0
       } catch (e) {
         row.judgeError = String(e.message ?? e)
@@ -103,5 +139,5 @@ console.table(summary)
 mkdirSync('../eval/results', { recursive: true })
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
 const out = `../eval/results/answers-${stamp}${process.env.PF_LABEL ? '-' + process.env.PF_LABEL : ''}.json`
-writeFileSync(out, JSON.stringify({ at: new Date().toISOString(), model: cfg.model, settings, files, summary, rows }, null, 2))
+writeFileSync(out, JSON.stringify({ at: new Date().toISOString(), model: cfg.model, judgeModel: judgeCfg.model, settings, files, summary, rows }, null, 2))
 console.log('저장:', out)
