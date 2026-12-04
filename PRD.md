@@ -81,6 +81,7 @@ PackFlow(소규모 판매자용 미니 ERP)의 문서는 README, PRD, 기능 목
 1. **첫 화면(소개·연결)**: 대상·자료 범위·범위 밖 질문 처리 안내, 주소·키·모델명 입력, 연결 상태.
    2026-12-03 변경: 연결은 상단 바 오른쪽 버튼으로 여는 팝업으로 옮겼다(버튼이 연결 상태를 글자로 보여 줌, 첫 방문엔 저절로 열림). 챗봇이 화면 폭을 다 쓴다. 시안: [design/mockups/conn-popup.html](design/mockups/conn-popup.html), [좁은 창](design/mockups/conn-popup-narrow.html).
    2026-12-03 추가: 팝업 맨 위에서 연결 방식(Colab 서버 / Gemini API 키)을 고른다. 방식에 따라 안내 단계와 입력 칸이 바뀌고, Gemini는 키 한 칸만 남긴다. 시안: [design/mockups/conn-modes.html](design/mockups/conn-modes.html).
+   2026-12-04 추가: Gemini 방식에서 각자 무료 키를 받도록 안내한다. 키 칸 위에 AI Studio 키 페이지로 가는 "무료 키 받기" 버튼을 두고, 안내 단계 아래 주의 상자에 남의 키를 빌리지 말 것(한도 공유, 키 노출)과 무료 등급 질문은 Google이 서비스 개선에 쓸 수 있으니 개인정보를 넣지 말 것을 적는다. 시안: [design/mockups/conn-free-key.html](design/mockups/conn-free-key.html).
 2. **질문·답변 화면**: 입력창, 단계 표시(임베딩→검색→재순위→생성), 스트리밍 답변, 중지 버튼.
    2026-12-03 추가: 첫 질문 전에는 인사말 아래 예시 질문 버튼 3개를 보여 주고, 누르면 바로 묻는다. 첫 질문 뒤에는 버튼을 없애고 입력창 안내 문구에 다음 예시를 보여 준다(빈 입력창에서 `Tab`으로 채움). 시안: [design/mockups/starter-questions.html](design/mockups/starter-questions.html).
 3. **출처 영역**: 출처 칩 → 근거 보기(청크 본문, 점수, 검색 방식) → 원문 링크.
