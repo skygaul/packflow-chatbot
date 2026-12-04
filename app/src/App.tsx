@@ -456,7 +456,7 @@ export default function App() {
                   <input type="radio" name="pf-mode" value="gemini" checked={mode === 'gemini'} disabled={busy} onChange={() => setMode('gemini')} />
                   <span>
                     <b>Gemini API 키</b>
-                    <small>키만 넣으면 됨, {GEMINI_MODEL}</small>
+                    <small>무료 키만 있으면 됨, {GEMINI_MODEL}</small>
                   </span>
                 </label>
               </div>
@@ -486,11 +486,19 @@ export default function App() {
                   <li>서버 주소 칸에 붙여넣고 연결을 확인합니다.</li>
                 </ol>
               ) : (
-                <ol className="steps">
-                  <li>Google AI Studio에서 API 키를 만듭니다.</li>
-                  <li>API 키 칸에 붙여넣습니다.</li>
-                  <li>연결을 확인합니다. 주소와 모델은 자동으로 채워집니다.</li>
-                </ol>
+                <>
+                  <ol className="steps">
+                    <li>Google AI Studio에서 구글 계정으로 무료 키를 만듭니다(1분, 결제 정보 필요 없음).</li>
+                    <li>만든 키를 복사해 Gemini API 키 칸에 붙여넣습니다.</li>
+                    <li>연결을 확인합니다. 주소와 모델은 자동으로 채워집니다.</li>
+                  </ol>
+                  <div className="caution" role="note">
+                    <ul>
+                      <li>키는 각자 받아 주세요. 다른 사람의 키를 빌리면 그 사람의 무료 한도를 함께 쓰고, 키가 그대로 보입니다.</li>
+                      <li>무료 키로 보낸 질문은 Google이 서비스 개선에 쓸 수 있어요. 개인정보는 넣지 마세요.</li>
+                    </ul>
+                  </div>
+                </>
               )}
             </div>
 
@@ -514,6 +522,14 @@ export default function App() {
                 </div>
               ) : (
                 <div className="pane">
+                  <div className="keyget">
+                    <p>
+                      <b>키가 없나요?</b>무료로 받을 수 있어요.
+                    </p>
+                    <a className="btn btn--quiet btn--small" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">
+                      AI Studio에서 무료 키 받기
+                    </a>
+                  </div>
                   <div className="field">
                     <label htmlFor="pf-gkey">Gemini API 키</label>
                     <input id="pf-gkey" type="password" placeholder="AI Studio에서 받은 키" value={geminiKey} onChange={(e) => updateGeminiKey(e.target.value)} />
